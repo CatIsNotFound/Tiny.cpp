@@ -679,7 +679,7 @@ int main(int argc, char *argv[]) {
         from_user.store(true);
         renderer.fillScreen();
     });
-    EV::Event ev1(1, "update", []{ return true; }, [](const std::atomic<bool>&) {
+    EV::SubEvent ev1(1, "update", []{ return true; }, [](const std::atomic<bool>&) {
         if (!running_main.load() || draw_info.load() || search_mode.load()) return;
         static bool first_running = true;
         if (first_running) {
@@ -693,7 +693,7 @@ int main(int argc, char *argv[]) {
     ev1.setDelayMS(1);
     ev1.setRepeatCount(0);
     ev1.run();
-    EV::Event ev2(2, "update_proc", []{ return true; }, [](const std::atomic<bool>&) {
+    EV::SubEvent ev2(2, "update_proc", []{ return true; }, [](const std::atomic<bool>&) {
         if (!running_main.load() || !update_proc.load() || draw_proc.load() || search_mode.load()) return;
         static bool first_running = true;
         if (filter_mode.load()) {
@@ -716,7 +716,7 @@ int main(int argc, char *argv[]) {
     ev2.setRepeatCount(0);
     ev2.run();
     bool for_proc_list = false;
-    EV::Event ev3(3, "look_for_procs", []{ return true; }, [&for_proc_list](const std::atomic<bool>& ok) {
+    EV::SubEvent ev3(3, "look_for_procs", []{ return true; }, [&for_proc_list](const std::atomic<bool>& ok) {
         std::unique_lock<std::mutex> uni_lock(filter_mutex);
         if (!filter_list.empty()) filter_list.clear();
         if (for_proc_list) {

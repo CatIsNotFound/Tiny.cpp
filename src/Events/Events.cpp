@@ -27,21 +27,21 @@
 #include <stdexcept>
 
 namespace Tiny {
-    EV::Event::Event(uint32_t id, std::string name,
+    EV::SubEvent::SubEvent(uint32_t id, std::string name,
                  const std::function<bool()> &condition, const std::function<void(const std::atomic<bool>&)> &event)
                      : _id(id), _name(std::move(name)), _event(event), _condition(condition) {}
 
-    EV::Event::Event(uint32_t id, std::string name, const std::function<void(const std::atomic<bool> &)> &event)
+    EV::SubEvent::SubEvent(uint32_t id, std::string name, const std::function<void(const std::atomic<bool> &)> &event)
                 : _id(id), _name(std::move(name)), _event(event) {}
 
-    EV::Event::Event(uint32_t id, std::string name)
+    EV::SubEvent::SubEvent(uint32_t id, std::string name)
                 : _id(id), _name(std::move(name)) {}
 
-    EV::Event::Event(const EV::Event & event)
+    EV::SubEvent::SubEvent(const EV::SubEvent & event)
            : _id(event._id), _name(event._name), _event(event._event), _condition(event._condition),
              _delay(event._delay.load()), _exec_count(event._exec_count.load()) {}
 
-    EV::Event &EV::Event::operator=(const EV::Event &event) {
+    EV::SubEvent &EV::SubEvent::operator=(const EV::SubEvent &event) {
         if (this != &event) {
             stop();
             this->_needs_destroy.store(true);
@@ -60,7 +60,7 @@ namespace Tiny {
         return *this;
     }
 
-    EV::Event::~Event() {
+    EV::SubEvent::~SubEvent() {
         stop();
         _needs_destroy.store(true);
         if (_thread.joinable()) {
@@ -68,69 +68,69 @@ namespace Tiny {
         }
     }
 
-    void EV::Event::setID(uint32_t id) {
+    void EV::SubEvent::setID(uint32_t id) {
         _id = id;
     }
 
-    void EV::Event::setName(const std::string &name) {
+    void EV::SubEvent::setName(const std::string &name) {
         _name = name;
     }
 
-    void EV::Event::setDelayMS(uint32_t delay) {
+    void EV::SubEvent::setDelayMS(uint32_t delay) {
         _delay.store(delay);
     }
 
-    void EV::Event::setRepeatCount(uint32_t count) {
+    void EV::SubEvent::setRepeatCount(uint32_t count) {
         _exec_count.store(count);
     }
 
-    void EV::Event::setCondition(const std::function<bool()> &condition) {
+    void EV::SubEvent::setCondition(const std::function<bool()> &condition) {
         std::lock_guard<std::mutex> lock_guard{_sh_mutex};
         _condition = condition;
     }
 
-    void EV::Event::setAllowedFailedEnabled(bool enabled) {
+    void EV::SubEvent::setAllowedFailedEnabled(bool enabled) {
         _allowed_failed.store(enabled);
     }
 
-    void EV::Event::setEvent(const std::function<void(const std::atomic<bool>&)> &callback) {
+    void EV::SubEvent::setEvent(const std::function<void(const std::atomic<bool>&)> &callback) {
         std::lock_guard<std::mutex> lock_guard{_sh_mutex};
         _event = callback;
     }
 
-    uint32_t EV::Event::eventID() const {
+    uint32_t EV::SubEvent::eventID() const {
         return _id;
     }
 
-    const std::string & EV::Event::eventName() const {
+    const std::string & EV::SubEvent::eventName() const {
         return _name;
     }
 
-    uint32_t EV::Event::eventDelayMS() const {
+    uint32_t EV::SubEvent::eventDelayMS() const {
         return _delay.load();
     }
 
-    uint32_t EV::Event::eventRepeatCount() const {
+    uint32_t EV::SubEvent::eventRepeatCount() const {
         return _exec_count.load();
     }
 
-    uint32_t EV::Event::executionCount() const {
+    uint32_t EV::SubEvent::executionCount() const {
         return _allowed_failed.load() ? _attempt_cnt.load() : _now_cnt.load();
     }
 
-    bool EV::Event::isRunning() const {
+    bool EV::SubEvent::isRunning() const {
         return _is_running.load();
     }
 
-    bool EV::Event::hasEvent() const {
+    bool EV::SubEvent::hasEvent() const {
         return _event != nullptr;
     }
 
-    bool EV::Event::allowedFailedEnabled() const {
+    bool EV::SubEvent::allowedFailedEnabled() const {
         return _allowed_failed.load();
     }
 
-    void EV::Event::run() {
+    void EV::SubEvent::run() {
         if (_is_running.load() || !hasEvent()) return;
         {
             std::unique_lock<std::mutex> lock(_mutex);
@@ -140,12 +140,12 @@ namespace Tiny {
             _run_var.notify_all();
         }
         if (!_is_load_event.load()) {
-            _thread = std::thread(&Event::loop, this);
+            _thread = std::thread(&SubEvent::loop, this);
             _is_load_event.store(true);
         }
     }
 
-    void EV::Event::stop() {
+    void EV::SubEvent::stop() {
         _con_var.notify_all();
         _run_var.notify_all();
         {
@@ -154,7 +154,7 @@ namespace Tiny {
         }
     }
 
-    void EV::Event::loop() {
+    void EV::SubEvent::loop() {
         while (true) {
             {
                 std::unique_lock<std::mutex> lock(_mutex);
@@ -203,13 +203,13 @@ namespace Tiny {
         }
     }
 
-    EV::EventsMap::EventsMap() = default;
+    EV::SubEventsMap::SubEventsMap() = default;
 
-    EV::EventsMap::~EventsMap() {
+    EV::SubEventsMap::~SubEventsMap() {
         waitAllEvents();
     }
 
-    bool EV::EventsMap::execEvent(const EV::Event &event) {
+    bool EV::SubEventsMap::execEvent(const EV::SubEvent &event) {
         if (exist(event.eventID())) return false;
         _event_map.emplace(event.eventID(), event);
         _event_map.at(event.eventID()).run();
@@ -217,26 +217,26 @@ namespace Tiny {
         return true;
     }
 
-    bool EV::EventsMap::execEvent(size_t event_id) {
+    bool EV::SubEventsMap::execEvent(size_t event_id) {
         if (!exist(event_id)) return false;
         _event_map.at(event_id).run();
         return true;
     }
 
-    bool EV::EventsMap::addEvent(const EV::Event &event) {
+    bool EV::SubEventsMap::addEvent(const EV::SubEvent &event) {
         if (exist(event.eventID())) return false;
         _event_map.emplace(event.eventID(), event);
         return true;
     }
 
-    bool EV::EventsMap::removeEvent(size_t event_id) {
+    bool EV::SubEventsMap::removeEvent(size_t event_id) {
         if (!exist(event_id)) return false;
         waitEvent(event_id);
         _event_map.erase(event_id);
         return true;
     }
 
-    bool EV::EventsMap::removeAllFreeEvents() {
+    bool EV::SubEventsMap::removeAllFreeEvents() {
         std::vector<size_t> rm_event_ids;
         for (auto& ev : _event_map) {
             if (!ev.second.isRunning()) {
@@ -249,12 +249,12 @@ namespace Tiny {
         return true;
     }
 
-    void EV::EventsMap::stopEvent(size_t event_id) {
+    void EV::SubEventsMap::stopEvent(size_t event_id) {
         if (!exist(event_id)) return;
         _event_map.at(event_id).stop();
     }
 
-    void EV::EventsMap::waitEvent(size_t event_id) {
+    void EV::SubEventsMap::waitEvent(size_t event_id) {
         if (!exist(event_id)) return;
         _event_map.at(event_id).stop();
         while (_event_map.at(event_id).isRunning()) {
@@ -262,13 +262,13 @@ namespace Tiny {
         }
     }
 
-    void EV::EventsMap::stopAllEvents() {
+    void EV::SubEventsMap::stopAllEvents() {
         for (auto& ev : _event_map) {
             if (!ev.second.isRunning()) ev.second.stop();
         }
     }
 
-    void EV::EventsMap::waitAllEvents() {
+    void EV::SubEventsMap::waitAllEvents() {
         for (auto& ev : _event_map) {
             while (ev.second.isRunning()) {
                 ev.second.stop();
@@ -277,58 +277,58 @@ namespace Tiny {
         }
     }
 
-    bool EV::EventsMap::setConditionByID(size_t event_id, const std::function<bool()> &condition) {
+    bool EV::SubEventsMap::setConditionByID(size_t event_id, const std::function<bool()> &condition) {
         if (!exist(event_id)) return false;
         _event_map.at(event_id).setCondition(condition);
         return true;
     }
 
-    bool EV::EventsMap::setEventByID(size_t event_id, const std::function<void(const std::atomic<bool> &)> &event) {
+    bool EV::SubEventsMap::setEventByID(size_t event_id, const std::function<void(const std::atomic<bool> &)> &event) {
         if (!exist(event_id)) return false;
         _event_map.at(event_id).setEvent(event);
         return true;
     }
 
-    bool EV::EventsMap::setDelayByID(size_t event_id, uint32_t delay_ms) {
+    bool EV::SubEventsMap::setDelayByID(size_t event_id, uint32_t delay_ms) {
         if (!exist(event_id)) return false;
         _event_map.at(event_id).setDelayMS(delay_ms);
         return true;
     }
 
-    bool EV::EventsMap::setRepeatByID(size_t event_id, uint32_t repeat_count) {
+    bool EV::SubEventsMap::setRepeatByID(size_t event_id, uint32_t repeat_count) {
         if (!exist(event_id)) return false;
         _event_map.at(event_id).setRepeatCount(repeat_count);
         return true;
     }
 
-    bool EV::EventsMap::setAllowedFailedEnabledByID(size_t event_id, bool enabled) {
+    bool EV::SubEventsMap::setAllowedFailedEnabledByID(size_t event_id, bool enabled) {
         if (!exist(event_id)) return false;
         _event_map.at(event_id).setAllowedFailedEnabled(enabled);
         return true;
     }
 
-    bool EV::EventsMap::exist(size_t event_id) const {
+    bool EV::SubEventsMap::exist(size_t event_id) const {
         return _event_map.find(event_id) != _event_map.end();
     }
 
-    const EV::Event & EV::EventsMap::event(size_t event_id) const {
+    const EV::SubEvent & EV::SubEventsMap::event(size_t event_id) const {
         if (exist(event_id)) return _event_map.at(event_id);
         throw std::out_of_range("Tiny::EV::EventsMap: The specified event id is not found!");
     }
 
-    EV::EventsMap::constIter EV::EventsMap::cbegin() const {
+    EV::SubEventsMap::constIter EV::SubEventsMap::cbegin() const {
         return _event_map.cbegin();
     }
 
-    EV::EventsMap::constIter EV::EventsMap::cend() const {
+    EV::SubEventsMap::constIter EV::SubEventsMap::cend() const {
         return _event_map.cend();
     }
 
-    size_t EV::EventsMap::size() const {
+    size_t EV::SubEventsMap::size() const {
         return _event_map.size();
     }
 
-    std::vector<size_t> EV::EventsMap::eventIDList() const {
+    std::vector<size_t> EV::SubEventsMap::eventIDList() const {
         std::vector<size_t> event_ids;
         event_ids.reserve(_event_map.size());
         for (auto& ev : _event_map) {

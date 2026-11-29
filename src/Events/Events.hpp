@@ -40,19 +40,27 @@
 #include <typeindex>
 #include <cstdint>
 
+#if defined(__clang__) || defined(__GNUC__)
+#   define API_DEPRECATED(msg) __attribute__((deprecated(msg)))
+#elif defined(_MSC_VER)
+#   define API_DEPRECATED(msg) __declspec(deprecated(msg))
+#else
+#   define API_DEPRECATED(msg)
+#endif
+
 namespace Tiny {
     namespace EV {
-        class Event {
+        class SubEvent {
         public:
-            Event(uint32_t id, std::string name,
+            SubEvent(uint32_t id, std::string name,
                 const std::function<bool()>& condition,
                 const std::function<void(const std::atomic<bool>&)>& event);
-            Event(uint32_t id, std::string name,
+            SubEvent(uint32_t id, std::string name,
                 const std::function<void(const std::atomic<bool>&)>& event);
-            Event(uint32_t id, std::string name);
-            Event(const Event&);
-            virtual ~Event();
-            Event& operator=(const Event&);
+            SubEvent(uint32_t id, std::string name);
+            SubEvent(const SubEvent&);
+            virtual ~SubEvent();
+            SubEvent& operator=(const SubEvent&);
             void setID(uint32_t id);
             void setName(const std::string& name);
             void setDelayMS(uint32_t delay);
@@ -85,16 +93,16 @@ namespace Tiny {
             std::condition_variable _con_var{}, _run_var{};
         };
 
-        class EventsMap {
+        class SubEventsMap {
         public:
-            using constIter = std::unordered_map<size_t, Event>::const_iterator;
+            using constIter = std::unordered_map<size_t, SubEvent>::const_iterator;
 
-            EventsMap();
-            ~EventsMap();
+            SubEventsMap();
+            ~SubEventsMap();
 
-            bool execEvent(const Event& event);
+            bool execEvent(const SubEvent& event);
             bool execEvent(size_t event_id);
-            bool addEvent(const Event& event);
+            bool addEvent(const SubEvent& event);
             bool removeEvent(size_t event_id);
             bool removeAllFreeEvents();
 
@@ -110,7 +118,7 @@ namespace Tiny {
             bool setAllowedFailedEnabledByID(size_t event_id, bool enabled);
 
             bool exist(size_t event_id) const;
-            const Event& event(size_t event_id) const;
+            const SubEvent& event(size_t event_id) const;
 
             constIter cbegin() const;
             constIter cend() const;
@@ -119,7 +127,7 @@ namespace Tiny {
             std::vector<size_t> eventIDList() const;
 
         private:
-            std::unordered_map<size_t, Event> _event_map{};
+            std::unordered_map<size_t, SubEvent> _event_map{};
         };
 
         class AbstractEvent {

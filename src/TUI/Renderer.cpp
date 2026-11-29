@@ -101,10 +101,9 @@ namespace Tiny {
                 return !_is_rendering.load();
             });
         }
-        Cell cell;
-        if (cellOf(pos, &cell)) {
-            cell.set(ch);
-            cell.setStyle(style);
+        if (cellOf(pos)) {
+            _buffers[pos.row][pos.column].set(ch);
+            _buffers[pos.row][pos.column].setStyle(style);
         }
     }
 
@@ -115,10 +114,9 @@ namespace Tiny {
                 return !_is_rendering.load();
             });
         }
-        Cell cell;
-        if (cellOf(row, col, &cell)) {
-            cell.set(ch);
-            cell.setStyle(style);
+        if (cellOf(row, col)) {
+            _buffers[row][col].set(ch);
+            _buffers[row][col].setStyle(style);
         }
     }
 
@@ -129,10 +127,9 @@ namespace Tiny {
                 return !_is_rendering.load();
             });
         }
-        Cell cell;
-        if (cellOf(pos, &cell)) {
-            cell.set(str);
-            cell.setStyle(style);
+        if (cellOf(pos)) {
+            _buffers[pos.row][pos.column].set(str);
+            _buffers[pos.row][pos.column].setStyle(style);
         }
     }
 
@@ -143,10 +140,9 @@ namespace Tiny {
                 return !_is_rendering.load();
             });
         }
-        Cell cell;
-        if (cellOf(row, col, &cell)) {
-            cell.set(str);
-            cell.setStyle(style);
+        if (cellOf(row, col)) {
+            _buffers[row][col].set(str);
+            _buffers[row][col].setStyle(style);
         }
     }
 
@@ -157,9 +153,8 @@ namespace Tiny {
                 return !_is_rendering.load();
             });
         }
-        Cell cell;
-        if (cellOf(pos, &cell)) {
-            cell.setStyle(style);
+        if (cellOf(pos)) {
+            _buffers[pos.row][pos.column].setStyle(style);
         }
     }
 
@@ -170,9 +165,8 @@ namespace Tiny {
                 return !_is_rendering.load();
             });
         }
-        Cell cell;
-        if (cellOf(row, col, &cell)) {
-            cell.setStyle(style);
+        if (cellOf(row, col)) {
+            _buffers[row][col].setStyle(style);
         }
     }
 
@@ -380,7 +374,7 @@ namespace Tiny {
     }
 
     const TUI::Utf8Char & TUI::TermBuffer::charAt(const Position &position) const {
-        bool ok = cellOf(position, nullptr);
+        bool ok = cellOf(position);
         if (ok) {
             return _buffers[position.row][position.column].utf8_char;
         }
@@ -388,7 +382,7 @@ namespace Tiny {
     }
 
     const TUI::Utf8Char & TUI::TermBuffer::charAt(uint32_t row, uint32_t col) const {
-        bool ok = cellOf(row, col, nullptr);
+        bool ok = cellOf(row, col);
         if (ok) {
             return _buffers[row][col].utf8_char;
         }
@@ -396,7 +390,7 @@ namespace Tiny {
     }
 
     const TUI::TermStyle & TUI::TermBuffer::styleAt(const Position &position) const {
-        bool ok = cellOf(position, nullptr);
+        bool ok = cellOf(position);
         if (ok) {
             return _buffers[position.row][position.column].style;
         }
@@ -404,7 +398,7 @@ namespace Tiny {
     }
 
     const TUI::TermStyle & TUI::TermBuffer::styleAt(uint32_t row, uint32_t col) const {
-        bool ok = cellOf(row, col, nullptr);
+        bool ok = cellOf(row, col);
         if (ok) {
             return _buffers[row][col].style;
         }
@@ -412,14 +406,14 @@ namespace Tiny {
     }
 
     bool TUI::TermBuffer::isValid(const Position &position) const {
-        return cellOf(position, nullptr);
+        return cellOf(position);
     }
 
     bool TUI::TermBuffer::isValid(uint32_t row, uint32_t col) const {
-        return cellOf(row, col, nullptr);
+        return cellOf(row, col);
     }
 
-    const TUI::Size & TUI::TermBuffer::size() const {
+    const TUI::Size & TUI::TermBuffer::screenSize() const {
         return _term_size;
     }
 
@@ -636,21 +630,19 @@ namespace Tiny {
         }
     }
 
-    bool TUI::TermBuffer::cellOf(const Position &pos, Cell *cell) const {
+    bool TUI::TermBuffer::cellOf(const Position &pos) const {
         if (pos.row < _term_size.height || pos.column < _term_size.width ||
                 pos.row < _buffers.size()) {
-            if (cell) *cell = _buffers[pos.row][pos.column];
             return true;
         }
         return false;
     }
 
-    bool TUI::TermBuffer::cellOf(uint32_t row, uint32_t col, Cell *cell) const {
+    bool TUI::TermBuffer::cellOf(uint32_t row, uint32_t col) const {
         if (row >= _term_size.height || col >= _term_size.width ||
                 row >= _buffers.size()) {
             return false;
         }
-        if (cell) *cell = _buffers[row][col];
         return true;
     }
 }

@@ -271,7 +271,7 @@ namespace Tiny {
             const TermStyle& styleAt(uint32_t row, uint32_t col) const;
             bool isValid(const Position& position) const;
             bool isValid(uint32_t row, uint32_t col) const;
-            const Size& size() const;
+            const Size& screenSize() const;
 
             virtual ~TermBuffer();
             TermBuffer(const TermBuffer&)            = delete;
@@ -297,8 +297,8 @@ namespace Tiny {
             uint32_t setFmtStyle(const Position &pos, const std::vector<FmtStyle> &style,
                                  const TermStyleList &style_list);
             void parseStyle(const TermStyle& style);
-            bool cellOf(const Position& pos, Cell* cell) const;
-            bool cellOf(uint32_t row, uint32_t col, Cell* cell = nullptr) const;
+            bool cellOf(const Position &pos) const;
+            bool cellOf(uint32_t row, uint32_t col) const;
 
             std::vector<std::vector<Cell>> _buffers;
             Size _term_size;
@@ -314,7 +314,7 @@ namespace Tiny {
 
         template<typename ... Args>
         size_t TermBuffer::drawString(const Position &pos, const std::string &format, Args... args) {
-            if (!cellOf(pos, nullptr)) return 0;
+            if (!cellOf(pos)) return 0;
             auto fmt = Terminal::formatString(format.data(), args...);
             size_t ret{};
             setChars(pos, fmt, {}, &ret);
@@ -324,7 +324,7 @@ namespace Tiny {
         template<typename ... Args>
         size_t TermBuffer::drawString(const Position &pos, const std::string &format, const TermStyle &style,
                                       Args... args) {
-            if (!cellOf(pos, nullptr)) return 0;
+            if (!cellOf(pos)) return 0;
             auto fmt = Terminal::formatString(format.data(), args...);
             size_t ret{};
             setChars(pos, fmt, style, &ret);
@@ -334,7 +334,7 @@ namespace Tiny {
         template<typename ... Args>
         uint32_t TermBuffer::drawString(const Position &pos, const std::string &format, const TermStyleList &styles,
                                         Args... args) {
-            if (!cellOf(pos, nullptr)) return 0;
+            if (!cellOf(pos)) return 0;
             auto fmt = Terminal::formatString(format.data(), args...);
             return setFmtStyle(pos, parseString(fmt), styles);
         }

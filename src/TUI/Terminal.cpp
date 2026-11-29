@@ -1206,7 +1206,7 @@ namespace Tiny {
                 real_color |= FOREGROUND_RED | FOREGROUND_BLUE;
                 break;
             case Color::Cyan:
-                real_color |= FOREGROUND_RED | FOREGROUND_GREEN;
+                real_color |= FOREGROUND_BLUE | FOREGROUND_GREEN;
                 break;
             case Color::White:
                 real_color |= FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;

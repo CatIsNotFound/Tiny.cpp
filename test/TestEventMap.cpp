@@ -35,15 +35,15 @@ using namespace Tiny;
 using namespace EV;
 
 TEST(EventMapTest, BasicConstruction) {
-    EventsMap map;
+    SubEventsMap map;
     EXPECT_EQ(map.size(), 0);
     EXPECT_FALSE(map.exist(1));
 }
 
 
 TEST(EventMapTest, AddEventAndExist) {
-    EventsMap map;
-    Event ev(1, "TestEvent",
+    SubEventsMap map;
+    SubEvent ev(1, "TestEvent",
         []() { return true; },
         [](const std::atomic<bool>&) {}
     );
@@ -56,8 +56,8 @@ TEST(EventMapTest, AddEventAndExist) {
 
 
 TEST(EventMapTest, DuplicateAddEvent) {
-    EventsMap map;
-    Event ev(1, "TestEvent",
+    SubEventsMap map;
+    SubEvent ev(1, "TestEvent",
         []() { return true; },
         [](const std::atomic<bool>&) {}
     );
@@ -68,10 +68,10 @@ TEST(EventMapTest, DuplicateAddEvent) {
 }
 
 TEST(EventMapTest, ExecEventByObject) {
-    EventsMap map;
+    SubEventsMap map;
     std::atomic<int> counter(0);
 
-    Event ev(1, "ExecEvent",
+    SubEvent ev(1, "ExecEvent",
         []() { return true; },
         [&counter](const std::atomic<bool>&) { counter++; }
     );
@@ -88,8 +88,8 @@ TEST(EventMapTest, ExecEventByObject) {
 
 
 TEST(EventMapTest, DuplicateExecEventByObject) {
-    EventsMap map;
-    Event ev(1, "ExecEvent",
+    SubEventsMap map;
+    SubEvent ev(1, "ExecEvent",
         []() { return true; },
         [](const std::atomic<bool>&) {}
     );
@@ -100,10 +100,10 @@ TEST(EventMapTest, DuplicateExecEventByObject) {
 
 
 TEST(EventMapTest, ExecEventByID) {
-    EventsMap map;
+    SubEventsMap map;
     std::atomic<int> counter(0);
 
-    Event ev(1, "ExecByID",
+    SubEvent ev(1, "ExecByID",
         []() { return true; },
         [&counter](const std::atomic<bool>&) { counter++; }
     );
@@ -119,14 +119,14 @@ TEST(EventMapTest, ExecEventByID) {
 
 
 TEST(EventMapTest, ExecEventByIDNotFound) {
-    EventsMap map;
+    SubEventsMap map;
     EXPECT_FALSE(map.execEvent(999));
 }
 
 
 TEST(EventMapTest, RemoveEvent) {
-    EventsMap map;
-    Event ev(1, "RemoveEvent",
+    SubEventsMap map;
+    SubEvent ev(1, "RemoveEvent",
         []() { return true; },
         [](const std::atomic<bool>&) {
             std::this_thread::sleep_for(std::chrono::milliseconds(3000));
@@ -143,18 +143,18 @@ TEST(EventMapTest, RemoveEvent) {
 
 
 TEST(EventMapTest, RemoveEventNotFound) {
-    EventsMap map;
+    SubEventsMap map;
     EXPECT_FALSE(map.removeEvent(999));
 }
 
 
 TEST(EventMapTest, RemoveAllFreeEvents) {
-    EventsMap map;
-    Event ev1(1, "RunningEvent",
+    SubEventsMap map;
+    SubEvent ev1(1, "RunningEvent",
         []() { return true; },
         [](const std::atomic<bool>& running) { std::this_thread::sleep_for(std::chrono::milliseconds(200)); }
     );
-    Event ev2(2, "FreeEvent",
+    SubEvent ev2(2, "FreeEvent",
         []() { return true; },
         [](const std::atomic<bool>&) {}
     );
@@ -178,10 +178,10 @@ TEST(EventMapTest, RemoveAllFreeEvents) {
 
 
 TEST(EventMapTest, StopEvent) {
-    EventsMap map;
+    SubEventsMap map;
     std::atomic<int> counter(0);
 
-    Event ev(1, "Stoppable",
+    SubEvent ev(1, "Stoppable",
         []() { return true; },
         [&counter](const std::atomic<bool>&) {
             counter++;
@@ -202,17 +202,17 @@ TEST(EventMapTest, StopEvent) {
 }
 
 TEST(EventMapTest, StopEventNotFound) {
-    EventsMap map;
+    SubEventsMap map;
     map.stopEvent(999);
     SUCCEED();
 }
 
 
 TEST(EventMapTest, WaitEvent) {
-    EventsMap map;
+    SubEventsMap map;
     int counter(0);
 
-    Event ev(1, "Waitable",
+    SubEvent ev(1, "Waitable",
         []() { return true; },
         [&counter](const std::atomic<bool>&) {
             counter++;
@@ -231,18 +231,18 @@ TEST(EventMapTest, WaitEvent) {
 }
 
 TEST(EventMapTest, WaitEventNotFound) {
-    EventsMap map;
+    SubEventsMap map;
     map.waitEvent(999);
     SUCCEED();
 }
 
 
 TEST(EventMapTest, StopAllAndWaitAllEvents) {
-    EventsMap map;
+    SubEventsMap map;
     std::atomic<int> counter1(0);
     std::atomic<int> counter2(0);
 
-    Event ev1(1, "Event1",
+    SubEvent ev1(1, "Event1",
         []() { return true; },
         [&counter1](const std::atomic<bool>&) {
             counter1++;
@@ -252,7 +252,7 @@ TEST(EventMapTest, StopAllAndWaitAllEvents) {
     ev1.setRepeatCount(100);
     ev1.setDelayMS(10);
 
-    Event ev2(2, "Event2",
+    SubEvent ev2(2, "Event2",
         []() { return true; },
         [&counter2](const std::atomic<bool>&) {
             counter2++;
@@ -277,11 +277,11 @@ TEST(EventMapTest, StopAllAndWaitAllEvents) {
 
 
 TEST(EventMapTest, SetConditionByID) {
-    EventsMap map;
+    SubEventsMap map;
     std::atomic<int> counter(0);
     std::atomic<bool> shouldRun(false);
 
-    Event ev(1, "Conditional",
+    SubEvent ev(1, "Conditional",
         []() { return true; },
         [&counter](const std::atomic<bool>&) { counter++; }
     );
@@ -304,16 +304,16 @@ TEST(EventMapTest, SetConditionByID) {
 
 
 TEST(EventMapTest, SetConditionByIDNotFound) {
-    EventsMap map;
+    SubEventsMap map;
     EXPECT_FALSE(map.setConditionByID(999, []() { return true; }));
 }
 
 
 TEST(EventMapTest, SetEventByID) {
-    EventsMap map;
+    SubEventsMap map;
     std::atomic<int> counter(0);
 
-    Event ev(1, "SetCallback", []() { return true; }, [](const std::atomic<bool>&) {});
+    SubEvent ev(1, "SetCallback", []() { return true; }, [](const std::atomic<bool>&) {});
 
     map.addEvent(ev);
     map.setEventByID(1, [&counter](const std::atomic<bool>&) { counter++; });
@@ -327,14 +327,14 @@ TEST(EventMapTest, SetEventByID) {
 
 
 TEST(EventMapTest, SetEventByIDNotFound) {
-    EventsMap map;
+    SubEventsMap map;
     EXPECT_FALSE(map.setEventByID(999, [](const std::atomic<bool>&) {}));
 }
 
 
 TEST(EventMapTest, SetDelayByID) {
-    EventsMap map;
-    Event ev(1, "DelayTest", []() { return true; }, [](const std::atomic<bool>&) {});
+    SubEventsMap map;
+    SubEvent ev(1, "DelayTest", []() { return true; }, [](const std::atomic<bool>&) {});
 
     map.addEvent(ev);
     EXPECT_TRUE(map.setDelayByID(1, 200));
@@ -343,14 +343,14 @@ TEST(EventMapTest, SetDelayByID) {
 
 
 TEST(EventMapTest, SetDelayByIDNotFound) {
-    EventsMap map;
+    SubEventsMap map;
     EXPECT_FALSE(map.setDelayByID(999, 100));
 }
 
 
 TEST(EventMapTest, SetRepeatByID) {
-    EventsMap map;
-    Event ev(1, "RepeatTest", []() { return true; }, [](const std::atomic<bool>&) {});
+    SubEventsMap map;
+    SubEvent ev(1, "RepeatTest", []() { return true; }, [](const std::atomic<bool>&) {});
 
     map.addEvent(ev);
     EXPECT_TRUE(map.setRepeatByID(1, 5));
@@ -359,19 +359,19 @@ TEST(EventMapTest, SetRepeatByID) {
 
 
 TEST(EventMapTest, SetRepeatByIDNotFound) {
-    EventsMap map;
+    SubEventsMap map;
     EXPECT_FALSE(map.setRepeatByID(999, 5));
 }
 
 
 TEST(EventMapTest, GetEventByID) {
-    EventsMap map;
-    Event ev(1, "GetEvent", []() { return true; }, [](const std::atomic<bool>&) {});
+    SubEventsMap map;
+    SubEvent ev(1, "GetEvent", []() { return true; }, [](const std::atomic<bool>&) {});
     ev.setDelayMS(123);
     ev.setRepeatCount(4);
 
     map.addEvent(ev);
-    const Event& ref = map.event(1);
+    const SubEvent& ref = map.event(1);
     EXPECT_EQ(ref.eventID(), 1);
     EXPECT_EQ(ref.eventName(), "GetEvent");
     EXPECT_EQ(ref.eventDelayMS(), 123);
@@ -380,14 +380,14 @@ TEST(EventMapTest, GetEventByID) {
 
 
 TEST(EventMapTest, GetEventByIDNotFound) {
-    EventsMap map;
+    SubEventsMap map;
     EXPECT_THROW(map.event(999), std::out_of_range);
 }
 
 
 TEST(EventMapTest, SetAllowedFailedEnabledByID) {
-    EventsMap map;
-    Event ev(1, "AllowedFailedTest", []() { return true; }, [](const std::atomic<bool>&) {});
+    SubEventsMap map;
+    SubEvent ev(1, "AllowedFailedTest", []() { return true; }, [](const std::atomic<bool>&) {});
 
     map.addEvent(ev);
     EXPECT_TRUE(map.setAllowedFailedEnabledByID(1, false));
@@ -399,16 +399,16 @@ TEST(EventMapTest, SetAllowedFailedEnabledByID) {
 
 
 TEST(EventMapTest, SetAllowedFailedEnabledByIDNotFound) {
-    EventsMap map;
+    SubEventsMap map;
     EXPECT_FALSE(map.setAllowedFailedEnabledByID(999, true));
 }
 
 
 TEST(EventMapTest, EventIDList) {
-    EventsMap map;
-    map.addEvent(Event(3, "Event3", []() { return true; }, [](const std::atomic<bool>&) {}));
-    map.addEvent(Event(1, "Event1", []() { return true; }, [](const std::atomic<bool>&) {}));
-    map.addEvent(Event(2, "Event2", []() { return true; }, [](const std::atomic<bool>&) {}));
+    SubEventsMap map;
+    map.addEvent(SubEvent(3, "Event3", []() { return true; }, [](const std::atomic<bool>&) {}));
+    map.addEvent(SubEvent(1, "Event1", []() { return true; }, [](const std::atomic<bool>&) {}));
+    map.addEvent(SubEvent(2, "Event2", []() { return true; }, [](const std::atomic<bool>&) {}));
 
     std::vector<size_t> ids = map.eventIDList();
     EXPECT_EQ(ids.size(), 3);
@@ -418,8 +418,8 @@ TEST(EventMapTest, EventIDList) {
 }
 
 TEST(EventMapTest, Iterators) {
-    EventsMap map;
-    map.addEvent(Event(1, "IterEvent", []() { return true; }, [](const std::atomic<bool>&) {}));
+    SubEventsMap map;
+    map.addEvent(SubEvent(1, "IterEvent", []() { return true; }, [](const std::atomic<bool>&) {}));
 
     size_t count = 0;
     for (auto it = map.cbegin(); it != map.cend(); ++it) {
@@ -432,8 +432,8 @@ TEST(EventMapTest, Iterators) {
 TEST(EventMapTest, DestructorWaitsEvents) {
     std::atomic<int> counter(0);
     {
-        EventsMap map;
-        Event ev(1, "DestructEvent",
+        SubEventsMap map;
+        SubEvent ev(1, "DestructEvent",
             []() { return true; },
             [&counter](const std::atomic<bool>&) { counter++; }
         );

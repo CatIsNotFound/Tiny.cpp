@@ -123,7 +123,7 @@ int main() {
     OS::Memory memory{};
     OS::DiskSpace disk_space{};
     need_refresh.store(false);
-    Event e1(1, "e1", []{ return true; }, [&cpu_info, &memory, &disk_space](const std::atomic<bool>& ok) {
+    SubEvent e1(1, "e1", []{ return true; }, [&cpu_info, &memory, &disk_space](const std::atomic<bool>& ok) {
         std::lock_guard<std::mutex> lock_guard(mutex);
         OS::getCPUInfo(cpu_info, 1000);
         OS::getMemory(memory);

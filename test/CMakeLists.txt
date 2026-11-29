@@ -79,6 +79,10 @@ addModule(TestRenderer MY_MODULE_WITHOUT_GTEST
         Test_Renderer.cpp
 )
 
+addModule(TestHex MY_MODULE_WITHOUT_GTEST
+        Test_Hex.cpp
+)
+
 
 foreach (MODULE IN ITEMS ${MY_MODULE})
     set_target_properties(${MODULE} PROPERTIES

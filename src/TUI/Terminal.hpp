@@ -134,7 +134,7 @@ namespace Tiny {
             Position(uint32_t row, uint32_t column) : row(row), column(column) {}
             Position(const Size& size) : row(size.height), column(size.width) {}
             Position calcEndPos(const Size& size) const {
-                return { row + size.height - 1, column + size.width - 1 };
+                return { row + size.height, column + size.width };
             }
             bool operator==(const Position& other) const { return (row == other.row && column == other.column); }
             bool operator!=(const Position& other) const { return (row != other.row || column == other.column); }

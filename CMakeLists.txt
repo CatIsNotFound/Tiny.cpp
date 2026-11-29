@@ -66,14 +66,6 @@ set(SOURCE_FILES
         src/Net/Socket.cpp
         src/Net/Socket.hpp
         src/Net/SocketAdv.hpp
-        src/Net/TcpSocket.cpp
-        src/Net/TcpSocket.hpp
-        src/Net/UdpSocket.cpp
-        src/Net/UdpSocket.hpp
-        src/Net/EventLoop.cpp
-        src/Net/EventLoop.hpp
-        src/Net/Channel.cpp
-        src/Net/Channel.hpp
 )
 
 if (WIN32)

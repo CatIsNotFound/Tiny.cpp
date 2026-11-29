@@ -3484,7 +3484,7 @@ namespace Tiny {
         _trigger = trigger;
     }
 
-    bool OS::FileSnapShot::check(uint32_t check_count, uint32_t check_delay_ms, std::vector<uint64_t> *result) {
+    bool OS::FileSnapShot::check(uint32_t check_count, uint32_t check_delay_ms, std::vector<CaptureResult> *result) {
         if (_result_map.empty()) init();
         if (result && !result->empty()) result->clear();
         size_t found = 0;
@@ -3493,8 +3493,10 @@ namespace Tiny {
             bool ok{};
             for (auto& pair: _result_map) {
                 if (pair.second.trigger) {
-                    if (result && std::find(result->begin(), result->end(), pair.first) == result->end()) {
-                        result->emplace_back(pair.first);
+                    if (result && std::find_if(result->begin(), result->end(), [&pair] (const CaptureResult& self) {
+                        return pair.first == self.index;
+                    }) == result->end()) {
+                        result->emplace_back(pair.first, pair.second.trigger);
                     }
                     found++;
                     if (!ok) ok = true;

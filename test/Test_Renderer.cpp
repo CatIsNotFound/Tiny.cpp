@@ -42,12 +42,12 @@ int main(int argc, char *argv[]) {
             style.colors.color.bg = static_cast<Color>(gen() % 9);
             style.colors.color.fg = static_cast<Color>(gen() % 9);
             TermBuffer::self().fillScreen(style);
-            auto size = TermBuffer::self().size();
-            // TermBuffer::self().fillRows(gen() % size.height, gen() % size.height, '*', style);
-            // TermBuffer::self().fillCols(gen() % size.width, gen() % size.width, '#', style);
+            auto size = TermBuffer::self().screenSize();
+            TermBuffer::self().fillRows(gen() % size.height, gen() % size.height, '*', style);
+            TermBuffer::self().fillCols(gen() % size.width, gen() % size.width, '#', style);
             Position st_pos = {size.height / 2 - 4, size.width / 2 - 4};
             Position ed_pos = {size.height / 2 + 4, size.width / 2 + 4};
-            // TermBuffer::self().fillRect(st_pos, ed_pos, '&', style);
+            TermBuffer::self().fillRect(st_pos, ed_pos, '&', style);
             Border bd;
             bd.makeRoundedRect();
 

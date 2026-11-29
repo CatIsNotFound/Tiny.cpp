@@ -667,7 +667,7 @@ TEST_F(FileSnapShotTest, CheckWithoutWatchedPath) {
     FileSnapShot snap;
     snap.setTrigger(FileSnapShot::All);
 
-    std::vector<uint64_t> result;
+    std::vector<FileSnapShot::CaptureResult> result;
     EXPECT_FALSE(snap.check(1, 20, &result));
     EXPECT_TRUE(result.empty());
     recordLastError("FileSnapShotTest::CheckWithoutWatchedPath");
@@ -688,7 +688,7 @@ TEST_F(FileSnapShotTest, AddRemoveAndReAddPath) {
     snap.clearAll();
 
     // Nothing is watched anymore, so no change can be reported
-    std::vector<uint64_t> result;
+    std::vector<FileSnapShot::CaptureResult> result;
     EXPECT_FALSE(snap.check(1, 20, &result));
     EXPECT_TRUE(result.empty());
 
@@ -698,7 +698,7 @@ TEST_F(FileSnapShotTest, AddRemoveAndReAddPath) {
     rewriteFile("a considerably longer content for the re-added snapshot path");
     EXPECT_TRUE(snap.check(1, 20, &result));
     ASSERT_FALSE(result.empty());
-    EXPECT_EQ(result.front(), path.uniqueID());
+    EXPECT_EQ(result.front().index, path.uniqueID());
 }
 
 TEST_F(FileSnapShotTest, NoChangeNoTrigger) {
@@ -708,7 +708,7 @@ TEST_F(FileSnapShotTest, NoChangeNoTrigger) {
     snap.setTrigger(FileSnapShot::All);
 
     // Two polling rounds over an untouched file must not report anything
-    std::vector<uint64_t> result;
+    std::vector<FileSnapShot::CaptureResult> result;
     EXPECT_FALSE(snap.check(2, 30, &result));
     EXPECT_TRUE(result.empty());
     recordLastError("FileSnapShotTest::NoChangeNoTrigger");
@@ -720,7 +720,7 @@ TEST_F(FileSnapShotTest, DetectFilesizeChange) {
     snap.addPath(path);
     snap.setTrigger(FileSnapShot::Filesize);
 
-    std::vector<uint64_t> result;
+    std::vector<FileSnapShot::CaptureResult> result;
     EXPECT_FALSE(snap.check(1, 20, &result));  // baseline capture
     rewriteFile("a much longer content than the baseline snapshot");
     EXPECT_TRUE(snap.check(1, 20, &result));
@@ -728,7 +728,7 @@ TEST_F(FileSnapShotTest, DetectFilesizeChange) {
     // The result holds the uniqueID() of the triggered watched path
     ASSERT_FALSE(result.empty());
     ASSERT_EQ(result.size(), 1u);
-    EXPECT_EQ(result.front(), path.uniqueID());
+    EXPECT_EQ(result.front().index, path.uniqueID());
 }
 
 TEST_F(FileSnapShotTest, DetectTimestampChange) {
@@ -737,13 +737,13 @@ TEST_F(FileSnapShotTest, DetectTimestampChange) {
     snap.addPath(path);
     snap.setTrigger(FileSnapShot::Timestamp);
 
-    std::vector<uint64_t> result;
+    std::vector<FileSnapShot::CaptureResult> result;
     EXPECT_FALSE(snap.check(1, 20, &result));  // baseline capture
     rewriteFile("rewritten after the baseline, so the write time differs");
     EXPECT_TRUE(snap.check(1, 20, &result));
 
     ASSERT_FALSE(result.empty());
-    EXPECT_EQ(result.front(), path.uniqueID());
+    EXPECT_EQ(result.front().index, path.uniqueID());
 }
 
 TEST_F(FileSnapShotTest, DetectPermissionChange) {
@@ -765,7 +765,7 @@ TEST_F(FileSnapShotTest, DetectPermissionChange) {
 
     EXPECT_TRUE(snap.check(1, 20, &result));
     ASSERT_FALSE(result.empty());
-    EXPECT_EQ(result.front(), path.uniqueID());
+    EXPECT_EQ(result.front().index, path.uniqueID());
     recordLastError("FileSnapShotTest::DetectPermissionChange");
 #endif
 }
@@ -776,7 +776,7 @@ TEST_F(FileSnapShotTest, DetectFileDeletion) {
     snap.addPath(path);
     snap.setTrigger(FileSnapShot::Filesize);
 
-    std::vector<uint64_t> result;
+    std::vector<FileSnapShot::CaptureResult> result;
     EXPECT_FALSE(snap.check(1, 20, &result));  // baseline capture
     EXPECT_TRUE(FileSystem::rmFile(snapFile()));
     // A deleted file re-stats as "missing": its size drops to 0, which is a
@@ -784,7 +784,7 @@ TEST_F(FileSnapShotTest, DetectFileDeletion) {
     EXPECT_TRUE(snap.check(1, 20, &result));
 
     ASSERT_FALSE(result.empty());
-    EXPECT_EQ(result.front(), path.uniqueID());
+    EXPECT_EQ(result.front().index, path.uniqueID());
 }
 
 TEST_F(FileSnapShotTest, DetectDirectoryChange) {
@@ -795,14 +795,14 @@ TEST_F(FileSnapShotTest, DetectDirectoryChange) {
     snap.addPath(dir_path);
     snap.setTrigger(FileSnapShot::Timestamp);
 
-    std::vector<uint64_t> result;
+    std::vector<FileSnapShot::CaptureResult> result;
     EXPECT_FALSE(snap.check(1, 20, &result));  // baseline capture
     // Creating an entry updates the parent directory's modification time
     ASSERT_TRUE(FileSystem::mkFile(snapDir() + "/new_entry.txt", std::string("x")));
     EXPECT_TRUE(snap.check(1, 20, &result));
 
     ASSERT_FALSE(result.empty());
-    EXPECT_EQ(result.front(), dir_path.uniqueID());
+    EXPECT_EQ(result.front().index, dir_path.uniqueID());
 
     FileSystem::rmDir(snapDir(), true);
 }

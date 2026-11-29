@@ -43,7 +43,7 @@ bool WaitFor(Pred pred, std::chrono::milliseconds timeout,
 }
 
 TEST(EventTest, BasicConstruction) {
-    Event ev(1, "TestEvent");
+    SubEvent ev(1, "TestEvent");
     EXPECT_EQ(ev.eventID(), 1);
     EXPECT_EQ(ev.eventName(), "TestEvent");
     EXPECT_FALSE(ev.isRunning());
@@ -54,7 +54,7 @@ TEST(EventTest, FullConstruction) {
     auto condition = []() { return true; };
     auto callback = [](const std::atomic<bool>&) {};
     
-    Event ev(2, "FullEvent", condition, callback);
+    SubEvent ev(2, "FullEvent", condition, callback);
     EXPECT_EQ(ev.eventID(), 2);
     EXPECT_EQ(ev.eventName(), "FullEvent");
     EXPECT_TRUE(ev.hasEvent());
@@ -63,7 +63,7 @@ TEST(EventTest, FullConstruction) {
 TEST(EventTest, EventOnlyConstruction) {
     auto callback = [](const std::atomic<bool>&) {};
 
-    Event ev(3, "EventOnly", callback);
+    SubEvent ev(3, "EventOnly", callback);
     EXPECT_EQ(ev.eventID(), 3);
     EXPECT_EQ(ev.eventName(), "EventOnly");
     EXPECT_TRUE(ev.hasEvent());
@@ -71,7 +71,7 @@ TEST(EventTest, EventOnlyConstruction) {
 }
 
 TEST(EventTest, PropertySetters) {
-    Event ev(1, "Original");
+    SubEvent ev(1, "Original");
     
     ev.setID(10);
     EXPECT_EQ(ev.eventID(), 10);
@@ -87,7 +87,7 @@ TEST(EventTest, PropertySetters) {
 }
 
 TEST(EventTest, CallbackSetters) {
-    Event ev(1, "CallbackTest");
+    SubEvent ev(1, "CallbackTest");
     
     EXPECT_FALSE(ev.hasEvent());
     
@@ -101,11 +101,11 @@ TEST(EventTest, CopyConstruction) {
     auto condition = []() { return true; };
     auto callback = [](const std::atomic<bool>&) {};
     
-    Event ev1(1, "Original", condition, callback);
+    SubEvent ev1(1, "Original", condition, callback);
     ev1.setDelayMS(100);
     ev1.setRepeatCount(3);
     
-    Event ev2(ev1);
+    SubEvent ev2(ev1);
     
     EXPECT_EQ(ev2.eventID(), 1);
     EXPECT_EQ(ev2.eventName(), "Original");
@@ -118,10 +118,10 @@ TEST(EventTest, CopyAssignment) {
     auto condition = []() { return true; };
     auto callback = [](const std::atomic<bool>&) {};
     
-    Event ev1(1, "Source", condition, callback);
+    SubEvent ev1(1, "Source", condition, callback);
     ev1.setDelayMS(200);
     
-    Event ev2(2, "Target");
+    SubEvent ev2(2, "Target");
     ev2 = ev1;
     
     EXPECT_EQ(ev2.eventID(), 1);
@@ -138,7 +138,7 @@ TEST(EventTest, CopyWhenThreadRunning) {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     };
 
-    Event e1(1, "event 1", cond, ev);
+    SubEvent e1(1, "event 1", cond, ev);
     e1.setDelayMS(10);
     e1.setRepeatCount(3);
     e1.run();
@@ -146,7 +146,7 @@ TEST(EventTest, CopyWhenThreadRunning) {
     WaitFor([&] { return !e1.isRunning(); }, std::chrono::milliseconds(5000));
     EXPECT_FALSE(e1.isRunning());
 
-    Event e2(2, "event 2", cond, ev);
+    SubEvent e2(2, "event 2", cond, ev);
     e2.setDelayMS(10);
     e2.setRepeatCount(100);
     e1 = e2;
@@ -168,7 +168,7 @@ TEST(EventTest, CopyWhenThreadRunning) {
 TEST(EventTest, BasicExecution) {
     std::atomic<int> counter{0};
     
-    Event ev(1, "Counter", 
+    SubEvent ev(1, "Counter", 
         []() { return true; },
         [&counter](const std::atomic<bool>&) { counter++; }
     );
@@ -186,7 +186,7 @@ TEST(EventTest, ConditionCheck) {
     std::atomic<int> counter{0};
     std::atomic<bool> shouldRun{false};
     
-    Event ev(1, "Conditional",
+    SubEvent ev(1, "Conditional",
         [&shouldRun]() { return shouldRun.load(); },
         [&counter](const std::atomic<bool>&) { counter.fetch_add(1); }
     );
@@ -209,7 +209,7 @@ TEST(EventTest, ConditionCheck) {
 TEST(EventTest, StopExecution) {
     std::atomic<int> counter{0};
     
-    Event ev(1, "Stoppable",
+    SubEvent ev(1, "Stoppable",
         []() { return true; },
         [&counter](const std::atomic<bool>& running) { 
             counter++;
@@ -233,7 +233,7 @@ TEST(EventTest, DelayExecution) {
     auto start = std::chrono::steady_clock::now();
     std::atomic<bool> executed{false};
     
-    Event ev(1, "Delayed",
+    SubEvent ev(1, "Delayed",
         []() { return true; },
         [&executed](const std::atomic<bool>&) { executed.store(true); }
     );
@@ -255,7 +255,7 @@ TEST(EventTest, DelayExecution) {
 TEST(EventTest, RepeatCount) {
     std::atomic<int> counter{0};
     
-    Event ev(1, "Limited",
+    SubEvent ev(1, "Limited",
         []() { return true; },
         [&counter](const std::atomic<bool>&) { counter++; }
     );
@@ -271,7 +271,7 @@ TEST(EventTest, RepeatCount) {
 }
 
 TEST(EventTest, RunningState) {
-    Event ev(1, "StateTest",
+    SubEvent ev(1, "StateTest",
         []() { return true; },
         [](const std::atomic<bool>&) { std::this_thread::sleep_for(std::chrono::milliseconds(500)); }
     );
@@ -290,7 +290,7 @@ TEST(EventTest, RunningState) {
 TEST(EventTest, RerunEvent) {
     std::atomic<int> counter{0};
     
-    Event ev(1, "Rerunnable",
+    SubEvent ev(1, "Rerunnable",
         []() { return true; },
         [&counter](const std::atomic<bool>&) { ++counter; }
     );
@@ -307,7 +307,7 @@ TEST(EventTest, RerunEvent) {
 }
 
 TEST(EventTest, NoCallback) {
-    Event ev(1, "NoCallback", []() { return true; }, nullptr);
+    SubEvent ev(1, "NoCallback", []() { return true; }, nullptr);
     
     EXPECT_FALSE(ev.hasEvent());
     
@@ -322,7 +322,7 @@ TEST(EventTest, NoCallback) {
 TEST(EventTest, NoCondition) {
     std::atomic<uint8_t> executed{0};
     
-    Event ev(1, "NoCondition");
+    SubEvent ev(1, "NoCondition");
     ev.setEvent([&executed](const std::atomic<bool>&) { executed.fetch_add(1); });
     ev.setRepeatCount(1);
     ev.setDelayMS(20);
@@ -337,7 +337,7 @@ TEST(EventTest, NoCondition) {
 TEST(EventTest, ExecutionCount) {
     std::atomic<int> counter{0};
 
-    Event ev(1, "ExecCount",
+    SubEvent ev(1, "ExecCount",
         []() { return true; },
         [&counter](const std::atomic<bool>&) { counter++; }
     );
@@ -354,12 +354,12 @@ TEST(EventTest, ExecutionCount) {
 }
 
 TEST(EventTest, AllowedFailedDefault) {
-    Event ev(1, "Test");
+    SubEvent ev(1, "Test");
     EXPECT_TRUE(ev.allowedFailedEnabled());
 }
 
 TEST(EventTest, SetAllowedFailedEnabled) {
-    Event ev(1, "Test");
+    SubEvent ev(1, "Test");
 
     ev.setAllowedFailedEnabled(false);
     EXPECT_FALSE(ev.allowedFailedEnabled());
