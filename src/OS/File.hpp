@@ -261,8 +261,9 @@ namespace Tiny {
             Unknown   = 0,
             ReadOnly  = 1,
             WriteOnly = 2,
-            ReadWrite = 4,
-            Append    = 8
+            ReadWrite = 3,
+            Append    = 4,
+            Truncate  = 8
         };
         class File {
         public:
@@ -299,6 +300,7 @@ namespace Tiny {
             void moveToStart();
             void moveToEnd();
             void moveTo(int64_t move_distance, Where where = Where::Begin);
+            bool flush();
 
             File& operator<<(const std::string& data);
             File& operator<<(const char* data);

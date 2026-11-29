@@ -662,7 +662,7 @@ bool sort_proc(const Process::Process& p1, const Process::Process& p2) {
     return false;
 }
 
-int main(int argc, char *argv[]) {
+int main123(int argc, char *argv[]) {
     auto st = DT::currentTimestamps(true), ed = st;
     styles = generate();
     screen_size = Terminal::screenSize();
@@ -807,7 +807,7 @@ int main(int argc, char *argv[]) {
                             skip_help_text -= screen_size.height - 1;
                         }
                     } else if (input.input.keyboard.sp_key == SP_KEY_UP) {
-                        if (skip_help_text >= 1) skip_help_text -= 1; 
+                        if (skip_help_text >= 1) skip_help_text -= 1;
                     } else if (input.input.keyboard.sp_key == SP_KEY_DOWN) {
                         skip_help_text += 1;
                     }
@@ -815,7 +815,7 @@ int main(int argc, char *argv[]) {
                 }
             } else if (input.type == InputEvent::M) {
                 if (input.input.mouse.button == SP_MOUSE_WHEEL_UP) {
-                    if (skip_help_text >= 1) skip_help_text -= 1; 
+                    if (skip_help_text >= 1) skip_help_text -= 1;
                 } else if (input.input.mouse.button == SP_MOUSE_WHEEL_DOWN) {
                     skip_help_text += 1;
                 }
@@ -1065,17 +1065,24 @@ int main(int argc, char *argv[]) {
 }
 
 
-//
-// int main(int argc, char const *argv[])
-// {
-//     // auto ts = DT::currentTimestamps(true);
-//     // auto prg_lst = OS::Process::listProcess(true, 1000);
-//     // auto ed = DT::currentTimestamps(true);
-//     // for (auto& f : prg_lst) {
-//     //     if (f.pid == 0) continue;
-//     // TUI::Terminal::printFormat("PID {}, PPID {}, Status {}, CPU {:.1f}%, MEM {} bytes, User '{}', Name '{}', Exe '{}'\r\n",
-//     //     f.pid, f.ppid, status(f.status), f.cpu, f.memory, f.user_name, f.name, f.command);
-//     // }
-//     // TUI::Terminal::printFormat("Total: {} process(s), Running {} ms.\r\n", prg_lst.size(), ed - ts);
-//     return 0;
-// }
+
+int main(int argc, char const *argv[])
+{
+    // auto ts = DT::currentTimestamps(true);
+    // auto prg_lst = OS::Process::listProcess(true, 1000);
+    // auto ed = DT::currentTimestamps(true);
+    // for (auto& f : prg_lst) {
+    //     if (f.pid == 0) continue;
+    // TUI::Terminal::printFormat("PID {}, PPID {}, Status {}, CPU {:.1f}%, MEM {} bytes, User '{}', Name '{}', Exe '{}'\r\n",
+    //     f.pid, f.ppid, status(f.status), f.cpu, f.memory, f.user_name, f.name, f.command);
+    // }
+    // TUI::Terminal::printFormat("Total: {} process(s), Running {} ms.\r\n", prg_lst.size(), ed - ts);
+    OS::File file("./t1.txt", OpenMode::ReadWrite | OpenMode::Truncate);
+    if (file.isOpen()) {
+        file << "00";
+        file.flush();
+        file << "1123";
+        file.close();
+    }
+    return 0;
+}

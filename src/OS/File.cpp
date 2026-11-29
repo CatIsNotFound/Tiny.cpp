@@ -829,10 +829,18 @@ namespace Tiny {
         if (!isFile() || !isOpen()) return false;
 #ifdef TINY_CPP_MY_OS_WINDOWS
         DWORD written_bytes = 0;
+        if (!(_open_mode & Append)) {
+            LARGE_INTEGER new_pos;
+            new_pos.QuadPart = static_cast<int64_t>(_position);
+            SetFilePointerEx(_handler, new_pos, nullptr, FILE_BEGIN);
+        }
         auto ok = WriteFile(_handler, data.data(), length, &written_bytes, nullptr);
         _position += written_bytes;
         return ok == TRUE;
 #elif defined(TINY_CPP_MY_OS_UNIX)
+        if (!(_open_mode & Append)) {
+            lseek(_handler, _position, SEEK_SET);
+        }
         auto ok = ::write(_handler, data.data(), length * sizeof(uint8_t));
         if (ok >= 0) {
             _position += ok;
@@ -847,10 +855,18 @@ namespace Tiny {
         if (!isFile() || !isOpen()) return false;
 #ifdef TINY_CPP_MY_OS_WINDOWS
         DWORD written_bytes = 0;
+        if (!(_open_mode & Append)) {
+            LARGE_INTEGER new_pos;
+            new_pos.QuadPart = static_cast<int64_t>(_position);
+            SetFilePointerEx(_handler, new_pos, nullptr, FILE_BEGIN);
+        }
         auto ok = WriteFile(_handler, data, length, &written_bytes, nullptr);
         _position += written_bytes;
         return ok == TRUE;
 #elif defined(TINY_CPP_MY_OS_UNIX)
+        if (!(_open_mode & Append)) {
+            lseek(_handler, _position, SEEK_SET);
+        }
         auto ok = ::write(_handler, data, length * sizeof(char));
         if (ok >= 0) {
             _position += ok;
@@ -865,10 +881,18 @@ namespace Tiny {
         if (!isFile() || !isOpen()) return false;
 #ifdef TINY_CPP_MY_OS_WINDOWS
         DWORD written_bytes = 0;
+        if (!(_open_mode & Append)) {
+            LARGE_INTEGER new_pos;
+            new_pos.QuadPart = static_cast<int64_t>(_position);
+            SetFilePointerEx(_handler, new_pos, nullptr, FILE_BEGIN);
+        }
         auto ok = WriteFile(_handler, string.data(), string.size(), &written_bytes, nullptr);
         _position += written_bytes;
         return ok == TRUE;
 #elif defined(TINY_CPP_MY_OS_UNIX)
+        if (!(_open_mode & Append)) {
+            lseek(_handler, _position, SEEK_SET);
+        }
         auto ok = ::write(_handler, string.data(), string.size() * sizeof(char));
         if (ok >= 0) {
             _position += ok;
@@ -882,9 +906,19 @@ namespace Tiny {
     bool OS::File::write(const FileData &data) {
         if (!isFile() || !isOpen()) return false;
 #ifdef TINY_CPP_MY_OS_WINDOWS
-        auto ok = WriteFile(_handler, data.data(), data.size(), nullptr, nullptr);
+        if (!(_open_mode & Append)) {
+            LARGE_INTEGER new_pos;
+            new_pos.QuadPart = static_cast<int64_t>(_position);
+            SetFilePointerEx(_handler, new_pos, nullptr, FILE_BEGIN);
+        }
+        DWORD written_bytes = 0;
+        auto ok = WriteFile(_handler, data.data(), data.size(), &written_bytes, nullptr);
+        _position += written_bytes;
         return ok == TRUE;
 #elif defined(TINY_CPP_MY_OS_UNIX)
+        if (!(_open_mode & Append)) {
+            lseek(_handler, _position, SEEK_SET);
+        }
         auto ok = ::write(_handler, data.data(), data.size() * sizeof(uint8_t));
         if (ok >= 0) {
             _position += ok;
@@ -899,9 +933,19 @@ namespace Tiny {
         if (!isFile() || !isOpen()) return false;
         std::string out = string + "\r\n";
 #ifdef TINY_CPP_MY_OS_WINDOWS
-        auto ok = WriteFile(_handler, out.data(), out.size(), nullptr, nullptr);
+        if (!(_open_mode & Append)) {
+            LARGE_INTEGER new_pos;
+            new_pos.QuadPart = static_cast<int64_t>(_position);
+            SetFilePointerEx(_handler, new_pos, nullptr, FILE_BEGIN);
+        }
+        DWORD written_bytes = 0;
+        auto ok = WriteFile(_handler, out.data(), out.size(), &written_bytes, nullptr);
+        _position += written_bytes;
         return ok == TRUE;
 #elif defined(TINY_CPP_MY_OS_UNIX)
+        if (!(_open_mode & Append)) {
+            lseek(_handler, _position, SEEK_SET);
+        }
         auto ok = ::write(_handler, out.data(), out.size() * sizeof(char));
         if (ok >= 0) {
             _position += ok;
@@ -931,6 +975,7 @@ namespace Tiny {
 
     void OS::File::moveToEnd() {
         _position = _file_size;
+
     }
 
     void OS::File::moveTo(int64_t move_distance, Where where) {
@@ -948,6 +993,16 @@ namespace Tiny {
                 _position = (new_pos <= 0 ? 0 : (new_pos >= _file_size ? 0 : new_pos));
                 break;
         }
+    }
+
+    bool OS::File::flush() {
+#ifdef TINY_CPP_MY_OS_WINDOWS
+        if (_handler == INVALID_HANDLE_VALUE) return false;
+        return FlushFileBuffers(_handler);
+#else
+        if (_handler == -1) return false;
+        return fsync(_handler) != -1;
+#endif
     }
 
     OS::File& OS::File::operator<<(const std::string &data) {
@@ -1035,13 +1090,12 @@ namespace Tiny {
             open_mode |= GENERIC_WRITE;
             need_create = OPEN_ALWAYS;
         }
-        if (IO & ReadWrite) {
-            open_mode |= GENERIC_READ | GENERIC_WRITE;
-            need_create = OPEN_ALWAYS;
-        }
         if (IO & Append) {
             open_mode |= FILE_APPEND_DATA;
             if (open_mode & GENERIC_WRITE) open_mode &= ~GENERIC_WRITE;
+        }
+        if (IO & Truncate) {
+            need_create = CREATE_ALWAYS;
         }
 
         auto str = string2Wide(_path.path());
@@ -1056,8 +1110,8 @@ namespace Tiny {
         int flags = 0;
         if (IO & ReadOnly)  flags |= O_RDONLY;
         if (IO & WriteOnly) flags |= O_WRONLY | O_CREAT;
-        if (IO & ReadWrite) flags |= O_RDWR | O_CREAT;
         if (IO & Append)    flags |= O_APPEND;
+        if (IO & Truncate)  flags |= O_TRUNC;
         auto handler = ::open(_path.path().c_str(), flags, 0777 - umask(0000));
         if (handler == -1) return false;
         _handler = handler;

@@ -1,204 +1,283 @@
+# 更新日志
+
+本文件记录项目所有显著变更。
+
+格式基于 [Keep a Changelog 1.1.0](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本 2.0.0](https://semver.org/lang/zh-CN/)。
+
+---
+
+## [0.3.0] - 2026-11-29
+
+首个正式发布版本。
+
+### 新增
+
+- **OS 模块**
+    - **System**：新增 `OS::exec()` 函数，支持执行基本系统命令（自由函数形式）。
+    - **Process**：新增 `Tiny::OS::Process` 命名空间，提供进程查询（`listProcess`、`getProcess`、`currentProcess`）与子进程操作（`Process::Child`、`Process::exec`、`Process::kill`）API；并在 `Tiny::OS` 下提供 `detach`、`kill` 便捷接口。
+    - **Process**：新增 `using Tiny::OS::SubProcess = Process::Child;` 别名。
+    - **File**：新增 `operator>`、`operator>>` 重载以读取文件内容。
+    - **File**：新增更多元数据接口。
+    - **FileSnapShot**：新增 `Tiny::OS::FileSnapShot` 类，用于自动监控指定文件或目录的变化。
+    - **CPU**：新增 `OS::getCPUInfo()` / `OS::currentCPUInfo()` 用于获取 CPU 型号与架构信息。
+    - **CPU**：补充 Linux 平台下部分设备无法获取 CPU 名称时的降级处理。
+    - **进程支持**：补充 Linux 平台获取进程内存大小的功能。
+    - **进程支持**：补充 FreeBSD 平台获取进程信息的功能。
+- **TUI 模块**
+    - **Terminal**：添加 tty 终端下捕获鼠标点击与释放的支持。
+    - **Terminal**：新增对 Windows 下额外键位（如 `Alt`+`Space`、`Shift`+`Tab`）的捕获支持。
+    - **Terminal**：添加 Windows 平台下 `wcwidth` 函数支持。
+    - **Renderer**：新增 `Renderer` 模块及配套单元测试。
+    - **Format**：新增 `Format` 格式化模块及配套单元测试。
+- **Parser 模块**
+    - **CommandParser**：新增生成帮助信息的功能。
+    - **CommandParser**：新增值占位符（placeholder）、命令名归一化（`makeOptionName`）、`renameCommand`/`lastCommandName` 接口。
+    - **CommandParser**：为短选项添加重复与非法字符校验。
+    - **CommandParser**：`exec()` 函数新增 `parsed_command_count` 和 `err_arg_n` 出参，并新增 `execCommandList()` 接口。
+- **Net 模块**
+    - **Socket**：`recvfrom` 新增 `max_len` 参数。
+- **示例**
+    - 新增 `read` 示例程序，可指定文件以查看内容。
+    - 新增 `du` 示例程序，用于查看指定路径占用的数据大小。
+    - `OSInfo` 新增 CPU 型号显示功能。
+- **CI / 文档**
+    - 新增项目文档与 FreeBSD 工作流。
+- **测试**
+    - 重写并补充单元测试用例，包括 `TestCmdParser`（76 个用例）与 `TestSocket`。
+
+### 变更
+    
+- **OS 模块**
+    - **System**：修改 Unix 系统环境中获取本地数据目录的逻辑。
+- **TUI 模块**
+    - **Terminal / Renderer**：优化渲染机制、UTF-8 处理以及连续输出宽字符的处理。
+    - 原包含于 TUI 模块中的 `Tiny::TUI::AbstractEvent`, `Tiny::TUI::EventBus` 类已全部移动至 Events 模块中，即需使用 `Tiny::EV::` 命名空间。
+    - 原 TUI 控件组件（`LineEdit`、`Slider`、`ProgressBar`、`ListView`、`StyleList` 等）已移除或重设计；格式化模块（`Format`）与渲染模块（`Renderer`）全部重写。
+- **Parser 模块**
+    - **IniParser**：全面迁移至 `Tiny::Ini` 命名空间（`Tiny::Ini::Parser`），并通过 typedef 保留 `IniParser` 兼容性。
+    - **CommandParser**：重构 `generateHelpInfo` 布局并修复 `strip()` 截取缺陷。
+- **Net 模块**
+    - **整体**：API 整体变更；`SocketAdv.hpp` 原 `Channel`/`EventLoop`/`Address` 等类型已移除，目前仅保留 `Tiny::Net::Advanced` 命名空间。
+    - **Socket**：`Socket` 构造改用 `Address::makeAddress()`；状态字段改为 `std::atomic`。
+    - **Socket**：完善并修复 Socket 选项；`ping` 程序可正常反馈。
+    - **Socket**：`recv` / `recvfrom` 改为先写入临时缓冲再按实际长度拷贝，修正输出缓冲过大与潜在未初始化数据问题。
+- **Events 模块**
+    - **SubEvent / SubEventsMap**：原 `Tiny::EV::Event`、`Tiny::EV::EventsMap` 分别重命名为 `Tiny::EV::SubEvent`、`Tiny::EV::SubEventsMap` 以区分非主线程场景；`Tiny::EV::EventBus` 保持不变。
+- **DateTime 模块**
+    - **DateTime**：格式化字符串新增反转义符支持。
+- **示例**
+    - `List`/`du`/`nc`/`read` 适配 placeholder 参数。
+
+### 弃用
+
+- **OS 模块**
+    - **System**：`Tiny::OS::exec()` 自由函数已标记弃用，请改用 `Tiny::OS::Process::exec()`。
+- **Parser 模块**
+    - **CommandParser**：`operator[]` 与 `get()` 函数已标记弃用。
+
+### 移除
+
+- **TUI 模块**
+    - 原有 Widget 组件（`LineEdit`、`Slider`、`ProgressBar`、`ListView`）及 `StyleList` 类型均已移除；可能于新项目中以不同形态重现。
+- **Net 模块**
+    - `Channel`、`EventLoop` 及原 `SocketAdv.hpp` 中的大部分成员已移除，仅保留 `Socket` 相关类与 `Tiny::Net::Advanced` 命名空间。
+
+### 修复
+
+- **OS 模块**
+    - **exec 超时**：修复 `OS::exec()` 函数在已超时情况下程序无法退出的问题。
+    - **File::readLine**：修复 `File::readLine()` 在 Unix 系统环境下脏数据与换行符判断逻辑。
+    - **时间戳**：修复在 Unix 下获取任意路径时的时间戳问题。
+    - **CPU 型号**：修复 Linux 环境下无法正常获取 CPU 型号名称的问题。
+    - **进程内存**：修复 Linux 环境下获取进程内存大小的问题。
+    - **进程信息**：补充并修复 FreeBSD 系统下获取进程信息的功能。
+    - **进程命令参数**：修复 MacOS 获取进程命令参数时的问题。
+- **TUI 模块**
+    - **Terminal**：修复 FreeBSD tty 终端环境下获取光标位置错误的问题。
+    - **按键识别**：修复 Unix 环境下无法正常识别部分按键（如 F1–F5、Home、End）的问题。
+- **Net 模块**
+    - **ping**：修复 `ping` 程序的已知问题。
+- **Events 模块**
+    - **段错误**：修复 Unix 环境下频繁捕获事件时出现段错误的问题。
+- **编译**
+    - 修复 MSVC 编译器编译错误的问题。
+    - 修复除 Linux 系统外其它 Unix 类系统环境下的编译错误。
+    - 修复 MacOS / FreeBSD 系统下的编译问题。
+    - 修复因 API 变化而导致的编译问题。
+- **Workflow**
+    - 修复 workflow 下 Windows-MSVC 的编译环境问题（补设 VCPKG 环境变量）。
+- **示例**
+    - 修复 Unix 环境下不能正常使用 `OSInfo` 示例项目的问题。
+    - 修复 Unix 环境下存在脏数据的问题。
+
+---
+
+## [0.2.0] - 2026-08-09
+
+首个预发布版本。
+
+### 新增
+
+- **TUI 模块**
+    - **Terminal**：新增基础绘图功能。
+- **OS 模块**
+    - 新增文件与路径操作、基础系统信息查询。
+- **Net 模块**
+    - **Socket**：新增 Socket 基础封装、地址解析、主机名解析。
+- **DateTime 模块**
+    - **DateTime**：新增日期时间构造、格式化、运算与时间戳转换。
+- **Parser 模块**
+    - **CommandParser**：新增命令解析基础功能。
+    - **IniParser**：新增 INI 配置文件解析功能。
+- **Events 模块**
+    - 新增基础事件系统组件。
+- **示例**
+    - 新增 `du`、`ping`、`stat`、`OSInfo` 等示例程序。
+
+### 修复
+
+- 解决 CMake 构建系统基础配置与依赖问题。
+- 针对多平台（Windows / Linux / macOS / FreeBSD）进行首次编译修复。
+
+---
+
 # Changelog
 
-全部版本变更日志，格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-11-29
+
+First formal release.
 
 ### Added
 
-- **TUI**：新增 `Object` 基类，为所有 TUI 控件和布局提供统一的对象层级关系（父子管理、查找、类型标识）。
-- **TUI**：新增 `Button` 按钮控件（继承自 `Label`），支持点击事件和默认键位绑定。
-- **TUI**：新增 `LineEdit` 文本输入控件，支持 `EchoMode`（正常/密码/不回显）、占位符文本、最小/最大长度限制、内容对齐。
-- **TUI**：新增 `Slider` 滑动条控件，支持水平/垂直方向、值域范围、单步/页步、反转模式、值变更事件。
-- **TUI**：新增 `ProgressBar` 进度条控件（非交互式），支持方向、填充颜色、反转模式。
-- **TUI**：新增 `ListView` 列表视图控件，支持动态插入/删除/交换条目、当前索引追踪、选中/激活颜色、索引变更事件。
-- **TUI**：新增 `CurBlock` 光标块控件。
-- **TUI**：新增 `U8Code` 命名空间（`string2Wide`、`wide2String`、`splitUTF8`、`calcStrDisplayWidth`、`subUTF8` 等），提供跨平台 UTF-8 宽字符工具函数；Windows 版本额外支持 Codepage 参数。
-- **TUI**：新增 `StyleStatus` 枚举（`S_Disabled`、`S_Active`、`S_Checked`、`S_Normal`）与 `AbstractWidget::setStyle(uint8_t, Style)` 状态式样式设置接口。
-- **TUI**：新增 `Orientation` 枚举（`Horizontal` / `Vertical`）。
-- **TUI**：新增 `EchoMode` 枚举（`NoEcho`、`Normal`、`Password`）。
-- **TUI**：新增事件总线交互宏 `REG_META_EVENT`、`CALL_META_EVENT`、`LISTEN_EVENT`，用于简化控件与 EventBus 之间的事件注册与调用。
-- **TUI**：`Application` 新增 `exit()`、`setEnabledExitByKey` / `isEnabledExitByKey`、`setRefreshEnabled` / `isRefreshEnabled`、`setZOrder`（三个重载）、`zOrder()`、`zOrderOf()`、`count()` 等方法。
-- **TUI**：`AbstractWidget` 新增 `setMinMaxSize`、`setMouseTracingEnabled` / `mouseTracingEnabled`、`checkable` / `checked` / `setCheckable` / `setChecked`、`setObjectName` / `objectName` 方法。
-- **TUI**：`Label` 新增 `setAutoSizeEnabled` / `autoSizeEnabled`、`setAlignment` / `alignment`、`text()` 方法，支持显式指定 `Size` 或 `Object* parent` 的构造函数重载。
-- **TUI**：`AbstractLayout` 新增 `replaceWidget`（按索引和迭代器两个重载）方法。
-- **TUI**：`Terminal` 新增输出宽字符的 `printW`、`printLineW`、`printErrorW` 及流式 `print()` / `perror()` 函数；新增 `moveUp/Down/Left/RightCursor` 系列方法。
-- **OS/File**：`File::readLine()` 新增 `size_t limit_length = 0` 参数，支持限制单行最大读取字节数。
-- **Parser**：`CommandParser` 新增 `generateHelpInfo()` 方法，可根据已添加的命令自动生成格式化帮助文本，支持描述宽度、排序与精简模式。
-- 新增示例程序 `read`，可将指定文件内容输出到终端。
+- **OS module**
+    - **System**: Added `OS::exec()` for basic system command execution (free function form).
+    - **Process**: Introduced the `Tiny::OS::Process` namespace with process query APIs (`listProcess`, `getProcess`, `currentProcess`) and subprocess operations (`Process::Child`, `Process::exec`, `Process::kill`); convenience free functions `OS::detach` and `OS::kill` are also provided.
+    - **Process**: Added `using Tiny::OS::SubProcess = Process::Child;` alias.
+    - **File**: Added `operator>` and `operator>>` overloads for reading file contents.
+    - **File**: Added more metadata accessors.
+    - **FileSnapShot**: Added `Tiny::OS::FileSnapShot` class for automatic file/directory change monitoring.
+    - **CPU**: Added `OS::getCPUInfo()` / `OS::currentCPUInfo()` for retrieving CPU model and architecture information.
+    - **CPU**: Added fallback handling for Linux devices where the CPU name cannot be retrieved.
+    - **Process support**: Added Linux support for retrieving process memory size.
+    - **Process support**: Added FreeBSD support for retrieving process information.
+- **TUI module**
+    - **Terminal**: Added support for capturing mouse press/release in tty.
+    - **Terminal**: Added capture support for additional key combinations on Windows (e.g., `Alt`+`Space`, `Shift`+`Tab`).
+    - **Terminal**: Added `wcwidth` support on Windows.
+    - **Renderer**: Added `Renderer` module with dedicated unit tests.
+    - **Format**: Added `Format` formatting module with dedicated unit tests.
+- **Parser module**
+    - **CommandParser**: Added help-message generation.
+    - **CommandParser**: Added placeholder support, option-name normalization (`makeOptionName`), and `renameCommand`/`lastCommandName` APIs.
+    - **CommandParser**: Added duplicate and illegal-character validation for short options.
+    - **CommandParser**: `exec()` now exposes `parsed_command_count` and `err_arg_n` out-parameters, plus a new `execCommandList()` accessor.
+- **Net module**
+    - **Socket**: Added `max_len` parameter to `Socket::recvfrom`.
+- **Demos**
+    - Added `read` demo for viewing file contents.
+    - Added `du` demo to show disk usage of a given path.
+    - `OSInfo` demo now displays the CPU model name.
+- **CI / Docs**
+    - Added project documentation and a FreeBSD CI workflow.
+- **Tests**
+    - Rewrote and expanded unit tests, including `TestCmdParser` (76 cases) and `TestSocket`.
 
 ### Changed
 
-> ⚠️ 以下条目包含 **破坏性变更 (Breaking Changes)**，升级时请仔细对照。
-
-- **[Breaking] TUI**：`Application` 构造函数从 `Application(int argc, char* argv[])` 变更为 `explicit Application()`，参数处理改由调用者自行负责。
-- **[Breaking] TUI**：`AbstractWidget` 构造函数签名变更，新增必需的 `std::type_index type_id` 参数以及可选的 `Object* parent` 参数；`Position`/`Size` 构造形式新增第二重载。
-- **[Breaking] TUI**：`AbstractLayout` 构造函数从 `AbstractLayout(const std::string& name)` 变更为 `AbstractLayout(const std::string& name, std::type_index type_id, Object* parent = nullptr)`。
-- **[Breaking] TUI**：`AbstractWidget::rename()` 重命名为 `setObjectName()`（同时保留 `renameObject()` 兼容别名）；原 `name()` 方法统一为 `objectName()`。
-- **[Breaking] TUI**：`Style` 与 `Corner` 从 `Renderer` 命名空间上移至 `TUI` 命名空间；`Renderer::Style` 和 `Renderer::Corner` 保留为已弃用的 typedef 别名，将在后续版本中移除。
-- **[Breaking] TUI**：`AbstractWidget::draw()` 标记为弃用，将在后续版本中移除。
-- **[Breaking] TUI**：输入事件类型别名从 `KEY_BACKSPACE` / `KEY_ENTER` 等常量化 API 变更为 `KEY()` / `SP_KEY()` 工厂函数。
-- **[Breaking] TUI**：`SizePolicy` 枚举成员顺序调整（`Ignored` 提前）。
-- **TUI**：`Renderer::setSSFX` 新增格式化变参版本。
-- **TUI**：`Position` / `Size` 结构体新增比较、交换、算术运算符及构造函数重载。
-- **Terminal**：宽字符连续输出的渲染逻辑大幅优化。
-- **DateTime**：时间戳格式化功能整体完善。
-- **文档**：全项目文档（中英文）同步重写，覆盖新 TUI 控件、新增 API 与弃用说明。
+- **OS module**
+    - **System**: Adjusted local data-directory resolution logic on Unix-like systems.
+- **TUI module**
+    - **Terminal / Renderer**: Optimized renderer, UTF-8 handling, and wide-character output handling.
+    - **EventBus relocation**: `Tiny::TUI::AbstractEvent` and `Tiny::TUI::EventBus`, formerly part of the TUI module, have been moved into the Events module. Use the `Tiny::EV::` namespace instead.
+    - **Widget overhaul**: Former widget components (`LineEdit`, `Slider`, `ProgressBar`, `ListView`, `StyleList`, etc.) were removed or redesigned. The formatting module (`Format`) and renderer module (`Renderer`) were fully rewritten.
+- **Parser module**
+    - **IniParser**: Moved fully into the `Tiny::Ini` namespace (`Tiny::Ini::Parser`), with a typedef retained for backward compatibility.
+    - **CommandParser**: Refactored `generateHelpInfo` layout and fixed the `strip()` truncation bug.
+- **Net module**
+    - **Overall**: Significant API overhaul. `Channel`, `EventLoop`, `Address`, and other members that were previously planned in `SocketAdv.hpp` have been removed; `SocketAdv.hpp` now only keeps the `Tiny::Net::Advanced` namespace.
+    - **Socket**: `Socket` construction now uses `Address::makeAddress()`; state fields switched to `std::atomic`.
+    - **Socket**: Completed and fixed socket options; `ping` demo now works.
+    - **Socket**: `recv` / `recvfrom` now write into a temporary buffer first, then copy by actual length — fixing oversized output buffers and potential uninitialized data.
+- **Events module**
+    - **SubEvent / SubEventsMap**: `Tiny::EV::Event` and `Tiny::EV::EventsMap` were renamed to `Tiny::EV::SubEvent` and `Tiny::EV::SubEventsMap` to explicitly distinguish non-main-thread semantics; `Tiny::EV::EventBus` remains unchanged.
+- **DateTime module**
+    - **DateTime**: Added support for reverse-escape sequences in DateTime format strings.
+- **Demos**
+    - `List`/`du`/`nc`/`read` updated to support placeholder arguments.
 
 ### Deprecated
 
-- **TUI**：`Tiny::Code` 作为 `Tiny::U8Code` 的别名，属于历史遗留，保留兼容；建议使用 `Tiny::U8Code`。
-- **TUI**：`Renderer::Style` / `Renderer::Corner` 作为 `TUI::Style` / `TUI::Corner` 的 typedef 别名，属于历史遗留；建议直接使用 `TUI::Style` / `TUI::Corner`。
-- **TUI**：`AbstractWidget::draw()` 被标记为弃用，建议改用新的渲染驱动方式。
+- **OS module**
+    - **System**: `Tiny::OS::exec()` free function is deprecated in favor of `Tiny::OS::Process::exec()`.
+- **Parser module**
+    - **CommandParser**: `operator[]` and `get()` function are marked deprecated.
+
+### Removed
+
+- **TUI module**
+    - Former widget components (`LineEdit`, `Slider`, `ProgressBar`, `ListView`) and the `StyleList` type were removed; some may reappear in a different form in a future project.
+- **Net module**
+    - `Channel`, `EventLoop`, and most members previously declared in `SocketAdv.hpp` have been removed; only `Socket`-related classes and the `Tiny::Net::Advanced` namespace remain.
 
 ### Fixed
 
-- **TUI/LineEdit**：修复输入时的多项已知问题。
-- **TUI/Button**：完善基本功能，修复部分已知缺陷。
-- **TUI/Slider**：修正滑动块的方向和范围相关问题。
-- **MSVC**：修复 MSVC 编译器下的多项编译错误。
-- **UTF-8**：修复并优化 UTF-8 字符串分割与显示宽度计算逻辑。
-- **API**：修复部分 API 签名与文档不一致的问题。
-- **Terminal/FreeBSD**：修复 FreeBSD 系统环境下光标位置获取错误。
-- **Net/文档**：修正文档中错误描述的 `Tiny::Net::parseFromHostname()` / `parseFirstHostname()` 自由函数（实际从未存在），正确入口为 `Address::parseFromHostname()` / `Address::parseFirstHostname()` 静态方法。
+- **OS module**
+    - **exec timeout**: Fixed `OS::exec()` not terminating after timeout.
+    - **File::readLine**: Fixed stale data and newline detection in `File::readLine()` on Unix.
+    - **Timestamp**: Fixed timestamp issues when retrieving arbitrary paths on Unix.
+    - **CPU model**: Fixed failure to retrieve CPU model name on Linux.
+    - **Process memory**: Fixed process memory-size retrieval on Linux.
+    - **Process info**: Added and fixed FreeBSD process-info support.
+    - **Process command args**: Fixed retrieving process command-line arguments on macOS.
+- **TUI module**
+    - **Terminal**: Fixed incorrect cursor-position detection on FreeBSD tty.
+    - **Key recognition**: Fixed failure to recognize certain keys (F1–F5, Home, End, etc.) on Unix.
+- **Net module**
+    - **ping**: Fixed known issues in `ping` demo.
+- **Events module**
+    - **Segfault**: Fixed segfaults under frequent event capture on Unix.
+- **Build**
+    - Fixed MSVC build errors.
+    - Fixed compilation on non-Linux Unix systems.
+    - Fixed compilation issues on macOS and FreeBSD.
+    - Fixed build breakages caused by API changes.
+- **Workflow**
+    - Fixed the Windows-MSVC CI workflow by injecting the VCPKG environment variable.
+- **Demos**
+    - Fixed the `OSInfo` demo not functioning correctly on Unix-like systems.
+    - Fixed stale data issues on Unix.
 
 ---
 
-## [0.2.0]
+## [0.2.0] - 2026-08-09
+
+First pre-release milestone.
 
 ### Added
 
-- **OS**：新增 `Tiny::OS::exec()`，支持执行系统命令，可设置超时时间（毫秒）并分别捕获标准输出与标准错误。
-- **OS**：新增 FreeBSD 系统下获取 CPU、内存、磁盘等系统信息的支持。
-- **TUI**：新增 tty 终端环境下对鼠标点击与释放事件的捕获支持。
-- **TUI**：新增 Windows 系统下对 `wcwidth` 函数的支持，用于计算宽字符宽度。
-- **Terminal**：新增输出宽字符的能力。
-- **DateTime**：新增输出标准时间格式的支持，完善格式化字符串与相关 API。
-- **Net**：新增 `ping` 示例程序，用于测试网络连通性。
-- 新增 `du` 示例程序，用于查看指定路径实际占用的数据大小。
-- 添加项目相关文档（含模块导入指南等）。
-- 新增 FreeBSD CI 工作流。
-
-### Changed
-
-- 强化 TUI 模块并进一步调整相关 API；完善 TUI 模块整体功能。
-- 优化 Renderer 渲染机制以及 Terminal 连续输出宽字符的处理逻辑。
-- **Net**：新增更多 Socket 选项，并修复部分已有 Socket 选项；完善 Net 相关功能使 `ping` 程序能够正常反馈。
-- **DateTime**：格式化字符串功能新增对反转义符的支持，以避免不必要的解析。
-- 持续修复多平台工作流与包获取问题。
+- **TUI module**
+    - **Terminal**: Added basic terminal drawing utilities.
+- **OS module**
+    - Added file and path operations; basic system information queries.
+- **Net module**
+    - **Socket**: Basic Socket wrapper, address handling, hostname resolution.
+- **DateTime module**
+    - **DateTime**: Construction, formatting, arithmetic, and timestamp conversion utilities.
+- **Parser module**
+    - **CommandParser**: Basic command parsing functionality.
+    - **IniParser**: INI configuration file parsing.
+- **Events module**
+    - Basic event-system primitives.
+- **Demos**
+    - Added `du`, `ping`, `stat`, `OSInfo`, and other demos.
 
 ### Fixed
 
-- 修复 `OS::exec()` 在命令已超时的情况下程序无法退出的问题。
-- 修复除 Linux 外其它 Unix 类系统（如 FreeBSD、macOS）环境下的编译错误。
-- 修复 FreeBSD 系统环境下按下键盘时程序崩溃的问题。
-- 修复 Unix 环境下频繁捕获事件时出现段错误的问题。
-- 修复 macOS 系统下的编译问题。
-- 修复 `ping` 程序的部分已知问题。
-- 修复了读取文件时的逻辑，即仅文件内容中遇到 `'\n'` 字符时以进行换行。
-
----
-
-# Changelog (English)
-
-All notable changes to this project will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
-
----
-
-## [0.3.0] - Unreleased
-
-### Added
-
-- **TUI**: Added `Object` base class, providing a unified object hierarchy (parent-child management, lookup, type identity) for all TUI widgets and layouts.
-- **TUI**: Added `Button` widget (inherits from `Label`) with click events and default key-bindings.
-- **TUI**: Added `LineEdit` text-input widget with `EchoMode` (Normal / Password / NoEcho), placeholder text, min/max length limits, and text alignment.
-- **TUI**: Added `Slider` widget supporting horizontal/vertical orientation, value range, single/page step, inverted mode, and value-change events.
-- **TUI**: Added `ProgressBar` widget (non-interactive) supporting orientation, fill color, and inverted mode.
-- **TUI**: Added `ListView` widget with dynamic item insertion/removal/swapping, current-index tracking, selection/activation colors, and index-change events.
-- **TUI**: Added `CurBlock` cursor-block widget.
-- **TUI**: Added `Tiny::U8Code` namespace (`string2Wide`, `wide2String`, `splitUTF8`, `calcStrDisplayWidth`, `subUTF8`, etc.) with cross-platform UTF-8 / wide-character utilities; Windows builds additionally accept a codepage parameter.
-- **TUI**: Added `StyleStatus` enum (`S_Disabled`, `S_Active`, `S_Checked`, `S_Normal`) and `AbstractWidget::setStyle(uint8_t, Style)` state-based style API.
-- **TUI**: Added `Orientation` enum (`Horizontal` / `Vertical`).
-- **TUI**: Added `EchoMode` enum (`NoEcho`, `Normal`, `Password`).
-- **TUI**: Added `REG_META_EVENT`, `CALL_META_EVENT`, `LISTEN_EVENT` macros to simplify event registration and dispatch between widgets and EventBus.
-- **TUI**: `Application` now provides `exit()`, `setEnabledExitByKey` / `isEnabledExitByKey`, `setRefreshEnabled` / `isRefreshEnabled`, `setZOrder` (three overloads), `zOrder()`, `zOrderOf()`, and `count()`.
-- **TUI**: `AbstractWidget` now provides `setMinMaxSize`, `setMouseTracingEnabled` / `mouseTracingEnabled`, `checkable` / `checked` / `setCheckable` / `setChecked`, `setObjectName` / `objectName`.
-- **TUI**: `Label` now provides `setAutoSizeEnabled` / `autoSizeEnabled`, `setAlignment` / `alignment`, `text()`, and constructors accepting an explicit `Size` or `Object* parent`.
-- **TUI**: `AbstractLayout` now provides `replaceWidget` (two overloads: by index and by iterator).
-- **TUI**: `Terminal` now provides wide-character output (`printW`, `printLineW`, `printErrorW`, streamed `print()` / `perror()`) plus `moveUp/Down/Left/RightCursor` helpers.
-- **OS/File**: `File::readLine()` now accepts an optional `size_t limit_length = 0` parameter to cap the number of bytes read per line.
-- **Parser**: `CommandParser` now exposes `generateHelpInfo()` which auto-builds formatted help text (with configurable description width, sorting, and compact mode) from added commands.
-- Added the `read` sample program to print file contents to the terminal.
-
-### Changed
-
-> ⚠️ Entries marked with **Breaking** are backwards-incompatible API changes — review carefully before upgrading.
-
-- **[Breaking] TUI**: `Application` constructor changed from `Application(int argc, char* argv[])` to `explicit Application()`. Argument handling is now the caller's responsibility.
-- **[Breaking] TUI**: `AbstractWidget` constructor signature changed — it now requires a `std::type_index type_id` parameter and accepts an optional `Object* parent`; a second constructor overload skips `Position`/`Size`.
-- **[Breaking] TUI**: `AbstractLayout` constructor changed from `AbstractLayout(const std::string&)` to `AbstractLayout(const std::string&, std::type_index type_id, Object* parent = nullptr)`.
-- **[Breaking] TUI**: `AbstractWidget::rename()` was renamed to `setObjectName()` (with `renameObject()` kept as a compatibility alias); `name()` is now `objectName()` uniformly.
-- **[Breaking] TUI**: `Style` and `Corner` were promoted from `Renderer` namespace to the top-level `TUI` namespace. `Renderer::Style` and `Renderer::Corner` remain as deprecated typedef aliases and will be removed in a future version.
-- **[Breaking] TUI**: `AbstractWidget::draw()` is marked deprecated and will be removed in a future version.
-- **[Breaking] TUI**: Input-key aliases (`KEY_BACKSPACE`, `KEY_ENTER`, etc.) migrated from constant-style macros to `KEY()` / `SP_KEY()` factory functions.
-- **[Breaking] TUI**: `SizePolicy` enum member ordering adjusted (`Ignored` is now listed first).
-- **TUI**: `Renderer::setSSFX` now has a new variadic format-string overload.
-- **TUI**: `Position` / `Size` structs gained comparison, swap, arithmetic operators, and additional constructor overloads.
-- **Terminal**: Rendering logic for consecutive wide-character output was significantly optimized.
-- **DateTime**: Timestamp formatting functionality was substantially improved.
-- **Documentation**: All project docs (English and Chinese) were rewritten to cover new widgets, new APIs, and deprecation notices.
-
-### Deprecated
-
-- **TUI**: `Tiny::Code` — alias for `Tiny::U8Code`, kept for backwards compatibility. Use `Tiny::U8Code`.
-- **TUI**: `Renderer::Style` / `Renderer::Corner` — typedef aliases of `TUI::Style` / `TUI::Corner`, kept for backwards compatibility. Use `TUI::Style` / `TUI::Corner` directly.
-- **TUI**: `AbstractWidget::draw()` — marked deprecated; prefer the new renderer-driven drawing flow.
-
-### Fixed
-
-- **TUI/LineEdit**: Fixed multiple known issues during text input.
-- **TUI/Button**: Completed basic functionality and fixed known defects.
-- **TUI/Slider**: Fixed orientation and value-range issues.
-- **MSVC**: Fixed multiple compilation errors under MSVC.
-- **UTF-8**: Fixed and optimized UTF-8 string splitting and display-width calculation.
-- **API**: Fixed several API signatures that had drifted from documentation.
-- **Terminal/FreeBSD**: Fixed incorrect cursor-position retrieval on FreeBSD.
-- **Net/Documentation**: Fixed docs that incorrectly referenced `Tiny::Net::parseFromHostname()` / `parseFirstHostname()` free functions (which never existed in the API). The correct entry points are `Address::parseFromHostname()` / `Address::parseFirstHostname()` static methods.
-
----
-
-## [0.2.0]
-
-### Added
-
-- **OS**: Added `Tiny::OS::exec()`, which executes system commands with a configurable timeout (in milliseconds) and can capture stdout and stderr separately.
-- **OS**: Added support for retrieving CPU, memory, disk and other system information on FreeBSD.
-- **TUI**: Added support for capturing mouse press and release events in tty terminal environments.
-- **TUI**: Added support for the `wcwidth` function on Windows, used to calculate the width of wide characters.
-- **Terminal**: Added the ability to output wide characters.
-- **DateTime**: Added support for outputting standard time formats and improved formatting-string and related APIs.
-- **Net**: Added the `ping` sample program for testing network connectivity.
-- Added the `du` sample program for viewing the actual data size occupied by a specified path.
-- Added project-related documentation (including the module integration guide).
-- Added a FreeBSD CI workflow.
-
-### Changed
-
-- Enhanced the TUI module and further adjusted related APIs; improved the overall functionality of the TUI module.
-- Optimized the Renderer rendering mechanism and Terminal's handling of continuous wide-character output.
-- **Net**: Added more Socket options and fixed some existing Socket options; improved Net-related functionality so the `ping` program can report results correctly.
-- **DateTime**: The format-string feature now supports escape characters to avoid unnecessary parsing.
-- Continued fixing multi-platform workflows and package retrieval issues.
-
-### Fixed
-
-- Fixed an issue where `OS::exec()` failed to exit after the command had already timed out.
-- Fixed compilation errors on Unix-like systems other than Linux (e.g., FreeBSD, macOS).
-- Fixed a program crash that occurred when pressing a key on FreeBSD.
-- Fixed a segmentation fault caused by frequent event capturing on Unix.
-- Fixed compilation issues on macOS.
-- Fixed several known issues in the `ping` program.
-- Fixed the logic for reading files so that it only breaks lines when it encounters the `'
-'` character in the file content.
+- Resolved base CMake configuration and dependency issues.
+- Initial cross-platform compilation fixes across Windows, Linux, macOS, and FreeBSD.
