@@ -3477,7 +3477,12 @@ namespace Tiny {
     }
 
     void OS::FileSnapShot::clearAll() {
+        clearSnapshot();
         _last_paths_snapshot.clear();
+    }
+
+    void OS::FileSnapShot::clearSnapshot() {
+        _result_map.clear();
     }
 
     void OS::FileSnapShot::setTrigger(Trigger trigger) {

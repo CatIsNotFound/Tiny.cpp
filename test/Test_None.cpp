@@ -662,7 +662,8 @@ bool sort_proc(const Process::Process& p1, const Process::Process& p2) {
     return false;
 }
 
-int main123(int argc, char *argv[]) {
+int main(int argc, char *argv[]) {
+
     auto st = DT::currentTimestamps(true), ed = st;
     styles = generate();
     screen_size = Terminal::screenSize();
@@ -1066,23 +1067,23 @@ int main123(int argc, char *argv[]) {
 
 
 
-int main(int argc, char const *argv[])
-{
-    // auto ts = DT::currentTimestamps(true);
-    // auto prg_lst = OS::Process::listProcess(true, 1000);
-    // auto ed = DT::currentTimestamps(true);
-    // for (auto& f : prg_lst) {
-    //     if (f.pid == 0) continue;
-    // TUI::Terminal::printFormat("PID {}, PPID {}, Status {}, CPU {:.1f}%, MEM {} bytes, User '{}', Name '{}', Exe '{}'\r\n",
-    //     f.pid, f.ppid, status(f.status), f.cpu, f.memory, f.user_name, f.name, f.command);
-    // }
-    // TUI::Terminal::printFormat("Total: {} process(s), Running {} ms.\r\n", prg_lst.size(), ed - ts);
-    OS::File file("./t1.txt", OpenMode::ReadWrite | OpenMode::Truncate);
-    if (file.isOpen()) {
-        file << "00";
-        file.flush();
-        file << "1123";
-        file.close();
-    }
-    return 0;
-}
+// int main(int argc, char const *argv[])
+// {
+//     // auto ts = DT::currentTimestamps(true);
+//     // auto prg_lst = OS::Process::listProcess(true, 1000);
+//     // auto ed = DT::currentTimestamps(true);
+//     // for (auto& f : prg_lst) {
+//     //     if (f.pid == 0) continue;
+//     // TUI::Terminal::printFormat("PID {}, PPID {}, Status {}, CPU {:.1f}%, MEM {} bytes, User '{}', Name '{}', Exe '{}'\r\n",
+//     //     f.pid, f.ppid, status(f.status), f.cpu, f.memory, f.user_name, f.name, f.command);
+//     // }
+//     // TUI::Terminal::printFormat("Total: {} process(s), Running {} ms.\r\n", prg_lst.size(), ed - ts);
+//     OS::File file("./t1.txt", OpenMode::ReadWrite | OpenMode::Truncate);
+//     if (file.isOpen()) {
+//         file << "00";
+//         file.flush();
+//         file << "1123";
+//         file.close();
+//     }
+//     return 0;
+// }

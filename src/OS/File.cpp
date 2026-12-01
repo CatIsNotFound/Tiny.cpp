@@ -99,12 +99,14 @@ namespace Tiny {
 #endif
     };
 
+    OS::Path::Path() : _path(), _type(), _path_id(random64()) {}
+
     OS::Path::Path(std::string path) : _path(std::move(path)), _type() {
         checkPath();
         _path_id = random64();
     }
 
-    OS::Path::Path(const Path &path) : _path(path._path) {
+    OS::Path::Path(const Path &path) : _path(path._path), _type() {
         checkPath();
         _path_id = random64();
     }
@@ -318,6 +320,10 @@ namespace Tiny {
         if (pos >= _path.size() - 1) _path = _path.substr(0, pos);
         setPath(_path.substr(0, pos + 1));
         return *this;
+    }
+
+    OS::Path OS::Path::newPath(const std::string &addition) const {
+        return {path() + SPLASH_STR + addition};
     }
 
     bool OS::Path::exist(const std::string &path) {
@@ -721,7 +727,7 @@ namespace Tiny {
 
     OS::FileData OS::File::read(size_t length) {
         if (!isFile() || !isOpen()) return {};
-        FileData out(length + 1);
+        FileData out(length);
 #ifdef TINY_CPP_MY_OS_WINDOWS
         DWORD bytes_read;
         LARGE_INTEGER new_pos;
@@ -729,27 +735,31 @@ namespace Tiny {
         SetFilePointerEx(_handler, new_pos, nullptr, FILE_BEGIN);
         auto ok = ReadFile(_handler, out.data(), length, &bytes_read, nullptr);
         if (ok) _position += bytes_read;
+        out.resize(bytes_read);
 #elif defined(TINY_CPP_MY_OS_UNIX)
         lseek(_handler, _position, SEEK_SET);
         auto read_length = ::read(_handler, out.data(), length * sizeof(uint8_t));
         _position += read_length;
+        out.resize(read_length);
 #endif
         return out;
     }
 
     OS::FileData OS::File::readAll() {
         if (!isFile() || !isOpen()) return {};
-        FileData out(_file_size + 1);
+        FileData out(_file_size);
         _position = 0;
 #ifdef TINY_CPP_MY_OS_WINDOWS
         SetFilePointer(_handler, 0, nullptr, FILE_BEGIN);
         DWORD read_bytes = 0;
         ReadFile(_handler, out.data(), out.size(), &read_bytes, nullptr);
         _position += read_bytes;
+        out.resize(read_bytes);
 #elif defined(TINY_CPP_MY_OS_UNIX)
         lseek(_handler, 0, SEEK_SET);
         auto read_bytes = ::read(_handler, out.data(), out.size() * sizeof(uint8_t));
         _position += read_bytes;
+        out.resize(read_bytes);
 #endif
         return out;
     }
@@ -994,6 +1004,15 @@ namespace Tiny {
                 break;
         }
     }
+
+    void OS::File::moveFromBegin(size_t move_distance) {
+        if (move_distance > _file_size) {
+            _position = _file_size;
+        } else {
+            _position = move_distance;
+        }
+    }
+
 
     bool OS::File::flush() {
 #ifdef TINY_CPP_MY_OS_WINDOWS

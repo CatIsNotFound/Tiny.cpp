@@ -339,7 +339,7 @@ namespace Tiny {
             union Input {
                 struct Keyboard {
                     uint8_t key;        // p.s: Store the ASCII values of the keys, except for special keys
-                    SP_Keys sp_key;     // p.s: Specially, `32` ~ `127` is set as `Alt`+`<ASCII>`.
+                    uint8_t sp_key;     // p.s: Specially, `32` ~ `127` is set as `Alt`+`<ASCII>`.
                     bool is_pressed;    // p.s: Only Windows can captured, otherwise it is always `true`!
                 } keyboard;
                 struct Mouse {
@@ -348,6 +348,22 @@ namespace Tiny {
                     bool is_pressed;
                 } mouse;
             } input;
+
+            bool hasKeyDown() const {
+                return type == Keyboard && input.keyboard.is_pressed;
+            }
+
+            bool hasMouseDown() const {
+                return type == Mouse && input.mouse.is_pressed;
+            }
+
+            const Input::Keyboard& keyboard() const {
+                return input.keyboard;
+            }
+
+            const Input::Mouse& mouse() const {
+                return input.mouse;
+            }
         };
 
         using KeyEvent = InputEvent::Input::Keyboard;
@@ -376,6 +392,7 @@ namespace Tiny {
             static bool printError(const char* format, Args... args);
             static bool printError(const std::string& text);
             static bool printErrorW(const std::wstring& text);
+            static bool ringBell();
             static bool clearScreen();
             static bool clearInRow(uint8_t row);
             static bool moveCursor(Position position);
@@ -389,12 +406,12 @@ namespace Tiny {
             static bool flushScreen();
             static std::string readLine();
             static std::wstring readLineW();
-            static uint8_t getKey(SP_Keys* sp_key = nullptr);
+            static uint8_t getKey(uint8_t *sp_key = nullptr);
 
             static bool setMouseEnabled(bool enabled);
             static uint8_t getMouseButton(Position* mouse_pos = nullptr, bool* is_pressed = nullptr);
 
-            static InputEvent getInput();
+            static InputEvent getInput(size_t wait_ms = 50);
 
             static void setBackgroundColor(Color color, bool intensity = true);
             static void setBackgroundColor(uint8_t r, uint8_t g, uint8_t b);

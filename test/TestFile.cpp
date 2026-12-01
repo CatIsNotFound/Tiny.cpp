@@ -76,11 +76,11 @@ TEST(DataSizeLiteralTest, DecimalLiterals) {
 }
 
 TEST(DataSizeLiteralTest, BinaryLiterals) {
-    EXPECT_EQ(1_KiB, 1024u);
-    EXPECT_EQ(2_KiB, 2048u);
-    EXPECT_EQ(1_MiB, 1048576u);
-    EXPECT_EQ(1_GiB, 1073741824u);
-    EXPECT_EQ(1_TiB, 1099511627776u);
+    EXPECT_EQ(1_KB, 1024u);
+    EXPECT_EQ(2_KB, 2048u);
+    EXPECT_EQ(1_MB, 1048576u);
+    EXPECT_EQ(1_GB, 1073741824u);
+    EXPECT_EQ(1_TB, 1099511627776u);
 }
 
 // ============================================================================
@@ -89,38 +89,38 @@ TEST(DataSizeLiteralTest, BinaryLiterals) {
 
 TEST(DataUnitTest, ConvertSameUnit) {
     EXPECT_DOUBLE_EQ(convertDataSize(1024, DataUnit::B, DataUnit::B), 1024.0);
-    EXPECT_DOUBLE_EQ(convertDataSize(1024, DataUnit::KiB, DataUnit::KiB), 1024.0);
+    EXPECT_DOUBLE_EQ(convertDataSize(1024, DataUnit::KB, DataUnit::KB), 1024.0);
 }
 
 TEST(DataUnitTest, ConvertUpward) {
-    EXPECT_DOUBLE_EQ(convertDataSize(1024, DataUnit::KiB, DataUnit::B), 1.0);
-    EXPECT_DOUBLE_EQ(convertDataSize(1048576, DataUnit::MiB, DataUnit::B), 1.0);
-    EXPECT_DOUBLE_EQ(convertDataSize(2048, DataUnit::MiB, DataUnit::KiB), 2.0);
-    EXPECT_DOUBLE_EQ(convertDataSize(1073741824, DataUnit::GiB, DataUnit::B), 1.0);
-    EXPECT_DOUBLE_EQ(convertDataSize(1099511627776, DataUnit::TiB, DataUnit::B), 1.0);
+    EXPECT_DOUBLE_EQ(convertDataSize(1024, DataUnit::KB, DataUnit::B), 1.0);
+    EXPECT_DOUBLE_EQ(convertDataSize(1048576, DataUnit::MB, DataUnit::B), 1.0);
+    EXPECT_DOUBLE_EQ(convertDataSize(2048, DataUnit::MB, DataUnit::KB), 2.0);
+    EXPECT_DOUBLE_EQ(convertDataSize(1073741824, DataUnit::GB, DataUnit::B), 1.0);
+    EXPECT_DOUBLE_EQ(convertDataSize(1099511627776, DataUnit::TB, DataUnit::B), 1.0);
 }
 
 TEST(DataUnitTest, ConvertDownward) {
-    EXPECT_DOUBLE_EQ(convertDataSize(1, DataUnit::B, DataUnit::KiB), 1024.0);
-    EXPECT_DOUBLE_EQ(convertDataSize(1, DataUnit::B, DataUnit::MiB), 1048576.0);
-    EXPECT_DOUBLE_EQ(convertDataSize(2, DataUnit::KiB, DataUnit::MiB), 2048.0);
+    EXPECT_DOUBLE_EQ(convertDataSize(1, DataUnit::B, DataUnit::KB), 1024.0);
+    EXPECT_DOUBLE_EQ(convertDataSize(1, DataUnit::B, DataUnit::MB), 1048576.0);
+    EXPECT_DOUBLE_EQ(convertDataSize(2, DataUnit::KB, DataUnit::MB), 2048.0);
 }
 
 TEST(DataUnitTest, ConvertRoundTrip) {
-    auto up = convertDataSize(4096, DataUnit::KiB, DataUnit::B);
-    auto back = convertDataSize(static_cast<size_t>(up), DataUnit::B, DataUnit::KiB);
+    auto up = convertDataSize(4096, DataUnit::KB, DataUnit::B);
+    auto back = convertDataSize(static_cast<size_t>(up), DataUnit::B, DataUnit::KB);
     EXPECT_DOUBLE_EQ(back, 4096.0);
 }
 
 TEST(DataUnitTest, AutoConvertZero) {
-    DataUnit unit = DataUnit::TiB;
+    DataUnit unit = DataUnit::TB;
     auto value = autoConvertDataSize(0, unit);
     EXPECT_DOUBLE_EQ(value, 0.0);
     EXPECT_EQ(unit, DataUnit::B);
 }
 
 TEST(DataUnitTest, AutoConvertBytes) {
-    DataUnit unit = DataUnit::TiB;
+    DataUnit unit = DataUnit::TB;
     auto value = autoConvertDataSize(512, unit);
     EXPECT_DOUBLE_EQ(value, 512.0);
     EXPECT_EQ(unit, DataUnit::B);
@@ -130,28 +130,28 @@ TEST(DataUnitTest, AutoConvertKib) {
     DataUnit unit = DataUnit::B;
     auto value = autoConvertDataSize(2048, unit);
     EXPECT_DOUBLE_EQ(value, 2.0);
-    EXPECT_EQ(unit, DataUnit::KiB);
+    EXPECT_EQ(unit, DataUnit::KB);
 }
 
 TEST(DataUnitTest, AutoConvertMib) {
     DataUnit unit = DataUnit::B;
     auto value = autoConvertDataSize(2u * 1024u * 1024u, unit);
     EXPECT_DOUBLE_EQ(value, 2.0);
-    EXPECT_EQ(unit, DataUnit::MiB);
+    EXPECT_EQ(unit, DataUnit::MB);
 }
 
 TEST(DataUnitTest, AutoConvertOverflowClampToTib) {
     DataUnit unit = DataUnit::B;
     autoConvertDataSize(1024ull * 1024ull * 1024ull * 1024ull * 1024ull, unit);
-    EXPECT_EQ(unit, DataUnit::TiB);
+    EXPECT_EQ(unit, DataUnit::TB);
 }
 
 TEST(DataUnitTest, UnitNames) {
     EXPECT_STREQ(dataUnitName(DataUnit::B), "B");
-    EXPECT_STREQ(dataUnitName(DataUnit::KiB), "KiB");
-    EXPECT_STREQ(dataUnitName(DataUnit::MiB), "MiB");
-    EXPECT_STREQ(dataUnitName(DataUnit::GiB), "GiB");
-    EXPECT_STREQ(dataUnitName(DataUnit::TiB), "TiB");
+    EXPECT_STREQ(dataUnitName(DataUnit::KB), "KB");
+    EXPECT_STREQ(dataUnitName(DataUnit::MB), "MB");
+    EXPECT_STREQ(dataUnitName(DataUnit::GB), "GB");
+    EXPECT_STREQ(dataUnitName(DataUnit::TB), "TB");
 }
 
 // ============================================================================

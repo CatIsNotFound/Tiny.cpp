@@ -89,44 +89,44 @@ namespace Tiny {
             return n;
         }
 
-        inline size_t operator""_KB(unsigned long long n) noexcept {
+        inline size_t operator""_K(unsigned long long n) noexcept {
             return n * 1000;
         }
 
-        inline size_t operator""_KiB(unsigned long long n) noexcept {
+        inline size_t operator""_KB(unsigned long long n) noexcept {
             return n * 1024;
         }
 
-        inline size_t operator""_MB(unsigned long long n) noexcept {
+        inline size_t operator""_M(unsigned long long n) noexcept {
             return n * 1000000;
         }
 
-        inline size_t operator""_MiB(unsigned long long n) noexcept {
+        inline size_t operator""_MB(unsigned long long n) noexcept {
             return n * 1048576;
         }
 
-        inline size_t operator""_GB(unsigned long long n) noexcept {
+        inline size_t operator""_G(unsigned long long n) noexcept {
             return n * 1000000000;
         }
 
-        inline size_t operator""_GiB(unsigned long long n) noexcept {
+        inline size_t operator""_GB(unsigned long long n) noexcept {
             return n * 1073741824;
         }
 
-        inline size_t operator""_TB(unsigned long long n) noexcept {
+        inline size_t operator""_T(unsigned long long n) noexcept {
             return n * 1000000000000;
         }
 
-        inline size_t operator""_TiB(unsigned long long n) noexcept {
+        inline size_t operator""_TB(unsigned long long n) noexcept {
             return n * 1099511627776;
         }
 
         enum class DataUnit : int8_t {
             B,
-            KiB,
-            MiB,
-            GiB,
-            TiB
+            KB  = 1,
+            MB  = 2,
+            GB  = 3,
+            TB  = 4
         };
 
         inline double convertDataSize(size_t size, DataUnit dst_unit, DataUnit src_unit = DataUnit::B) {
@@ -153,14 +153,14 @@ namespace Tiny {
             switch (data_unit) {
                 case DataUnit::B:
                     return "B";
-                case DataUnit::KiB:
-                    return "KiB";
-                case DataUnit::MiB:
-                    return "MiB";
-                case DataUnit::GiB:
-                    return "GiB";
-                case DataUnit::TiB:
-                    return "TiB";
+                case DataUnit::KB:
+                    return "KB";
+                case DataUnit::MB:
+                    return "MB";
+                case DataUnit::GB:
+                    return "GB";
+                case DataUnit::TB:
+                    return "TB";
                 default:
                     return "NaN";
             }
@@ -180,6 +180,7 @@ namespace Tiny {
         class Path {
             friend class File;
         public:
+            Path();
             Path(std::string path);
             Path(const Path& path);
             Path(Path&& path) noexcept;
@@ -223,6 +224,7 @@ namespace Tiny {
             Path& join(const std::string& path);
             Path& parent();
             Path& upper();
+            Path  newPath(const std::string& addition = ".") const;
 
             static bool exist(const std::string& path);
             static bool isDirectory(const std::string& path);
@@ -300,6 +302,7 @@ namespace Tiny {
             void moveToStart();
             void moveToEnd();
             void moveTo(int64_t move_distance, Where where = Where::Begin);
+            void moveFromBegin(size_t move_distance);
             bool flush();
 
             File& operator<<(const std::string& data);

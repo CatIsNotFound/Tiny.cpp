@@ -290,11 +290,13 @@ namespace Tiny {
             void removePath(Path* path);
             void removePath(Path& path);
             void clearAll();
+            void clearSnapshot();
             void setTrigger(Trigger trigger);
 
             bool check(uint32_t check_count = 1, uint32_t check_delay_ms = 1000, std::vector<CaptureResult> *result = nullptr);
             uint8_t trigger() const;
-            Path& operator[](size_t index) { return *_last_paths_snapshot[index]; }
+
+            Path& operator[](size_t index) const { return *_last_paths_snapshot[index]; }
             size_t count() const { return _last_paths_snapshot.size(); }
             size_t size() const { return _last_paths_snapshot.size(); }
 

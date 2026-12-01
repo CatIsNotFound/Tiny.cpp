@@ -728,6 +728,10 @@ namespace Tiny {
         return true;
     }
 
+    bool TUI::Terminal::ringBell() {
+        return print("\a\n", 2);
+    }
+
     bool TUI::Terminal::clearScreen() {
 #ifdef TINY_CPP_MY_OS_UNIX
         write(STDOUT_FILENO, "\x1b[2J", 5);
@@ -951,7 +955,7 @@ namespace Tiny {
         return out;
     }
 
-    uint8_t TUI::Terminal::getKey(SP_Keys* sp_key) {
+    uint8_t TUI::Terminal::getKey(uint8_t *sp_key) {
 #ifdef TINY_CPP_MY_OS_UNIX
         InputEvent ev{};
         std::string buf;
@@ -1066,7 +1070,7 @@ namespace Tiny {
         return SP_MOUSE_UNKNOWN;
     }
 
-    TUI::InputEvent TUI::Terminal::getInput() {
+    TUI::InputEvent TUI::Terminal::getInput(size_t wait_ms) {
         InputEvent ev{};
 #ifdef TINY_CPP_MY_OS_UNIX
         std::string buf;
@@ -1080,7 +1084,7 @@ namespace Tiny {
                 return ev;
             }
             _temp_buffers.clear();
-            if (!pushBuffers(STDIN_FILENO, 50) || !nextBuffers(buf)) return ev;
+            if (!pushBuffers(STDIN_FILENO, wait_ms ? wait_ms : 0xffffffff) || !nextBuffers(buf)) return ev;
             auto keyboard = parseKeyboardEvent(buf, ok);
             if (ok) {
                 ev.type = InputEvent::Keyboard;
@@ -1090,7 +1094,7 @@ namespace Tiny {
         }
 #endif
         if (_temp_buffers.empty()) {
-            if (!pushBuffers(STDIN_FILENO, 50)) return ev;
+            if (!pushBuffers(STDIN_FILENO, wait_ms ? wait_ms : 0xffffffff)) return ev;
         }
         if (!nextBuffers(buf)) return ev;
         ev = parseInputEvent(buf.c_str());
@@ -1099,7 +1103,9 @@ namespace Tiny {
         if (console == INVALID_HANDLE_VALUE) {
             return ev;
         }
-        // Sleep(10);
+        if (WaitForSingleObject(console, wait_ms ? wait_ms : INFINITE) != WAIT_OBJECT_0) {
+            return ev;
+        }
         INPUT_RECORD input;
         DWORD get_length = 0;
         DWORD length = 0;

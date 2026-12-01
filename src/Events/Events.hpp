@@ -151,7 +151,6 @@ namespace Tiny {
                 AbstractEvent* sender;
                 size_t         priority;
             };
-            friend class Application;
         public:
             static EventBus& self();
             virtual ~EventBus();

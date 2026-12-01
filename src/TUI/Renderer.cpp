@@ -496,6 +496,7 @@ namespace Tiny {
         Terminal::leaveRawMode();
         if (signal > 0) {
             Terminal::printError("Terminated by signal {}!\r\n", signal);
+            exit(signal);
         }
     }
 

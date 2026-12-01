@@ -685,7 +685,7 @@ TEST_F(FileSnapShotTest, AddRemoveAndReAddPath) {
     snap.removePath(&path);
     snap.addPath(path);
     snap.removePath(path);
-    snap.clearAll();
+    snap.clearSnapshot();
 
     // Nothing is watched anymore, so no change can be reported
     std::vector<FileSnapShot::CaptureResult> result;
