@@ -755,7 +755,7 @@ TEST_F(FileSnapShotTest, DetectPermissionChange) {
     snap.addPath(path);
     snap.setTrigger(FileSnapShot::Permission);
 
-    std::vector<uint64_t> result;
+    std::vector<FileSnapShot::CaptureResult> result;
     EXPECT_FALSE(snap.check(1, 20, &result));  // baseline capture
 
     // Flip the group/other rwx bits so the new mode is guaranteed to differ
