@@ -144,7 +144,7 @@ namespace Tiny {
                 nums /= 1024.0;
                 add++;
             }
-            if (add >= static_cast<int8_t>(DataUnit::TiB)) result_unit = DataUnit::TiB;
+            if (add >= static_cast<int8_t>(DataUnit::TB)) result_unit = DataUnit::TB;
             else result_unit = static_cast<DataUnit>(add);
             return nums;
         }

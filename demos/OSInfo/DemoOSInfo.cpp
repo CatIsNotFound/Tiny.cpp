@@ -85,14 +85,14 @@ void updateInfo(TUI::TermBuffer& renderer, OS::CPU& cpu, OS::Memory& memory, OS:
         styles.push_back(style_1);
         styles.push_back(style_2);
         renderer.drawString({8, 1}, "{:>20s}: <1>{:.1f}GB / {:.1f}GB ({:.2f} GB free)", styles, "Memory",
-            OS::convertDataSize(memory.used_ram, OS::DataUnit::GiB), 
-            OS::convertDataSize(memory.total_ram, OS::DataUnit::GiB), 
-            OS::convertDataSize(memory.free_ram, OS::DataUnit::GiB)
+            OS::convertDataSize(memory.used_ram, OS::DataUnit::GB), 
+            OS::convertDataSize(memory.total_ram, OS::DataUnit::GB), 
+            OS::convertDataSize(memory.free_ram, OS::DataUnit::GB)
         );
         renderer.drawString({9, 1}, "{:>20s}: <1>{:.1f}GB / {:.1f}GB ({:.1f}GB free)", styles, "Disk",
-            OS::convertDataSize(disk_space.used_bytes, OS::DataUnit::GiB), 
-            OS::convertDataSize(disk_space.total_bytes, OS::DataUnit::GiB), 
-            OS::convertDataSize(disk_space.free_bytes, OS::DataUnit::GiB)
+            OS::convertDataSize(disk_space.used_bytes, OS::DataUnit::GB), 
+            OS::convertDataSize(disk_space.total_bytes, OS::DataUnit::GB), 
+            OS::convertDataSize(disk_space.free_bytes, OS::DataUnit::GB)
         );
 
 

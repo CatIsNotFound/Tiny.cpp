@@ -321,7 +321,7 @@ namespace Tiny {
             MOUSE_RELEASE       = 7
         };
 
-        const char* getKeyName(const uint8_t &KEY, const SP_Keys &SP);
+        const char* getKeyName(const uint8_t &KEY, const uint8_t &SP);
         const char* getMouseName(const SP_Mouse &SP);
         bool   isPointInRect(const Position& point, const Position &start_pos, const Position &end_pos);
         bool   isPointInRect(const Position& point, const Position& start_pos, const Size& size);

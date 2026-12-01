@@ -244,7 +244,7 @@ namespace Tiny {
 }
 
 namespace Tiny {
-    const char* TUI::getKeyName(const uint8_t &KEY, const SP_Keys &SP) {
+    const char* TUI::getKeyName(const uint8_t &KEY, const uint8_t &SP) {
         if (KEY >= 32 && KEY <= 126) {
             static std::string out = "";
             out = std::string(1, KEY);

@@ -61,7 +61,7 @@ void test_input() {
     ter::setReverseColor(false);
     ter::moveCursor(0, 0);
     while (true) {
-        TUI::SP_Keys sp{};
+        uint8_t sp{};
         ch = ter::getKey(&sp);
         if (ch == TUI::KEY_CTRL_C || ch == TUI::KEY_CTRL_Z) {
             break;
@@ -178,7 +178,7 @@ void view_file(const char* exec_path) {
 
     while (true) {
         uint8_t ch = 0;
-        TUI::SP_Keys sp_keys{};
+        uint8_t sp_keys{};
         ch = ter::getKey(&sp_keys);
         auto cur = ter::cursorPosition();
 
