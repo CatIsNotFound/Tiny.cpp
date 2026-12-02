@@ -3511,15 +3511,9 @@ namespace Tiny {
             return ok;
         };
 
-        int64_t st = getTicks(), ed = 0;
-        while (true) {
-            if (!check_count) break;
-            ed = getTicks();
-            if (ed - st > check_delay_ms) {
-                if (func()) break;
-                check_count--;
-                st = getTicks();
-            }
+        while (check_count--) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(check_delay_ms));
+            if (func()) break;
         }
 
         return found > 0;

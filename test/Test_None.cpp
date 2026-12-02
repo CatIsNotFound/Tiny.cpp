@@ -131,7 +131,7 @@ static Tiny::TUI::Size screen_size{};
 static Tiny::TUI::Position mouse_pos{};
 static std::string help_infos = "<1>TOP<2> is a simplified version of the process monitor, which belongs to one of the <1>Tiny.cpp<2> projects.\n " \
 "<2>This page only introduces its basic operation methods and corresponding functions.\n\n" \
-"<2>p.s: This sample program does not guarantee smooth operation. If you can develop a better program than this, please feel free to showcase your own program at any time. :)\n \n" \
+"<2>p.s: This sample program does not guarantee smooth operation. \nIf you can develop a better program than this, please feel free to showcase your own program at any time. :)\n \n" \
 "<3>[Keyboard Shortcuts]\n" \
 "<1>Tab             <2>Cycle sort column forward\n" \
 "<1>Shift+Tab       <2>Cycle sort column backward\n" \
@@ -336,7 +336,7 @@ void draw() {
         auto cpu_width = screen_size.width / 2 - 1;
         auto cpu_bar_width = cpu_width - 4;
         /// 01[||||||||]  02[|||||||||]
-        renderer.fillRows(1, 4);
+        renderer.fillRows(1, 5);
         for (uint32_t i = 0; i < 8; ++i) {
             size_t idx = skip_cpu_group * 2 + i;
             if (idx >= cpu.cores) break;
@@ -366,8 +366,8 @@ void draw() {
             col += col_width;
         }
         
-        static std::string key_tips_1 = "<4><F1>/<?><5> Help <4><Tab><5> Sort Header <4>1~7<5> Column Filter <4><R><5> Reversed Sort <4><P><5> Scroll CPU Usage <4><Esc><5> Quit";
-        static std::string key_tips_2 = "<4><F1>/<?><5> Help <4><Backspace><5> Leave Filter Mode <4>1~7<5> Column Filter <4><R><5> Reversed Sort <4><P><5> Scroll CPU Usage <4><Esc><5> Quit";
+        static std::string key_tips_1 = "<4><F1>/<?><5> Help <4><Tab><5> Sort Header <4>1-7<5> Column Filter <4><R><5> Reversed Sort <4><P><5> Scroll CPU Usage <4><Esc><5> Quit ";
+        static std::string key_tips_2 = "<4><F1>/<?><5> Help <4><Backspace><5> Leave Filter Mode <4>1-7<5> Column Filter <4><R><5> Reversed Sort <4><P><5> Scroll CPU Usage <4><Esc><5> Quit ";
         renderer.fillRows(screen_size.height - 1, screen_size.height, ' ', styles[4]);
         renderer.drawString({screen_size.height - 1, 0}, filter_mode.load() ? key_tips_2.data() : key_tips_1.data(), styles);
         from_user.store(false);
@@ -428,7 +428,7 @@ bool look_for(Header header) {
         "",
         ""
     };
-    renderer.fillRows(5, 5, ' ', styles[3]);
+    renderer.fillRows(5, 6, ' ', styles[4]);
     std::string h_name = headerName(header);
     renderer.drawString({5, 0}, "<4>Search {}: {} ", styles, h_name, range_tips[header]);
     renderer.present();
@@ -1061,7 +1061,8 @@ int main(int argc, char *argv[]) {
             }
         }
     }
-
+    TermBuffer::self().fillRows(screen_size.height - 1, screen_size.height, ' ');
+    TermBuffer::self().present();
     return 0;
 }
 

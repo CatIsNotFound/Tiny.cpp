@@ -632,19 +632,11 @@ namespace Tiny {
     }
 
     bool TUI::TermBuffer::cellOf(const Position &pos) const {
-        if (pos.row < _term_size.height || pos.column < _term_size.width ||
-                pos.row < _buffers.size()) {
-            return true;
-        }
-        return false;
+        return (pos.row < _term_size.height && pos.column < _term_size.width);
     }
 
     bool TUI::TermBuffer::cellOf(uint32_t row, uint32_t col) const {
-        if (row >= _term_size.height || col >= _term_size.width ||
-                row >= _buffers.size()) {
-            return false;
-        }
-        return true;
+        return (row < _term_size.height && col < _term_size.width);
     }
 }
 

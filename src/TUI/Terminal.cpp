@@ -448,7 +448,7 @@ namespace Tiny {
 #ifdef TINY_CPP_MY_OS_UNIX
         struct termios raw;
         tcgetattr(STDIN_FILENO, &raw);
-        struct termios new_raw = raw;
+        struct termios new_raw{};
         _old_terminal = raw;
         cfmakeraw(&new_raw);
         if (tcsetattr(STDIN_FILENO, TCIFLUSH, &new_raw) == -1) {
@@ -493,7 +493,7 @@ namespace Tiny {
         _is_in_raw_mode = false;
 #ifdef TINY_CPP_USE_GPM
         if (NEED_USE_GPM()) {
-            auto cmd = "\x1b[127E";
+            auto cmd = "\x1b[?1049l\x1b[127E";
             write(STDOUT_FILENO, cmd, strlen(cmd));
             return true;
         }
