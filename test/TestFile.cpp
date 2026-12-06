@@ -68,11 +68,11 @@ TEST(DataSizeLiteralTest, ByteLiterals) {
 }
 
 TEST(DataSizeLiteralTest, DecimalLiterals) {
-    EXPECT_EQ(1_KB, 1000u);
-    EXPECT_EQ(2_KB, 2000u);
-    EXPECT_EQ(1_MB, 1000000u);
-    EXPECT_EQ(1_GB, 1000000000u);
-    EXPECT_EQ(1_TB, 1000000000000u);
+    EXPECT_EQ(1_K, 1000u);
+    EXPECT_EQ(2_K, 2000u);
+    EXPECT_EQ(1_M, 1000000u);
+    EXPECT_EQ(1_G, 1000000000u);
+    EXPECT_EQ(1_T, 1000000000000u);
 }
 
 TEST(DataSizeLiteralTest, BinaryLiterals) {
@@ -747,7 +747,7 @@ TEST(FilePathTest, PathAndFileName) {
 TEST(FileMoveTest, MoveConstructor) {
     const char* name = "tiny_test_move_ctor.tmp";
     removeTestFile(name);
-    File src(name, WriteOnly);
+    File src(name, WriteOnly | Truncate);
     ASSERT_TRUE(src.isOpen());
     ASSERT_TRUE(src.write("moved"));
     auto src_path = src.path();

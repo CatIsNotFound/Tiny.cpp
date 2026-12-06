@@ -669,9 +669,12 @@ namespace Tiny {
 
     OS::File::File(File &&file) noexcept : _path(std::move(file._path)),
                                            _open_mode(std::move(file._open_mode)),
-                                           _handler(std::move(file._handler)) {
+                                           _handler(std::move(file._handler)),
+                                           _position(file._position),
+                                           _file_size(file._file_size) {
         if (this != &file) {
             file.reset();
+            file._position = 0;
             file._file_size = 0;
             file._path.unset();
         }
@@ -679,13 +682,16 @@ namespace Tiny {
 
     OS::File &OS::File::operator=(File &&file) noexcept {
         if (this == &file) return *this;
-        
+
         if (isOpen()) close();
-        
-        _path = file._path;
+
+        _path = std::move(file._path);
         _open_mode = std::move(file._open_mode);
         _handler = std::move(file._handler);
+        _position = file._position;
+        _file_size = file._file_size;
         file.reset();
+        file._position = 0;
         file._file_size = 0;
         file._path.unset();
         return *this;

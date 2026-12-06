@@ -264,10 +264,10 @@ void movePosition(Where where, size_t distance = 0) {
             g_cur_row = distance;
             break;
         case Where::NextRow:
-            g_cur_row = min(g_file_size / 16, g_cur_row + 1);
+            g_cur_row = min(static_cast<uint64_t>(g_file_size / 16), g_cur_row + 1);
             break;
         case Where::NextPage:
-            g_cur_row = min(g_cur_row + scr_size.height - 2, g_file_size / 16);
+            g_cur_row = min(g_cur_row + scr_size.height - 2, static_cast<uint64_t>(g_file_size / 16));
             break;
         case Where::PrevRow:
             if (g_cur_row > 0) g_cur_row -= 1;
