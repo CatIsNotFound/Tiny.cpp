@@ -1,6 +1,16 @@
 ﻿#include "../src/Tiny.hpp"
-
+#include <csignal>
 using namespace Tiny;
+
+static Net::Socket socket;
+
+void cancel(int) {
+    if (socket.state() != Net::SocketState::Closed || socket.state() != Net::SocketState::Unused) {
+        socket.shutdown();
+        socket.close();
+        TUI::Terminal::printError("Canceled!\r\n");
+    }
+}
 
 static std::string getHostName(const std::string& url, std::string& proto, std::string& page, uint16_t& port, bool& ok) {
     size_t st = url.find("://");
@@ -51,6 +61,7 @@ static Net::PortProtocol str2Protocol(std::string& protocol) {
 }
 
 int main(int argc, char *argv[]) {
+    signal(SIGINT, cancel);
     CommandParser parser(argc, argv);
     parser.addCommand("url", "u", "URL string", true, {}, true, true, "URL");
     parser.addLastCommand("help", "h", "Print this help");
@@ -100,7 +111,7 @@ int main(int argc, char *argv[]) {
         TUI::Terminal::printError("curl: Invalid protocol: {}! We only support http or https.\n", proto);
         return 8;
     }
-    Net::Socket socket;
+
     socket.setLocalAddress(std::move(Net::Address::makeAddress()));
     std::string context = TUI::Terminal::formatString(
                                         "GET {} HTTP/1.1\r\n"
@@ -116,7 +127,7 @@ int main(int argc, char *argv[]) {
         }
         TUI::Terminal::printFormat("Connecting: {} / {}...", i + 1, address_list.size());
         if (!socket.connect(5000)) {
-            TUI::Terminal::printLine("Failed");
+            TUI::Terminal::printLine("Timeout!");
             continue;
         }
         socket.send(context);

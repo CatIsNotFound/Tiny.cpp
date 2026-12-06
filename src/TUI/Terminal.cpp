@@ -403,7 +403,7 @@ namespace Tiny {
             return "Alt + Space";
         } else if (KEY >= KEY_MODIFIER_ALTER) {
             static std::string alter_key;
-            char c = KEY - KEY_MODIFIER_ALTER;
+            char c = static_cast<char>(KEY - KEY_MODIFIER_ALTER);
             if (c > ' ') {
                 alter_key = "Alt + ";
                 alter_key += c;

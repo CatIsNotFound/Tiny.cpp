@@ -888,7 +888,7 @@ int main(int argc, char *argv[]) {
                         case SP_KEY_F1:
                             help_mode.store(true);
                             break;
-                        case SP_SHIFT_TAB:
+                        case SP_KEY_SHIFT_TAB:
                             if (sorted_header_no.load() == 0) {
                                 sorted_header_no.store(H_PRG_NAME);
                             } else {
