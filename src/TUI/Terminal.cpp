@@ -24,6 +24,7 @@
  *************************************************************************************/
 
 #include "../TUI/Terminal.hpp"
+#include <cstdint>
 
 
 
@@ -244,152 +245,172 @@ namespace Tiny {
 }
 
 namespace Tiny {
+    static const char* printControlName(const uint8_t& CON_KEY) {
+        switch (CON_KEY) {
+        case TUI::KEY_NONE:
+            return "NONE";
+        case TUI::KEY_SOH:
+            return "SOH";
+        case TUI::KEY_STX:
+            return "STX";
+        case TUI::KEY_ETX:
+            return "ETX";
+        case TUI::KEY_EOT:
+            return "EOT";
+        case TUI::KEY_ENQ:
+            return "ENQ";
+        case TUI::KEY_ACK:
+            return "ACK";
+        case TUI::KEY_BELL:
+            return "BELL";
+        case TUI::KEY_BK:
+            return "BK";
+        case TUI::KEY_TAB:
+            return "TAB";;
+        case TUI::KEY_LF:
+            return "LF";
+        case TUI::KEY_VT:
+            return "VT";
+        case TUI::KEY_FF:
+            return "FF";
+        case TUI::KEY_CR:
+            return "CR";
+        case TUI::KEY_SO:
+            return "SO";
+        case TUI::KEY_SI:
+            return "SI";
+        case TUI::KEY_DLE:
+            return "DLE";
+        case TUI::KEY_DC1:
+            return "DC1";
+        case TUI::KEY_DC2:
+            return "DC2";
+        case TUI::KEY_DC3:
+            return "DC3";
+        case TUI::KEY_DC4:
+            return "DC4";
+        case TUI::KEY_NAK:
+            return "NAK";
+        case TUI::KEY_SYN:
+            return "SYN";
+        case TUI::KEY_ETB:
+            return "ETB";
+        case TUI::KEY_CAN:
+            return "CAN";
+        case TUI::KEY_ESC:
+            return "ESC";
+        case TUI::KEY_FS:
+            return "FS";
+        case TUI::KEY_GS:
+            return "GS";
+        case TUI::KEY_RS:
+            return "RS";
+        case TUI::KEY_US:
+            return "US";
+        case TUI::KEY_SPACE:
+            return "SPACE";
+        case TUI::KEY_DEL:
+            return "DEL";
+        default:
+            return "";
+        }
+    }
+
     const char* TUI::getKeyName(const uint8_t &KEY, const uint8_t &SP) {
-        if (KEY >= 32 && KEY <= 126) {
-            static std::string out = "";
-            out = std::string(1, KEY);
-            return out.c_str();
-        } else if (KEY == KEY_SPECIAL) {
+        if (!SP && KEY > KEY_SPACE && KEY < KEY_DEL) {
+            return Terminal::formatString("{:c}", static_cast<char>(KEY)).data();
+        }
+        if (KEY == KEY_SPECIAL) {
             switch (SP) {
-            case SP_KEY_F1:
-                return "F1";
-            case SP_KEY_F2:
-                return "F2";
-            case SP_KEY_F3:
-                return "F3";
-            case SP_KEY_F4:
-                return "F4";
-            case SP_KEY_F5:
-                return "F5";
-            case SP_KEY_F6:
-                return "F6";
-            case SP_KEY_F7:
-                return "F7";
-            case SP_KEY_F8:
-                return "F8";
-            case SP_KEY_F9:
-                return "F9";
-            case SP_KEY_F10:
-                return "F10";
-            case SP_KEY_F11:
-                return "F11";
-            case SP_KEY_F12:
-                return "F12";
-            case SP_KEY_INSERT:
-                return "Insert";
-            case SP_KEY_DELETE:
-                return "Delete";
-            case SP_KEY_HOME:
-                return "Home";
-            case SP_KEY_END:
-                return "End";
-            case SP_KEY_PAGE_UP:
-                return "PgUp";
-            case SP_KEY_PAGE_DOWN:
-                return "PgDn";
-            case SP_KEY_CENTER:
-                return "Center";
-            case SP_KEY_UP:
-                return "Up";
-            case SP_KEY_LEFT:
-                return "Left";
-            case SP_KEY_DOWN:
-                return "Down";
-            case SP_KEY_RIGHT:
-                return "Right";
-            case SP_KEY_PRINTSCR:
-                return "PrintScreen";
-            case SP_KEY_CTRL:
-                return "Control";
-            case SP_KEY_ALT:
-                return "Alter";
-            case SP_KEY_SHIFT:
-                return "Shift";
-            case SP_KEY_CAPSLOCK:
-                return "CapsLock";
-            case SP_KEY_NUMLOCK:
-                return "NumLock";
-            case SP_KEY_SCROLLLOCK:
-                return "ScrollLock";
-            case SP_SHIFT_TAB:
-                return "Shift + Tab";
-            default:
-                break;
+                case SP_KEY_F1:
+                    return "F1";
+                case SP_KEY_F2:
+                    return "F2";
+                case SP_KEY_F3:
+                    return "F3";
+                case SP_KEY_F4:
+                    return "F4";
+                case SP_KEY_F5:
+                    return "F5";
+                case SP_KEY_F6:
+                    return "F6";
+                case SP_KEY_F7:
+                    return "F7";
+                case SP_KEY_F8:
+                    return "F8";
+                case SP_KEY_F9:
+                    return "F9";
+                case SP_KEY_F10:
+                    return "F10";
+                case SP_KEY_F11:
+                    return "F11";
+                case SP_KEY_F12:
+                    return "F12";
+                case SP_KEY_INSERT:
+                    return "Insert";
+                case SP_KEY_DELETE:
+                    return "Delete";
+                case SP_KEY_HOME:
+                    return "Home";
+                case SP_KEY_END:
+                    return "End";
+                case SP_KEY_PAGE_UP:
+                    return "PgUp";
+                case SP_KEY_PAGE_DOWN:
+                    return "PgDn";
+                case SP_KEY_CENTER:
+                    return "Center";
+                case SP_KEY_UP:
+                    return "Up";
+                case SP_KEY_LEFT:
+                    return "Left";
+                case SP_KEY_DOWN:
+                    return "Down";
+                case SP_KEY_RIGHT:
+                    return "Right";
+                case SP_KEY_PRINTSCR:
+                    return "PrintScreen";
+                case SP_KEY_CTRL:
+                    return "Control";
+                case SP_KEY_ALT:
+                    return "Alter";
+                case SP_KEY_SHIFT:
+                    return "Shift";
+                case SP_KEY_CAPSLOCK:
+                    return "CapsLock";
+                case SP_KEY_NUMLOCK:
+                    return "NumLock";
+                case SP_KEY_SCROLL_LOCK:
+                    return "ScrollLock";
+                case SP_KEY_SHIFT_TAB:
+                    return "Shift + Tab";
+                default:
+                    break;
             }
-            if (SP >= SP_ALT_SPACE && SP <= SP_ALT_BACKSPACE) {
+            if (SP >= SP_KEY_CTRL_A && SP <= SP_KEY_CTRL_Z) {
                 static std::string buf;
-                buf = "Alter + ";
-                if (SP == SP_ALT_SPACE) {
-                    buf += "Space";
-                } else if (SP == SP_ALT_BACKSPACE) {
-                    buf += "Backspace";
-                } else {
-                    buf += SP;
-                }
+                buf = "Ctrl + ";
+                buf += static_cast<char>(SP + 'A' - 1);
                 return buf.data();
             }
-        } else if (KEY == KEY_NULL) {
-            return "NULL";
-        } else if (KEY == KEY_SOH) {
-            return "SOH";
-        } else if (KEY == KEY_STX) {
-            return "STX";
-        } else if (KEY == KEY_ETX) {
-            return "ETX";
-        } else if (KEY == KEY_EOT) {
-            return "EOT";
-        } else if (KEY == KEY_ENQ) {
-            return "ENQ";
-        } else if (KEY == KEY_ACK) {
-            return "ACK";
-        } else if (KEY == KEY_BELL) {
-            return "BEL";
-        } else if (KEY == KEY_BK) {
-            return "BK";
-        } else if (KEY == KEY_TAB) {
-            return "TAB";
-        } else if (KEY == KEY_LF) {
-            return "LF";
-        } else if (KEY == KEY_VT) {
-            return "VT";
-        } else if (KEY == KEY_FF) {
-            return "FF";
-        } else if (KEY == KEY_CR) {
-            return "CR";
-        } else if (KEY == KEY_SO) {
-            return "SO";
-        } else if (KEY == KEY_SI) {
-            return "SI";
-        } else if (KEY == KEY_DLE) {
-            return "DLE";
-        } else if (KEY == KEY_DC1) {
-            return "DC1";
-        } else if (KEY == KEY_DC2) {
-            return "DC2";
-        } else if (KEY == KEY_DC3) {
-            return "DC3";
-        } else if (KEY == KEY_DC4) {
-            return "DC4";
-        } else if (KEY == KEY_NAK) {
-            return "NAK";
-        } else if (KEY == KEY_SYN) {
-            return "SYN";
-        } else if (KEY == KEY_ETB) {
-            return "ETB";
-        } else if (KEY == KEY_CAN) {
-            return "CAN";
-        } else if (KEY == KEY_ESC) {
-            return "ESC";
-        } else if (KEY == KEY_FS) {
-            return "FS";
-        } else if (KEY == KEY_GS) {
-            return "GS";
-        } else if (KEY == KEY_RS) {
-            return "RS";
-        } else if (KEY == KEY_US) {
-            return "US";
-        } else if (KEY == KEY_DEL) {
-            return "DEL";
+        } else if (KEY <= KEY_SPACE || KEY == KEY_DEL) {
+            return printControlName(KEY);
+        } else if (KEY == KEY_ALT_BACKSPACE) {
+            return "Alt + Backspace";
+        } else if (KEY == KEY_ALT_ENTER) {
+            return "Alt + Enter";
+        } else if (KEY == KEY_ALT_SPACE) {
+            return "Alt + Space";
+        } else if (KEY >= KEY_MODIFIER_ALTER) {
+            static std::string alter_key;
+            char c = KEY - KEY_MODIFIER_ALTER;
+            if (c > ' ') {
+                alter_key = "Alt + ";
+                alter_key += c;
+            } else {
+                alter_key = Terminal::formatString("Alt + {}", printControlName(static_cast<uint8_t>(c)));
+            }
+            return alter_key.data();
         }
         return "Unknown";
     }
@@ -1467,6 +1488,7 @@ namespace Tiny {
             auto& ev = input->Event.KeyEvent;
             bool is_alter_down = ev.dwControlKeyState & (LEFT_ALT_PRESSED | RIGHT_ALT_PRESSED);
             bool is_shift_down = ev.dwControlKeyState & SHIFT_PRESSED;
+            bool is_ctrl_down  = ev.dwControlKeyState & (LEFT_CTRL_PRESSED | RIGHT_CTRL_PRESSED);
             auto v_keycode = ev.wVirtualKeyCode;
             uint8_t ch = ev.uChar.AsciiChar;
             result.input.keyboard.key = KEY_SPECIAL;
@@ -1559,7 +1581,7 @@ namespace Tiny {
                     sp_key = SP_KEY_NUMLOCK;
                     break;
                 case VK_SCROLL:
-                    sp_key = SP_KEY_SCROLLLOCK;
+                    sp_key = SP_KEY_SCROLL_LOCK;
                     break;
                 default:
                     result.input.keyboard.key = ch > 0 ? ch : KEY_NONE;
@@ -1567,13 +1589,21 @@ namespace Tiny {
             }
             if (is_alter_down) {
                 result.input.keyboard.key = KEY_SPECIAL;
-                if (ch >= SP_ALT_SPACE && ch <= SP_ALT_BACKSPACE) sp_key = static_cast<SP_Keys>(ch);
-                else if (ch == KEY_BK) sp_key = SP_ALT_BACKSPACE;
+                if (ch >= KEY_SPACE && ch < KEY_DEL) {
+                    result.input.keyboard.key = ch + KEY_MODIFIER_ALTER;
+                }
+                else if (ch == KEY_BK) result.input.keyboard.key = KEY_ALT_BACKSPACE;
                 else sp_key = SP_KEY_ALT;
             } else if (is_shift_down) {
                 if (ch == KEY_TAB) {
                     result.input.keyboard.key = KEY_SPECIAL;
-                    sp_key = SP_SHIFT_TAB;
+                    sp_key = SP_KEY_SHIFT_TAB;
+                }
+            } else if (is_ctrl_down) {
+                result.input.keyboard.key = KEY_SPECIAL;
+                if (ch >= SP_KEY_CTRL_A && ch <= SP_KEY_CTRL_Z) {
+                    result.input.keyboard.sp_key = ch;
+                    return result;
                 }
             }
             result.input.keyboard.sp_key = sp_key;
@@ -1961,9 +1991,15 @@ namespace Tiny {
                 } else if (buf == "\x1b[E" || buf == "\x1b[G") {
                     keyboard.sp_key = SP_KEY_CENTER;
                 } else if (buf == "\x1b[Z") {
-                    keyboard.sp_key = SP_SHIFT_TAB;
-                } else if (buf.size() == 2 && buf[1] >= 32 && buf[1] <= 127) {
-                    keyboard.sp_key = static_cast<SP_Keys>(buf[1]);
+                    keyboard.sp_key = SP_KEY_SHIFT_TAB;
+                } else if (buf.size() == 2) {
+                    if (buf[1] > KEY_NULL && buf[1] <= KEY_DEL) {
+                        if (buf[1] == KEY_DEL) keyboard.key = KEY_ALT_BACKSPACE;
+                        else keyboard.key = static_cast<uint8_t>(buf[1]) + KEY_MODIFIER_ALTER;
+                    }
+                    keyboard.sp_key = SP_KEY_NONE;
+                    ok = true;
+                    return keyboard;
                 }
             }
             if (keyboard.sp_key != SP_KEY_UNKNOWN) {

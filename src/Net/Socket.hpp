@@ -67,6 +67,7 @@ namespace Tiny {
 
         /// List of common protocol ports
         enum class PortProtocol : uint16_t {
+            ANY   = 0,
             HTTP  = 80,
             HTTPS = 443,
             SOCKS = 1080,
@@ -657,9 +658,11 @@ namespace Tiny {
             bool setLocalAddress(const char *address, uint16_t port, bool use_ipv6 = false);
             bool setLocalAddress(Address &&address);
             bool setLocalPort(uint16_t port);
+            bool setLocalPort(PortProtocol port);
             bool setPeerAddress(const char *address, uint16_t port, bool use_ipv6 = false);
             bool setPeerAddress(Address &&address);
             bool setPeerPort(uint16_t port);
+            bool setPeerPort(PortProtocol port);
             bool setSocketType(SocketType type);
             void setCustomSocketType(uint8_t type, uint8_t proto_no);
 

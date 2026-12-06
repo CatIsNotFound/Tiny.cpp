@@ -83,6 +83,10 @@ addModule(TestHex MY_MODULE_WITHOUT_GTEST
         Test_Hex.cpp
 )
 
+addModule(TestCurl MY_MODULE_WITHOUT_GTEST
+        Test_Curl.cpp
+)
+
 
 foreach (MODULE IN ITEMS ${MY_MODULE})
     set_target_properties(${MODULE} PROPERTIES

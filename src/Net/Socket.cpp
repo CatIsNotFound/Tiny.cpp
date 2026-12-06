@@ -1487,6 +1487,10 @@ namespace Tiny {
         return true;
     }
 
+    bool Net::Socket::setLocalPort(PortProtocol port) {
+        return setLocalPort(static_cast<uint16_t>(port));
+    }
+
     bool Net::Socket::setPeerAddress(const char *address, uint16_t port, bool use_ipv6) {
         if (_state != SocketState::Unused && _state != SocketState::Bound && _state != SocketState::Closed) {
             _sys_errno = 0;
@@ -1521,6 +1525,10 @@ namespace Tiny {
         _err = SocketError::Success;
         _sys_errno = 0;
         return true;
+    }
+
+    bool Net::Socket::setPeerPort(PortProtocol port) {
+        return setPeerPort(static_cast<uint16_t>(port));
     }
 
     bool Net::Socket::setSocketType(SocketType type) {

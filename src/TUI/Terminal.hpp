@@ -223,8 +223,14 @@ namespace Tiny {
             KEY_US          = 31,
             KEY_SPACE       = 32,
 
-            KEY_DEL         = 127,
+            KEY_DEL              = 127,
+            KEY_MODIFIER_ALTER   = 128,
+            KEY_ALT_BACKSPACE    = 136,
+            KEY_ALT_ENTER        = 141,
+            KEY_ALT_SPACE        = 160,
+            KEY_SPECIAL          = 255,
 
+            ///////////////////////////////
             KEY_CTRL_A      = 1,
             KEY_CTRL_B      = 2,
             KEY_CTRL_C      = 3,
@@ -250,9 +256,7 @@ namespace Tiny {
             KEY_CTRL_W      = 23,
             KEY_CTRL_X      = 24,
             KEY_CTRL_Y      = 25,
-            KEY_CTRL_Z      = 26,
-
-            KEY_SPECIAL     = 255
+            KEY_CTRL_Z      = 26
         };
 
         constexpr bool KEY_BACKSPACE(uint8_t key) { return key == KEY_BK || key == KEY_DEL; }
@@ -264,6 +268,36 @@ namespace Tiny {
         enum SP_Keys : uint8_t {
             SP_KEY_UNKNOWN,
             SP_KEY_NONE         = 0,
+            ////////////////////////////
+            SP_KEY_CTRL_A       = 1,
+            SP_KEY_CTRL_B       = 2,
+            SP_KEY_CTRL_C       = 3,
+            SP_KEY_CTRL_D       = 4,
+            SP_KEY_CTRL_E       = 5,
+            SP_KEY_CTRL_F       = 6,
+            SP_KEY_CTRL_G       = 7,
+            SP_KEY_CTRL_H       = 8,
+            SP_KEY_CTRL_I       = 9,
+            SP_KEY_CTRL_J       = 10,
+            SP_KEY_CTRL_K       = 11,
+            SP_KEY_CTRL_L       = 12,
+            SP_KEY_CTRL_M       = 13,
+            SP_KEY_CTRL_N       = 14,
+            SP_KEY_CTRL_O       = 15,
+            SP_KEY_CTRL_P       = 16,
+            SP_KEY_CTRL_Q       = 17,
+            SP_KEY_CTRL_R       = 18,
+            SP_KEY_CTRL_S       = 19,
+            SP_KEY_CTRL_T       = 20,
+            SP_KEY_CTRL_U       = 21,
+            SP_KEY_CTRL_V       = 22,
+            SP_KEY_CTRL_W       = 23,
+            SP_KEY_CTRL_X       = 24,
+            SP_KEY_CTRL_Y       = 25,
+            SP_KEY_CTRL_Z       = 26,
+            ////////////////////////////
+            SP_KEY_SHIFT_TAB    = 73,
+            SP_KEY_SHIFT_ENTER  = 77,
             SP_KEY_F1           = 128,
             SP_KEY_F2,
             SP_KEY_F3,
@@ -294,11 +328,8 @@ namespace Tiny {
             SP_KEY_ALT,
             SP_KEY_CAPSLOCK,
             SP_KEY_NUMLOCK,
-            SP_KEY_SCROLLLOCK,
+            SP_KEY_SCROLL_LOCK,
             /////////////////////////
-            SP_SHIFT_TAB        = 9,
-            SP_ALT_SPACE        = 32,
-            SP_ALT_BACKSPACE    = 127,
         }; 
 
         enum SP_Mouse : uint8_t {
@@ -338,9 +369,14 @@ namespace Tiny {
             } type;
             union Input {
                 struct Keyboard {
-                    uint8_t key;        // p.s: Store the ASCII values of the keys, except for special keys
-                    uint8_t sp_key;     // p.s: Specially, `32` ~ `127` is set as `Alt`+`<ASCII>`.
-                    bool is_pressed;    // p.s: Only Windows can captured, otherwise it is always `true`!
+                    /// Store the ASCII values of the keys.
+                    ///
+                    /// p.s: Specifically, when `(key & KEY_MODIFIER_ALTER)` is matched,
+                    /// it indicates that pressing a modifier key on top of the original.
+                    uint8_t key;
+                    uint8_t sp_key;
+                    /// p.s: Only Windows can captured, otherwise it is always `true`!
+                    bool is_pressed;
                 } keyboard;
                 struct Mouse {
                     Position position;
