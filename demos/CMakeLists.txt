@@ -13,6 +13,10 @@ endfunction()
 
 #########################################################################################
 
+addModule(TestInput MY_MODULE
+    TestInput/main.cpp
+)
+
 addModule(OSInfo MY_MODULE
     OSInfo/DemoOSInfo.cpp
 )

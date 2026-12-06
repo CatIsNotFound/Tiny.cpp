@@ -216,6 +216,8 @@ namespace Tiny {
             KEY_SYN         = 22,
             KEY_ETB         = 23,
             KEY_CAN         = 24,
+            KEY_EM          = 25,
+            KEY_SUB         = 26,
             KEY_ESC         = 27,
             KEY_FS          = 28,
             KEY_GS          = 29,
@@ -268,34 +270,6 @@ namespace Tiny {
         enum SP_Keys : uint8_t {
             SP_KEY_UNKNOWN,
             SP_KEY_NONE         = 0,
-            ////////////////////////////
-            SP_KEY_CTRL_A       = 1,
-            SP_KEY_CTRL_B       = 2,
-            SP_KEY_CTRL_C       = 3,
-            SP_KEY_CTRL_D       = 4,
-            SP_KEY_CTRL_E       = 5,
-            SP_KEY_CTRL_F       = 6,
-            SP_KEY_CTRL_G       = 7,
-            SP_KEY_CTRL_H       = 8,
-            SP_KEY_CTRL_I       = 9,
-            SP_KEY_CTRL_J       = 10,
-            SP_KEY_CTRL_K       = 11,
-            SP_KEY_CTRL_L       = 12,
-            SP_KEY_CTRL_M       = 13,
-            SP_KEY_CTRL_N       = 14,
-            SP_KEY_CTRL_O       = 15,
-            SP_KEY_CTRL_P       = 16,
-            SP_KEY_CTRL_Q       = 17,
-            SP_KEY_CTRL_R       = 18,
-            SP_KEY_CTRL_S       = 19,
-            SP_KEY_CTRL_T       = 20,
-            SP_KEY_CTRL_U       = 21,
-            SP_KEY_CTRL_V       = 22,
-            SP_KEY_CTRL_W       = 23,
-            SP_KEY_CTRL_X       = 24,
-            SP_KEY_CTRL_Y       = 25,
-            SP_KEY_CTRL_Z       = 26,
-            ////////////////////////////
             SP_KEY_SHIFT_TAB    = 73,
             SP_KEY_SHIFT_ENTER  = 77,
             SP_KEY_F1           = 128,
@@ -329,7 +303,6 @@ namespace Tiny {
             SP_KEY_CAPSLOCK,
             SP_KEY_NUMLOCK,
             SP_KEY_SCROLL_LOCK,
-            /////////////////////////
         }; 
 
         enum SP_Mouse : uint8_t {

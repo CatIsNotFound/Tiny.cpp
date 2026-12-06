@@ -39,6 +39,7 @@ target("Tiny.cpp")
     })
     if is_plat("windows") then
         add_links("pdh", "advapi32", "ws2_32", "user32", "shell32")
+        add_files("src/TUI/win/wcwidth.c")
     end
     on_load(function (target)
         if has_config("use_gpm") then

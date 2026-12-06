@@ -297,6 +297,10 @@ namespace Tiny {
             return "ETB";
         case TUI::KEY_CAN:
             return "CAN";
+        case TUI::KEY_EM:
+            return "EM";
+        case TUI::KEY_SUB:
+            return "SUB";
         case TUI::KEY_ESC:
             return "ESC";
         case TUI::KEY_FS:
@@ -318,7 +322,9 @@ namespace Tiny {
 
     const char* TUI::getKeyName(const uint8_t &KEY, const uint8_t &SP) {
         if (!SP && KEY > KEY_SPACE && KEY < KEY_DEL) {
-            return Terminal::formatString("{:c}", static_cast<char>(KEY)).data();
+            static char key[2]{};
+            key[0] = static_cast<char>(KEY);
+            return key;
         }
         if (KEY == KEY_SPECIAL) {
             switch (SP) {
@@ -386,12 +392,6 @@ namespace Tiny {
                     return "Shift + Tab";
                 default:
                     break;
-            }
-            if (SP >= SP_KEY_CTRL_A && SP <= SP_KEY_CTRL_Z) {
-                static std::string buf;
-                buf = "Ctrl + ";
-                buf += static_cast<char>(SP + 'A' - 1);
-                return buf.data();
             }
         } else if (KEY <= KEY_SPACE || KEY == KEY_DEL) {
             return printControlName(KEY);
@@ -1488,7 +1488,7 @@ namespace Tiny {
             auto& ev = input->Event.KeyEvent;
             bool is_alter_down = ev.dwControlKeyState & (LEFT_ALT_PRESSED | RIGHT_ALT_PRESSED);
             bool is_shift_down = ev.dwControlKeyState & SHIFT_PRESSED;
-            bool is_ctrl_down  = ev.dwControlKeyState & (LEFT_CTRL_PRESSED | RIGHT_CTRL_PRESSED);
+            // bool is_ctrl_down  = ev.dwControlKeyState & (LEFT_CTRL_PRESSED | RIGHT_CTRL_PRESSED);
             auto v_keycode = ev.wVirtualKeyCode;
             uint8_t ch = ev.uChar.AsciiChar;
             result.input.keyboard.key = KEY_SPECIAL;
@@ -1599,12 +1599,12 @@ namespace Tiny {
                     result.input.keyboard.key = KEY_SPECIAL;
                     sp_key = SP_KEY_SHIFT_TAB;
                 }
-            } else if (is_ctrl_down) {
-                result.input.keyboard.key = KEY_SPECIAL;
-                if (ch >= SP_KEY_CTRL_A && ch <= SP_KEY_CTRL_Z) {
-                    result.input.keyboard.sp_key = ch;
-                    return result;
-                }
+            // } else if (is_ctrl_down) {
+            //     result.input.keyboard.key = KEY_SPECIAL;
+            //     if (ch >= SP_KEY_CTRL_A && ch <= SP_KEY_CTRL_Z) {
+            //         result.input.keyboard.sp_key = ch;
+            //         return result;
+            //     }
             }
             result.input.keyboard.sp_key = sp_key;
         } else if (input->EventType == MOUSE_EVENT) {
