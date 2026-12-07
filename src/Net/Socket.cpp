@@ -1674,23 +1674,25 @@ namespace Tiny {
             return false;
         }
         int ret{};
-        _handle = Socket_Impl::create(_local_addr, _type, _msg_type, _proto_no);
         if (_handle == INVALID_SOCKET_VAL) {
-            copeFailed();
-            return false;
+            _handle = Socket_Impl::create(_local_addr, _type, _msg_type, _proto_no);
+            if (_handle == INVALID_SOCKET_VAL) {
+                copeFailed();
+                return false;
+            }
+            ret = Socket_Impl::bind(_handle, _local_addr);
+            if (ret == SOCKET_ERROR) {
+                goto ListenFailed;
+            }
         }
         if (!setAllOptions()) {
-            goto ListenFailed;
-        }
-        _state = SocketState::Listening;
-        ret = Socket_Impl::bind(_handle, _local_addr);
-        if (ret == SOCKET_ERROR) {
             goto ListenFailed;
         }
         ret = Socket_Impl::listen(_handle, max_connection_count);
         if (ret == SOCKET_ERROR) {
             goto ListenFailed;
         }
+        _state = SocketState::Listening;
         copeSuccess();
         return true;
 ListenFailed:
