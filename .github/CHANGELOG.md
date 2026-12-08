@@ -8,7 +8,7 @@
 
 ## [0.3.0] - 2026-11-29
 
-首个正式发布版本。
+首个正式发布版本（截至 2026-12-08 累计变更）。
 
 ### 新增
 
@@ -21,8 +21,6 @@
     - **FileSnapShot**：新增 `Tiny::OS::FileSnapShot` 类，用于自动监控指定文件或目录的变化。
     - **CPU**：新增 `OS::getCPUInfo()` / `OS::currentCPUInfo()` 用于获取 CPU 型号与架构信息。
     - **CPU**：补充 Linux 平台下部分设备无法获取 CPU 名称时的降级处理。
-    - **进程支持**：补充 Linux 平台获取进程内存大小的功能。
-    - **进程支持**：补充 FreeBSD 平台获取进程信息的功能。
 - **TUI 模块**
     - **Terminal**：添加 tty 终端下捕获鼠标点击与释放的支持。
     - **Terminal**：新增对 Windows 下额外键位（如 `Alt`+`Space`、`Shift`+`Tab`）的捕获支持。
@@ -44,6 +42,13 @@
     - 新增项目文档与 FreeBSD 工作流。
 - **测试**
     - 重写并补充单元测试用例，包括 `TestCmdParser`（76 个用例）与 `TestSocket`。
+    - 新增 `test/Test_Curl.cpp` 用于测试 Net 模块连接性。
+    - 测试项目迁移入 `demos/TestInput/`，便于单独运行以测试键盘鼠标输入。
+- **TUI 模块**
+    - **Terminal**：新增响铃功能（`Terminal::ringBell()`）。
+    - **InputEvent**：新增便捷访问接口（`hasKeyDown`、`hasMouseDown`、`keyboard()`、`mouse()`）。
+- **文档**
+    - `docs/zh` 与 `docs/en` 下全部文档与当前源码同步；修正了过期 API 签名、缺失的模块（`EventBus`、`Process`、`FileSnapShot`、`SocketAdv`）及 `TUI` 控件移除后的残留描述。
 
 ### 变更
     
@@ -67,6 +72,16 @@
     - **DateTime**：格式化字符串新增反转义符支持。
 - **示例**
     - `List`/`du`/`nc`/`read` 适配 placeholder 参数。
+- **OS 模块**
+    - **File/DataUnit**：`DataUnit` 枚举从 `KiB`/`MiB`/`GiB`/`TiB` 更名为 `KB`/`MB`/`GB`/`TB`；容量字面量全面重写：新增十进制字面量 `_K`/`_M`/`_G`/`_T`（×1000），原 `_KB`/`_MB`/`_GB`/`_TB` 统一表示二进制（×1024），不再保留 `_KiB`/`_MiB` 等。
+    - **File**：新增 `Where` 枚举与 `moveTo(int64_t, Where)` 支持从文件头/当前位置/文件尾跳转至任意偏移。
+    - **FileSnapShot**：内部实现小幅调整。
+- **TUI 模块**
+    - **Terminal/Keys**：重新整理 `Keys`/`SP_Keys` 枚举值（新增 `SP_KEY_SHIFT_TAB = 73`、`SP_KEY_SHIFT_ENTER = 77`），并适配相关 API。
+- **Net 模块**
+    - **Socket**：部分 API 签名调整（详见 `Socket.hpp` 变更）。
+- **CI / 工作流**
+    - 更新 `.github/workflows/beta.yml`。
 
 ### 弃用
 
@@ -109,6 +124,16 @@
 - **示例**
     - 修复 Unix 环境下不能正常使用 `OSInfo` 示例项目的问题。
     - 修复 Unix 环境下存在脏数据的问题。
+- **OS 模块**
+    - **File 移动语义**：修复 `File` 类移动构造函数和移动赋值运算符未拷贝 `_position` 和 `_file_size` 成员的问题，避免文件位置丢失与文件大小错误。
+    - **FileSnapShot**：修复 `FileSnapShot::check()` 检查变更过程中 CPU 占用过高的问题。
+- **TUI 模块**
+    - **TermBuffer::isValid()**：修复判定 `row`/`col` 是否越界的逻辑缺陷。
+    - **编译**：修复多处因 API 改动导致的编译问题（涉及 `Terminal`、`Renderer`、`File.hpp`）。
+- **Net 模块**
+    - **Socket 监听**：修复 `Socket` 在已显式绑定地址与端口（`bind`）的情况下调用 `listen` 失败的问题。
+- **测试**
+    - 重写了部分单元测试文件（`TestFile`、`TestSocket`、`TestSystem` 等）并修复编译问题。
 
 ---
 
@@ -151,7 +176,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [0.3.0] - 2026-11-29
 
-First formal release.
+First formal release (cumulative changes as of 2026-12-08).
 
 ### Added
 
@@ -164,8 +189,6 @@ First formal release.
     - **FileSnapShot**: Added `Tiny::OS::FileSnapShot` class for automatic file/directory change monitoring.
     - **CPU**: Added `OS::getCPUInfo()` / `OS::currentCPUInfo()` for retrieving CPU model and architecture information.
     - **CPU**: Added fallback handling for Linux devices where the CPU name cannot be retrieved.
-    - **Process support**: Added Linux support for retrieving process memory size.
-    - **Process support**: Added FreeBSD support for retrieving process information.
 - **TUI module**
     - **Terminal**: Added support for capturing mouse press/release in tty.
     - **Terminal**: Added capture support for additional key combinations on Windows (e.g., `Alt`+`Space`, `Shift`+`Tab`).
@@ -187,6 +210,13 @@ First formal release.
     - Added project documentation and a FreeBSD CI workflow.
 - **Tests**
     - Rewrote and expanded unit tests, including `TestCmdParser` (76 cases) and `TestSocket`.
+    - Added `test/Test_Curl.cpp` for Net module connectivity testing.
+    - Migrated the input-test project into `demos/TestInput/` so it can be run separately for keyboard/mouse input verification.
+- **TUI module**
+    - **Terminal**: Added ring bell (`Terminal::ringBell()`).
+    - **InputEvent**: Added convenience accessors (`hasKeyDown`, `hasMouseDown`, `keyboard()`, `mouse()`).
+- **Docs**
+    - All documentation under `docs/zh` and `docs/en` has been synced with the current source: stale API signatures, missing modules (`EventBus`, `Process`, `FileSnapShot`, `SocketAdv`), and residual `TUI` widget descriptions have been corrected or removed.
 
 ### Changed
 
@@ -210,6 +240,16 @@ First formal release.
     - **DateTime**: Added support for reverse-escape sequences in DateTime format strings.
 - **Demos**
     - `List`/`du`/`nc`/`read` updated to support placeholder arguments.
+- **OS module**
+    - **File/DataUnit**: The `DataUnit` enum has been renamed from `KiB`/`MiB`/`GiB`/`TiB` to `KB`/`MB`/`GB`/`TB`; size-unit literal operators have been rewritten: new decimal literals `_K`/`_M`/`_G`/`_T` (×1000), while `_KB`/`_MB`/`_GB`/`_TB` now consistently mean binary (×1024). The old `_KiB`/`_MiB` literals are gone.
+    - **File**: Added the `Where` enum and `moveTo(int64_t, Where)` for jumping the file pointer to any offset relative to the beginning / current position / end of file.
+    - **FileSnapShot**: Minor internal adjustments.
+- **TUI module**
+    - **Terminal/Keys**: Reorganized the `Keys`/`SP_Keys` enum values (added `SP_KEY_SHIFT_TAB = 73`, `SP_KEY_SHIFT_ENTER = 77`) and adapted related APIs.
+- **Net module**
+    - **Socket**: Some API signatures have been adjusted (see `Socket.hpp` for details).
+- **CI / Workflows**
+    - Updated `.github/workflows/beta.yml`.
 
 ### Deprecated
 
@@ -252,6 +292,16 @@ First formal release.
 - **Demos**
     - Fixed the `OSInfo` demo not functioning correctly on Unix-like systems.
     - Fixed stale data issues on Unix.
+- **OS module**
+    - **File move semantics**: Fixed the `File` move constructor and move assignment operator not copying `_position` and `_file_size` members, causing lost file position and incorrect file size after a move.
+    - **FileSnapShot**: Fixed excessive CPU usage during `FileSnapShot::check()` change detection.
+- **TUI module**
+    - **TermBuffer::isValid()**: Fixed the out-of-bounds check logic for `row`/`col`.
+    - **Build**: Fixed multiple compilation issues caused by API changes (affecting `Terminal`, `Renderer`, `File.hpp`).
+- **Net module**
+    - **Socket listen**: Fixed `Socket::listen` failing when the socket had already been explicitly bound to an address and port.
+- **Tests**
+    - Rewrote several unit test files (`TestFile`, `TestSocket`, `TestSystem`, etc.) and fixed their builds.
 
 ---
 
