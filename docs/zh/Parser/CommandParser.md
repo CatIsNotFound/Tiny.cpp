@@ -29,6 +29,7 @@
 - **默认值**: 可为选项设置默认值
 - **仅长选项**: 支持仅长格式的选项
 - **默认命令**: 支持无选项前缀的默认命令
+- **帮助占位符**: 可为带值选项自定义帮助信息中的值占位符
 
 ---
 
@@ -68,6 +69,7 @@ struct Command {
     bool is_last_command;          // 解析到该命令后停止解析
     std::string value;             // 实际传入的值
     std::string default_value;     // 默认值
+    std::string value_placeholder{"VAL"}; // 帮助信息中值的占位符
 };
 ```
 
@@ -83,6 +85,7 @@ struct Command {
 | `is_last_command` | `bool` | 为 true 时解析到该命令后停止 |
 | `value` | `std::string` | 解析后获得的实际值 |
 | `default_value` | `std::string` | 未提供值时的默认值 |
+| `value_placeholder` | `std::string` | 帮助信息中该选项值的占位符（默认 `"VAL"`） |
 
 ### 4.2 ParseError 枚举
 
@@ -144,8 +147,10 @@ bool addCommand(const std::string& command_name,
                 bool has_value = false, 
                 const std::string& default_value = {}, 
                 bool is_required = false,
-                bool default_command = false);
+                bool default_command = false,
+                const std::string& placeholder = "VAL");
 ```
+
 - **功能**: 添加命令选项
 - **参数**: 
   - `command_name` - 长选项名称（如 "help"）
@@ -155,6 +160,7 @@ bool addCommand(const std::string& command_name,
   - `default_value` - 默认值
   - `is_required` - 该选项是否为必需
   - `default_command` - 是否为默认命令
+  - `placeholder` - 帮助信息中该选项值的占位符（默认 `"VAL"`）
 - **返回值**: `true` 表示成功（名称不重复）
 
 #### addFullCommand
@@ -165,10 +171,12 @@ bool addFullCommand(const std::string& command_name,
                     bool has_value = false, 
                     const std::string& default_value = {}, 
                     bool is_required = false,
-                    bool default_command = false);
+                    bool default_command = false,
+                    const std::string& placeholder = "VAL");
 ```
+
 - **功能**: 添加仅支持长格式的命令
-- **参数**: 同 `addCommand`（无 short_options）
+- **参数**: 同 `addCommand`（无 `short_options`）
 - **返回值**: `true` 表示成功
 
 #### addLastCommand
@@ -178,8 +186,10 @@ bool addLastCommand(const std::string& command_name,
                     const std::string& short_options, 
                     const std::string& description = {}, 
                     bool has_value = false, 
-                    const std::string& default_value = {});
+                    const std::string& default_value = {},
+                    const std::string& placeholder = "VAL");
 ```
+
 - **功能**: 添加匹配后停止后续解析的命令
 - **参数**: 同 `addCommand`（无 `is_required` 和 `default_command`）
 - **返回值**: `true` 表示成功
@@ -190,19 +200,22 @@ bool addLastCommand(const std::string& command_name,
 bool addFullLastCommand(const std::string& command_name, 
                         const std::string& description = {}, 
                         bool has_value = false, 
-                        const std::string& default_value = {});
+                        const std::string& default_value = {},
+                        const std::string& placeholder = "VAL");
 ```
+
 - **功能**: 添加仅长格式、匹配后停止后续解析的命令
 - **参数**: 同 `addFullCommand`（无 `is_required` 和 `default_command`）
 - **返回值**: `true` 表示成功
 
-### 6.2 移除命令
+### 6.2 移除与重命名命令
 
 #### remove
 
 ```cpp
 bool remove(const std::string& command_name);
 ```
+
 - **功能**: 移除已添加的命令
 - **参数**: `command_name` - 命令名称
 - **返回值**: `true` 表示成功移除
@@ -212,8 +225,21 @@ bool remove(const std::string& command_name);
 ```cpp
 void clear();
 ```
+
 - **功能**: 清空所有命令定义
 - **返回值**: 无
+
+#### renameCommand
+
+```cpp
+bool renameCommand(const std::string& command_name, const std::string& new_name);
+```
+
+- **功能**: 重命名已添加的命令
+- **参数**:
+  - `command_name` - 原命令名称
+  - `new_name` - 新命令名称
+- **返回值**: `true` 表示重命名成功，`false` 表示原名称不存在或新名称已被占用
 
 ### 6.3 执行解析
 
@@ -224,6 +250,7 @@ ParseError exec(int* parsed_command_count = nullptr,
                 int* err_arg_n = nullptr,
                 std::vector<std::string>* missing_command_list = nullptr);
 ```
+
 - **功能**: 执行参数解析
 - **参数**: 
   - `parsed_command_count` - 输出解析成功的命令数
@@ -236,14 +263,16 @@ ParseError exec(int* parsed_command_count = nullptr,
 ```cpp
 const std::vector<Command>& execCommandList() const;
 ```
+
 - **功能**: 获取解析后的命令列表
 - **返回值**: 命令数组的常量引用
 
 #### generateHelpInfo
 
 ```cpp
-std::string generateHelpInfo(uint8_t max_width = 64, bool sort_option_name = false, bool show_options_only = false) const;
+std::string generateHelpInfo(uint32_t max_width = 64, bool sort_option_name = false, bool show_options_only = false) const;
 ```
+
 - **功能**: 生成所有已添加命令的帮助信息字符串
 - **参数**:
   - `max_width` - 描述格式化的最大宽度（默认：64）
@@ -266,6 +295,7 @@ std::cout << help << std::endl;
 ```cpp
 size_t size() const;
 ```
+
 - **功能**: 获取已添加的命令数量
 - **返回值**: 命令数
 
@@ -274,6 +304,7 @@ size_t size() const;
 ```cpp
 bool exist(const std::string& command_name) const;
 ```
+
 - **功能**: 检查命令是否存在
 - **参数**: `command_name` - 命令名称
 - **返回值**: `true` 表示存在
@@ -283,26 +314,44 @@ bool exist(const std::string& command_name) const;
 ```cpp
 const Command& at(const std::string& command_name) const;
 ```
+
 - **功能**: 获取命令常量引用
 - **参数**: `command_name` - 命令名称
 - **返回值**: 命令常量引用
 - **异常**: 命令不存在时抛出异常
 
-#### get
+#### lastCommandName
 
 ```cpp
+const std::string& lastCommandName() const;
+```
+
+- **功能**: 获取最后一个被解析到的命令名称
+- **返回值**: 最后解析到的命令名称字符串的常量引用
+
+#### get
+
+> ⚠️ **已弃用** (deprecated) — 将在下一个版本中移除，请使用 `at()` 代替。
+
+```cpp
+API_DEPRECATED("This function will not be available since next version, please don't use it!")
 Command& get(const std::string& command_name);
 ```
+
 - **功能**: 获取命令引用
 - **参数**: `command_name` - 命令名称
 - **返回值**: 命令引用
 
 #### operator[]
 
+> ⚠️ **已弃用** (deprecated) — 将在下一个版本中移除，请使用 `at()` 代替。
+
 ```cpp
+API_DEPRECATED("This function will not be available since next version, please don't use it!")
 Command& operator[](const std::string& command_name);
 ```
-- **功能**: 获取命令引用（同 get）
+
+- **功能**: 获取命令引用（同 `get`）
 - **参数**: `command_name` - 命令名称
 - **返回值**: 命令引用
 
@@ -314,6 +363,7 @@ Command& operator[](const std::string& command_name);
 iter begin();
 iter end();
 ```
+
 - **功能**: 获取迭代器（支持范围 for 循环）
 
 #### cbegin / cend
@@ -322,6 +372,7 @@ iter end();
 constIter cbegin() const;
 constIter cend() const;
 ```
+
 - **功能**: 获取常量迭代器
 
 ---
@@ -333,6 +384,7 @@ constIter cend() const;
 ```cpp
 static const char* getParseErrorName(ParseError error);
 ```
+
 - **功能**: 获取错误码描述字符串
 - **参数**: `error` - 错误枚举值
 - **返回值**: 错误描述字符串
@@ -353,7 +405,7 @@ int main(int argc, char** argv) {
     // 添加选项
     parser.addCommand("help", "h", "显示帮助信息");
     parser.addCommand("version", "v", "显示版本号");
-    parser.addCommand("output", "o", "输出文件", true, "output.txt");
+    parser.addCommand("output", "o", "输出文件", true, "output.txt", false, false, "FILE");
     parser.addFullCommand("verbose", "详细输出", false, "", true);
     
     // 解析参数
@@ -369,7 +421,7 @@ int main(int argc, char** argv) {
     
     // 检查选项
     if (parser.exist("help")) {
-        std::cout << "Usage: myapp [options]" << std::endl;
+        std::cout << parser.generateHelpInfo() << std::endl;
         return 0;
     }
     
@@ -380,7 +432,7 @@ int main(int argc, char** argv) {
     
     // 获取带值选项
     if (parser.exist("output")) {
-        const auto& cmd = parser["output"];
+        const auto& cmd = parser.at("output");
         std::cout << "输出文件: " << cmd.value << std::endl;
     }
     
@@ -405,9 +457,9 @@ int main(int argc, char** argv) {
     
     // 定义所有选项
     parser.addCommand("help", "h", "显示帮助信息");
-    parser.addCommand("input", "i", "输入文件", true);
-    parser.addCommand("output", "o", "输出文件", true, "output.txt");
-    parser.addCommand("format", "f", "输出格式", true, "txt");
+    parser.addCommand("input", "i", "输入文件", true, "", true, false, "FILE");
+    parser.addCommand("output", "o", "输出文件", true, "output.txt", false, false, "FILE");
+    parser.addCommand("format", "f", "输出格式", true, "txt", false, false, "FORMAT");
     parser.addCommand("verbose", "v", "详细输出");
     parser.addFullCommand("force", "强制覆盖");
     
@@ -421,19 +473,7 @@ int main(int argc, char** argv) {
     // 显示帮助
     if (parser.exist("help")) {
         std::cout << "文件转换工具\n\n";
-        std::cout << "用法: converter [选项]\n\n";
-        std::cout << "选项:\n";
-        for (const auto& [name, cmd] : parser) {
-            std::cout << "  --" << cmd.option_name;
-            if (!cmd.short_options.empty()) {
-                std::cout << ", -" << cmd.short_options;
-            }
-            std::cout << "\t" << cmd.description;
-            if (!cmd.default_value.empty()) {
-                std::cout << " (默认: " << cmd.default_value << ")";
-            }
-            std::cout << "\n";
-        }
+        std::cout << parser.generateHelpInfo() << std::endl;
         return 0;
     }
     
@@ -444,9 +484,9 @@ int main(int argc, char** argv) {
     }
     
     // 获取参数值
-    std::string input_file = parser["input"].value;
-    std::string output_file = parser["output"].value;
-    std::string format = parser["format"].value;
+    std::string input_file = parser.at("input").value;
+    std::string output_file = parser.at("output").value;
+    std::string format = parser.at("format").value;
     bool verbose = parser.exist("verbose");
     bool force = parser.exist("force");
     
@@ -561,7 +601,16 @@ for (auto it = parser.cbegin(); it != parser.cend(); ++it) {
 }
 ```
 
-### 9.6 性能考虑
+### 9.6 弃用 API 说明
+
+以下 API 已标记为 `API_DEPRECATED`，将在下一个主版本中移除：
+
+| 弃用函数 | 替代方案 |
+|----------|----------|
+| `get()` | `at()` |
+| `operator[]` | `at()` |
+
+### 9.7 性能考虑
 
 - 命令查找使用哈希表，时间复杂度 O(1)
 - 解析过程线性扫描参数列表

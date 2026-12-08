@@ -8,20 +8,25 @@ Namespace: `Tiny::OS`
 
 1. [Module Overview](#1-module-overview)
 2. [Header File](#2-header-file)
-3. [Data Structures](#3-data-structures)
-4. [System Information Functions](#4-system-information-functions)
-5. [FileSystem Class](#5-filesystem-class)
-6. [Usage Examples](#6-usage-examples)
-7. [Notes](#7-notes)
+3. [Global Constants](#3-global-constants)
+4. [Data Structures](#4-data-structures)
+5. [System Information Functions](#5-system-information-functions)
+6. [Process Submodule](#6-process-submodule)
+7. [FileSystem Class](#7-filesystem-class)
+8. [FileSnapShot Class](#8-filesnapshot-class)
+9. [Usage Examples](#9-usage-examples)
+10. [Notes](#10-notes)
 
 ---
 
 ## 1. Module Overview
 
-The `OS::System` module provides system information retrieval and file system operation functionality:
+The `OS::System` module provides system information retrieval, process management, file system operations, and change detection functionality:
 
 - **System Information**: CPU, memory, disk, host information retrieval
+- **Process Submodule**: Enumerate, query, spawn, and terminate processes
 - **File System**: Directory creation, file copy/move/delete, path traversal
+- **FileSnapShot**: Detect filesystem changes by monitoring one or more paths
 
 ---
 
@@ -113,6 +118,7 @@ enum class CPU_Arch {
 
 ```cpp
 struct CPU {
+    std::string name;           // CPU model name (e.g., "Intel(R) Core(TM) i7-10700")
     CPU_Arch machine;           // CPU architecture
     uint32_t cores;             // Number of cores
     uint32_t page_size;         // Memory page size (bytes)
@@ -123,6 +129,7 @@ struct CPU {
 
 | Field | Type | Description |
 |-------|------|-------------|
+| `name` | `std::string` | CPU model name string (platform-provided) |
 | `machine` | `CPU_Arch` | CPU architecture type |
 | `cores` | `uint32_t` | Number of logical cores |
 | `page_size` | `uint32_t` | System memory page size |
@@ -175,7 +182,7 @@ struct DiskSpace {
 
 ## 5. System Information Functions
 
-### 4.1 getCPUArchName
+### 5.1 getCPUArchName
 
 ```cpp
 const char* getCPUArchName(CPU_Arch cpu_arch);
@@ -184,7 +191,7 @@ const char* getCPUArchName(CPU_Arch cpu_arch);
 - **Parameter**: `cpu_arch` - CPU architecture enum value
 - **Return Value**: Architecture name (e.g., "x86_64", "arm64")
 
-### 4.2 currentHostInfo
+### 5.2 currentHostInfo
 
 ```cpp
 HostInfo currentHostInfo();
@@ -192,16 +199,17 @@ HostInfo currentHostInfo();
 - **Function**: Get current host information
 - **Return Value**: `HostInfo` structure
 
-### 4.3 currentCPUInfo
+### 5.3 currentCPUInfo
 
 ```cpp
-CPU currentCPUInfo();
+CPU currentCPUInfo(size_t internal = 50);
 ```
 - **Function**: Get current CPU information
-- **Return Value**: `CPU` structure
-- **Notes**: Getting usage has a brief delay (about 50ms)
+- **Parameter**: `internal` - Sampling interval in milliseconds (default: `50`). Used when measuring usage, because a sample is needed to calculate delta.
+- **Return Value**: `CPU` structure (with `name`, `machine`, `cores`, `page_size`, `total_usage`, and per-core `usages`)
+- **Notes**: The function blocks for approximately `internal` ms while sampling CPU usage.
 
-### 4.4 currentMemory
+### 5.4 currentMemory
 
 ```cpp
 Memory currentMemory();
@@ -209,7 +217,7 @@ Memory currentMemory();
 - **Function**: Get current memory information
 - **Return Value**: `Memory` structure
 
-### 4.5 currentDiskSpace
+### 5.5 currentDiskSpace
 
 ```cpp
 DiskSpace currentDiskSpace();
@@ -217,7 +225,7 @@ DiskSpace currentDiskSpace();
 - **Function**: Get current disk space information
 - **Return Value**: `DiskSpace` structure
 
-### 4.6 getHostInfo
+### 5.6 getHostInfo
 
 ```cpp
 bool getHostInfo(HostInfo& info);
@@ -226,7 +234,7 @@ bool getHostInfo(HostInfo& info);
 - **Parameter**: `info` - Output parameter
 - **Return Value**: `true` means success
 
-### 4.7 getCPUInfo
+### 5.7 getCPUInfo
 
 ```cpp
 bool getCPUInfo(CPU& info, size_t internal = 50);
@@ -237,7 +245,7 @@ bool getCPUInfo(CPU& info, size_t internal = 50);
   - `internal` - Sampling interval (milliseconds), default 50ms
 - **Return Value**: `true` means success
 
-### 4.8 getMemory
+### 5.8 getMemory
 
 ```cpp
 bool getMemory(Memory& memory);
@@ -246,7 +254,7 @@ bool getMemory(Memory& memory);
 - **Parameter**: `memory` - Output parameter
 - **Return Value**: `true` means success
 
-### 4.9 getDiskSpace
+### 5.9 getDiskSpace
 
 ```cpp
 bool getDiskSpace(DiskSpace& disk_space);
@@ -255,7 +263,7 @@ bool getDiskSpace(DiskSpace& disk_space);
 - **Parameter**: `disk_space` - Output parameter
 - **Return Value**: `true` means success
 
-### 4.10 getCurrentCPUArch
+### 5.10 getCurrentCPUArch
 
 ```cpp
 CPU_Arch getCurrentCPUArch();
@@ -263,22 +271,20 @@ CPU_Arch getCurrentCPUArch();
 - **Function**: Get current CPU architecture
 - **Return Value**: `CPU_Arch` enum value
 
-### 4.11 lastSystemError
+### 5.11 lastSystemError
 
 ```cpp
-void lastSystemError(std::string& info, int* err_code = nullptr);
+uint32_t lastSystemError(std::string* info = nullptr);
 ```
-- **Function**: Get the last system error information
-- **Parameters**:
-  - `info` - Output parameter, receives the error description string
-  - `err_code` - Optional output parameter, receives the error code (default `nullptr`)
-- **Return Value**: None
-- **Notes**: 
-  - On Windows, uses `GetLastError()` and `FormatMessageA()` to retrieve the error
-  - On Unix/Linux, uses `errno` and `strerror()` to retrieve the error
-  - This function retrieves the error of the most recent system call
+- **Function**: Get and optionally clear the last system error
+- **Parameter**: `info` - Optional output parameter; when non-`nullptr`, receives a human-readable error description string
+- **Return Value**: Raw numeric error code (`uint32_t`) — `GetLastError()` value on Windows, `errno` value on Unix/Linux. Returns `0` if there is no pending error.
+- **Notes**:
+  - On Windows, uses `GetLastError()` + `FormatMessageA()`
+  - On Unix/Linux, uses `errno` + `strerror()`
+  - This function also clears the pending error state (`SetLastError(0)` on Windows, `errno = 0` on Unix) so the next call will return 0 unless a new error occurs
 
-### 4.12 isAdmin
+### 5.12 isAdmin
 
 ```cpp
 bool isAdmin();
@@ -289,43 +295,270 @@ bool isAdmin();
   - On Windows, checks whether the current user is a member of the Administrators group
   - On Unix/Linux, checks whether the effective user ID is 0 (root)
 
-### 4.13 exec
+### 5.13 exec (Deprecated top-level wrapper)
 
 ```cpp
+// Deprecated in favor of Tiny::OS::Process::exec()
+API_DEPRECATED("Please use `Tiny::OS::Process::exec()` function instead! It will be removed in next version.")
 int exec(const std::string& command, size_t timeout_ms = 0,
          std::string* output = nullptr, std::string* error = nullptr);
 ```
+
+> **Deprecated**: The top-level `Tiny::OS::exec()` is now a thin wrapper that forwards to `Tiny::OS::Process::exec()`. New code should call `Process::exec()` directly.
+
 - **Function**: Execute an external command and wait for it to finish, with timeout control and output capture support
 - **Parameters**:
-  - `command` - Command line string to execute. On Windows it is passed directly to `CreateProcess`; on Unix/Linux it is split into an argument array on whitespace (arguments containing spaces can be wrapped in single or double quotes) and executed via `execvp`, which searches for the executable in `PATH`
-  - `timeout_ms` - Timeout in milliseconds. Defaults to `0`, which means wait indefinitely until the command finishes. When the command times out:
-    - Windows: the entire process tree is terminated via a Job Object, with exit code 127
-    - Unix/Linux: `SIGTERM` is sent to the process group first; if it is still alive after 5 seconds, `SIGKILL` is sent
-  - `output` - Optional output parameter. When non-`nullptr`, receives the command's standard output (stdout); when `nullptr`, the child process inherits the parent's standard output
-  - `error` - Optional output parameter. When non-`nullptr`, receives the command's standard error (stderr); when `nullptr`, the child process inherits the parent's standard error
-- **Return Value**: The exit code of the command process. Special values:
-
-  | Return Value | Meaning |
-  |--------------|---------|
-  | `0 - 255` | Normal exit code of the command process |
-  | `-1` | Internal error (e.g., pipe creation failure, `fork` failure, or empty `command` string) |
-  | `-2` | Windows only: the process could not be started (program does not exist or is not an executable file) |
-  | `127` | The command was terminated due to timeout; on Unix/Linux this also covers failure to execute the command (`execvp` failure) or abnormal termination by a signal |
-
-- **Notes**:
-  - The strings pointed to by `output` and `error` are cleared before the call
-  - This function does not go through a system shell (no `cmd.exe` on Windows, no `/bin/sh` on Unix/Linux), so shell syntax such as pipes, redirections, and wildcards is not supported
-  - The function blocks the current thread until the command finishes or times out
+  - `command` - Command line string to execute
+  - `timeout_ms` - Timeout in milliseconds (`0` = wait forever)
+  - `output` - Optional stdout capture
+  - `error` - Optional stderr capture
+- **Return Value**: Exit code (`int`). See [Process::exec](#6-process-submodule) for the detailed return code table.
 
 ---
 
-## 5. FileSystem Class
+## 6. Process Submodule
 
-### 5.1 Class Overview
+All process types and functions live inside `Tiny::OS::Process`. A convenience alias is also provided:
+
+```cpp
+using SubProcess = Process::Child;
+```
+
+### 6.1 Process::Status Enum
+
+```cpp
+namespace Tiny::OS::Process {
+    enum class Status {
+        Unknown,
+        Running,
+        Idle,
+        Sleeping,
+        UninterruptibleSleep,
+        Stopped,
+        Zombie,
+        Terminated
+    };
+}
+```
+
+| Value | Description |
+|-------|-------------|
+| `Unknown` | Not detected or unsupported |
+| `Running` | Actively running |
+| `Idle` | Idle / waiting on CPU |
+| `Sleeping` | Sleeping (interruptible) |
+| `UninterruptibleSleep` | Uninterruptible sleep (usually I/O) |
+| `Stopped` | Stopped by a signal |
+| `Zombie` | Zombie (terminated but not reaped) |
+| `Terminated` | Process has exited |
+
+### 6.2 Process::Process Structure
+
+```cpp
+namespace Tiny::OS::Process {
+    struct Process {
+        size_t pid{};              // Process ID
+        size_t ppid{};             // Parent Process ID
+        std::string name{};        // Process name
+        std::string command{};     // Command line (Windows may show execute path)
+        Status status{};           // Process Status
+        float cpu{};               // CPU Usage (%)
+        size_t memory{};           // Memory Usage (bytes)
+        std::string user_name{};   // User name
+        uint32_t error_code{};     // Capture-time error code (Windows only, deprecated)
+
+        explicit Process() = default;
+        explicit Process(size_t pid, bool get_more = false, size_t delay_ms = 500);
+        void update(size_t PID, bool get_more = false, size_t delay_ms = 500);
+        void update(bool get_more = false, size_t delay_ms = 500);
+        void reset();
+        static Process currentProcess(bool get_more = false, size_t delay_ms = 500);
+    };
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `pid` | `size_t` | Process ID |
+| `ppid` | `size_t` | Parent Process ID |
+| `name` | `std::string` | Process name (executable name without extension on some platforms) |
+| `command` | `std::string` | Full command line; on Windows may be the executable path |
+| `status` | `Status` | Current process status |
+| `cpu` | `float` | CPU usage percentage (0–100) |
+| `memory` | `size_t` | Working set / resident memory in bytes |
+| `user_name` | `std::string` | Account name owning the process |
+| `error_code` | `uint32_t` | Platform error code captured during enumeration (Windows only — subject to removal) |
+
+| Constructor / Method | Signature | Description |
+|----------------------|-----------|-------------|
+| `Process(pid, get_more, delay_ms)` | `explicit` | Construct and immediately `update(pid, get_more, delay_ms)`. `delay_ms` controls the CPU sampling interval. |
+| `update(PID, get_more, delay_ms)` | Instance method | Re-query information for the specified PID (does NOT change `pid`). |
+| `update(get_more, delay_ms)` | Instance method | Re-query information for the PID already held in `pid`. |
+| `reset()` | Instance method | Clear all fields to default / zero state. |
+| `currentProcess(get_more, delay_ms)` | `static` | Build a `Process` snapshot for the calling process itself. |
+
+### 6.3 Process Listing Functions
+
+```cpp
+namespace Tiny::OS::Process {
+    // Returns a fresh vector of all running processes.
+    std::vector<Process> listProcess(
+        bool get_more = false,
+        size_t delay_ms = 500,
+        bool *ok = nullptr
+    );
+
+    // Fills the caller-supplied vector. Returns false if the initial snapshot failed.
+    bool listProcess(
+        std::vector<Process>& list,
+        bool get_more = false,
+        size_t delay_ms = 500,
+        bool remove_terminated_process = true,
+        std::vector<size_t>* remove_pid_list = nullptr
+    );
+
+    // Refresh an existing snapshot in place. Drops terminated PIDs by default.
+    bool updateProcessList(
+        std::vector<Process>& list,
+        bool get_more = false,
+        size_t delay_ms = 500,
+        bool remove_terminated_process = true,
+        std::vector<size_t>* remove_pid_list = nullptr
+    );
+}
+```
+
+| Function | Description |
+|----------|-------------|
+| `listProcess(get_more, delay_ms, ok)` | Allocation-style: returns a new vector of all visible processes. `ok` is set to `true` on success. |
+| `listProcess(list, get_more, delay_ms, remove_terminated_process, remove_pid_list)` | In-place variant. Calls `updateProcessList` after the initial enumeration. `remove_pid_list` (optional) receives the PIDs that were pruned. |
+| `updateProcessList(list, ...)` | Refresh each element of an existing snapshot. Elements whose PID has terminated are removed when `remove_terminated_process` is `true`. |
+
+**Notes**:
+- Enumeration and per-process detail gathering are OS calls that may take tens to hundreds of milliseconds.
+- `get_more = true` gathers extra fields (owner name, command line, etc.) that are slower to collect.
+- `delay_ms` controls how long to sleep when sampling CPU usage; `0` → skip CPU sampling.
+
+### 6.4 Process::exec Function
+
+```cpp
+namespace Tiny::OS::Process {
+    int exec(const std::string& command,
+             size_t timeout_ms = 0,
+             std::string* output = nullptr,
+             std::string* error = nullptr);
+}
+```
+
+- **Function**: Execute an external command synchronously, optionally capturing stdout/stderr
+- **Parameters**:
+  - `command` - Command line. On Windows passed to `CreateProcess`; on Unix split on whitespace (supports single/double-quoted arguments) and executed via `execvp`.
+  - `timeout_ms` - Timeout in milliseconds. `0` = wait forever. When the timeout elapses, the child (and on Windows its entire job-object tree) is killed.
+  - `output` - Optional. Captured standard output. Cleared before use.
+  - `error` - Optional. Captured standard error. Cleared before use.
+- **Return Value**:
+  | Value | Meaning |
+  |-------|---------|
+  | `0 – 255` | Normal exit code of the child |
+  | `-1` | Internal error (pipe creation / `fork` failure / empty command) |
+  | `-2` | Windows only: process could not be started |
+  | `127` | Timeout kill; on Unix also covers `execvp` failure |
+
+**Notes**:
+- No shell (`cmd.exe` / `/bin/sh`) is involved — pipes, redirections, wildcards are not interpreted.
+- The calling thread blocks until the child exits or times out.
+
+### 6.5 Process::detach
+
+```cpp
+bool detach(const std::string &programme, size_t* pid = nullptr);
+```
+
+- **Function**: Spawn a child process and return immediately, letting it run in the background
+- **Parameters**:
+  - `programme` - Executable path or command
+  - `pid` - Optional. Receives the PID of the spawned child on success
+- **Return Value**: `true` if the process was started
+
+### 6.6 Process::kill
+
+```cpp
+bool kill(size_t pid, bool force = false);
+```
+
+- **Function**: Terminate a process by PID
+- **Parameters**:
+  - `pid` - Target process ID
+  - `force` - If `true`, force-kills (`SIGKILL` on Unix, `TerminateProcess` on Windows). Default `false` asks nicely first.
+- **Return Value**: `true` if the signal was sent / the process was terminated
+
+### 6.7 Process::Child Class (SubProcess)
+
+`Process::Child` spawns and manages a single subprocess with optional I/O capture. It wraps an internal platform-specific implementation and is **not copyable** (move-only via pimpl).
+
+```cpp
+namespace Tiny::OS::Process {
+    class Child {
+    public:
+        explicit Child(bool catch_mode = true, bool use_pipe2 = true);
+        explicit Child(const std::string& execute_path,
+                       bool catch_mode = true, bool use_pipe2 = true);
+        ~Child();
+
+        bool run(const std::string &programme);
+        bool exec(const std::string& command);
+
+        int wait();
+        int stop(size_t timeout_ms = 5000);
+        void terminate();
+        void kill();
+
+        size_t pid() const;
+        bool   running() const;
+        int    exitCode() const;
+
+        std::string catchOutput(int64_t timeout_ms = 0, bool* ok = nullptr) const;
+        std::string catchError(int64_t timeout_ms = 0, bool* ok = nullptr) const;
+        bool catchAll(std::string& output, std::string& error, int64_t timeout_ms = 0) const;
+
+        std::string lastOutput(bool *ok = nullptr) const;
+        std::string lastError(bool *ok = nullptr) const;
+        std::string output(bool *ok = nullptr) const;
+        std::string errorOutput(bool *ok = nullptr) const;
+    };
+}
+```
+
+| Method | Description |
+|--------|-------------|
+| `Child(catch_mode, use_pipe2)` | Default constructor — prepare pipes. `use_pipe2` is a Unix optimization that uses `pipe2(2)` when available. |
+| `Child(execute_path, catch_mode, use_pipe2)` | Constructor that also pre-loads an executable path to run later. |
+| `run(programme)` | Launch `programme` using the pre-set execute path (or the argument as-is). Returns `true` if spawn succeeded. |
+| `exec(command)` | Launch `command` as a shell-style string. Returns `true` if spawn succeeded. |
+| `wait()` | Block until the child exits; returns the exit code. |
+| `stop(timeout_ms)` | Ask the child to terminate gracefully (SIGTERM / `TerminateProcess`); force-kill after `timeout_ms` if still alive. Returns exit code. |
+| `terminate()` | Send a graceful termination request (non-blocking). |
+| `kill()` | Force-kill the child immediately (non-blocking). |
+| `pid()` | PID of the running child, or `0` if not running. |
+| `running()` | Whether the child is currently alive. |
+| `exitCode()` | Exit code of the last finished child. Behaviour undefined before first launch. |
+| `catchOutput(timeout_ms, ok)` | Read all pending stdout (block up to `timeout_ms`; `0` = wait until EOF). |
+| `catchError(timeout_ms, ok)` | Read all pending stderr. |
+| `catchAll(output, error, timeout_ms)` | Read both stdout and stderr (thread-safe multiplexed internally). |
+| `lastOutput(ok)` | Snapshot of captured stdout since the child started. |
+| `lastError(ok)` | Snapshot of captured stderr since the child started. |
+| `output(ok)` | Alias for stdout snapshot (same as `lastOutput`). |
+| `errorOutput(ok)` | Alias for stderr snapshot (same as `lastError`). |
+
+---
+
+## 7. FileSystem Class
+
+### 7.1 Class Overview
 
 Provides static file system operation functions, including directory creation, file copy/move/delete, path traversal, etc.
 
-### 5.2 Directory Operations
+### 7.2 Directory Operations
 
 #### chDir
 
@@ -348,7 +581,7 @@ static bool mkDir(const std::string& path);
 - **Return Value**: `true` means success
 - **Constraint**: Parent directory must exist
 
-### 5.3 File Operations
+### 7.3 File Operations
 
 #### mkFile (overloads)
 
@@ -447,7 +680,7 @@ static bool rmDir(const std::string& path, bool recursion = false);
 - **Return Value**: `true` means success
 - **Constraint**: Directory must be empty in non-recursive mode
 
-### 5.4 Path Queries
+### 7.4 Path Queries
 
 #### currentPath
 
@@ -481,7 +714,7 @@ static Path localDataPath();
 - **Function**: Get user local data directory
 - **Return Value**: Path object of local data directory (`~/.local/share` or Windows equivalent)
 
-### 5.5 Directory Traversal
+### 7.5 Directory Traversal
 
 #### listPath (overloads)
 
@@ -529,9 +762,91 @@ static LayerMap listPathEx(const std::string& path,
 
 ---
 
-## 7. Usage Examples
+## 8. FileSnapShot Class
 
-### 6.1 System Information Retrieval Example
+`FileSnapShot` watches one or more `Path` objects and reports when they change.
+
+```cpp
+class FileSnapShot {
+public:
+    enum Trigger : uint8_t {
+        None         = 0,
+        Filename     = 1,   // Path / filename change
+        Filesize     = 2,   // File size change
+        Permission   = 4,   // Permission bits change
+        Timestamp    = 8,   // Access / write / create time change
+        Owner        = 16,  // Owner / group change
+        Metadata     = 31,  // Bitmask: Filename | Filesize | Permission | Timestamp | Owner
+        Context      = 32,  // File content change (detected via CRC32)
+        All          = 63   // Metadata | Context
+    };
+
+    struct CaptureResult {
+        size_t index{};      // Index into the watched-path list
+        uint8_t trigger{};   // Bitmask of Trigger flags that fired
+    };
+
+    explicit FileSnapShot() = default;
+    FileSnapShot(Trigger trigger);
+    ~FileSnapShot() = default;
+
+    // Add a path to watch (pointer reference kept; Path must outlive the snapshot)
+    void addPath(Path* path);
+    void addPath(Path& path);
+
+    // Remove a watched path by string / pointer / reference
+    void removePath(const std::string& path);
+    void removePath(Path* path);
+    void removePath(Path& path);
+
+    void clearAll();           // Remove all watched paths AND saved snapshots
+    void clearSnapshot();      // Keep paths, drop saved snapshots so next check treats all paths as "initial"
+    void setTrigger(Trigger trigger);
+
+    // Check once (or N times spaced `check_delay_ms` apart).
+    // When a change is detected on any watched path, return true immediately.
+    // If `result` is non-null, each firing path is recorded as a CaptureResult.
+    bool check(uint32_t check_count = 1,
+               uint32_t check_delay_ms = 1000,
+               std::vector<CaptureResult> *result = nullptr);
+
+    uint8_t trigger() const;
+
+    // Access watched Path by index. Throws / undefined if index out of range.
+    Path& operator[](size_t index) const;
+
+    size_t count() const;  // Number of watched paths
+    size_t size() const;   // Same as count()
+};
+```
+
+| Member | Description |
+|--------|-------------|
+| `Trigger` | Bitmask controlling which kinds of changes fire detection. Combine with `|` (e.g. `Timestamp | Filesize`). |
+| `CaptureResult` | Identifies a watched path that changed and which `Trigger` bits fired. |
+| `FileSnapShot()` | Construct with `Trigger::None` — no monitoring enabled until `setTrigger` or paths are added. |
+| `FileSnapShot(trigger)` | Construct and set the initial trigger mask. |
+| `addPath(path)` | Register a path pointer to watch. Takes `Path*` or `Path&`. |
+| `removePath(...)` | Unregister a watched path (by string, pointer, or reference). |
+| `clearAll()` | Remove every registered path and its snapshot. |
+| `clearSnapshot()` | Keep the path list but drop saved metadata — next `check()` is treated as the "first sample" for each still-watched path. |
+| `setTrigger(trigger)` | Change which changes fire detection. |
+| `check(check_count, check_delay_ms, result)` | Run one or more sampling cycles. Returns `true` on the first detected change. |
+| `trigger()` | Returns the current trigger bitmask. |
+| `operator[](index)` | Access the watched `Path` at `index`. |
+| `count()` / `size()` | Number of watched paths. |
+
+**Notes**
+- `FileSnapShot` is not copyable, but is movable.
+- The `Path*` pointers are borrowed. Callers must ensure watched `Path` objects outlive the `FileSnapShot`, otherwise use-after-free may occur.
+- `Trigger::Context` reads and CRC32-sums the whole file; this is expensive on large files and may block.
+- `Trigger::Metadata` is the union of metadata-only bits; `Trigger::All` adds content CRC32.
+
+---
+
+## 9. Usage Examples
+
+### 9.1 System Information Retrieval Example
 
 ```cpp
 #include "OS/System.hpp"
@@ -545,7 +860,8 @@ int main() {
     std::cout << "OS: " << host.os_name << " " << host.version << std::endl;
     
     // CPU information
-    auto cpu = Tiny::OS::currentCPUInfo();
+    auto cpu = Tiny::OS::currentCPUInfo();      // default internal = 50ms
+    std::cout << "Model: " << cpu.name << std::endl;
     std::cout << "Architecture: " << Tiny::OS::getCPUArchName(cpu.machine) << std::endl;
     std::cout << "Cores: " << cpu.cores << std::endl;
     std::cout << "Usage: " << cpu.total_usage << "%" << std::endl;
@@ -559,12 +875,19 @@ int main() {
     auto disk = Tiny::OS::currentDiskSpace();
     std::cout << "Total capacity: " << disk.total_bytes / 1024 / 1024 / 1024 << " GB" << std::endl;
     std::cout << "Available capacity: " << disk.available_bytes / 1024 / 1024 / 1024 << " GB" << std::endl;
+
+    // Last system error
+    std::string err_msg;
+    uint32_t code = Tiny::OS::lastSystemError(&err_msg);
+    if (code) {
+        std::cout << "Last error " << code << ": " << err_msg << std::endl;
+    }
     
     return 0;
 }
 ```
 
-### 6.2 File System Operations Example
+### 9.2 File System Operations Example
 
 ```cpp
 #include "OS/System.hpp"
@@ -601,7 +924,7 @@ int main() {
 }
 ```
 
-### 6.3 Directory Traversal Example
+### 9.3 Process Enumeration Example
 
 ```cpp
 #include "OS/System.hpp"
@@ -609,107 +932,126 @@ int main() {
 
 int main() {
     using namespace Tiny::OS;
-    
-    // Recursively list all .cpp files
-    auto cpp_files = FileSystem::listPath("./src", 255, 
-        [](const Path& p) {
-            return p.extensionName() == "cpp";
-        });
-    
-    std::cout << "Found " << cpp_files.size() << " .cpp files:" << std::endl;
-    for (const auto& f : cpp_files) {
-        std::cout << "  " << f.path() << std::endl;
+
+    std::vector<Process::Process> procs;
+    bool ok = Process::listProcess(procs, /*get_more=*/true, /*delay_ms=*/500);
+    if (!ok) {
+        std::cerr << "Failed to enumerate processes" << std::endl;
+        return 1;
     }
-    
-    // Only traverse one level
-    auto current_files = FileSystem::listPath("./src", 1);
-    
+    std::cout << "Total running: " << procs.size() << std::endl;
+    for (const auto& p : procs) {
+        std::cout << "  [pid=" << p.pid << "] " << p.name
+                  << " cpu=" << p.cpu << "% mem=" << p.memory << std::endl;
+    }
+
+    // Refresh in place
+    Process::updateProcessList(procs, /*get_more=*/true);
     return 0;
 }
 ```
 
-### 6.4 Monitor CPU Usage Example
+### 9.4 Running a Child Process Example
 
 ```cpp
 #include "OS/System.hpp"
 #include <iostream>
-#include <thread>
 
 int main() {
-    Tiny::OS::CPU cpu;
-    
-    for (int i = 0; i < 10; ++i) {
-        Tiny::OS::getCPUInfo(cpu, 500);  // Sample 500ms
-        
-        std::cout << "Total usage: " << cpu.total_usage << "%" << std::endl;
-        std::cout << "Per-core usage: ";
-        for (size_t j = 0; j < cpu.usages.size(); ++j) {
-            std::cout << "Core" << j << ":" << cpu.usages[j] << "% ";
+    using namespace Tiny::OS;
+
+    // Preferred: static helper (wait, capture output)
+    std::string out, err;
+    int code = Process::exec("git --version", /*timeout_ms=*/5000, &out, &err);
+    std::cout << "exit=" << code << " out=" << out << " err=" << err << std::endl;
+
+    // Or: use Child for fine-grained control
+    Process::Child child(/*catch_mode=*/true);
+    if (child.exec("git status")) {
+        int rc = child.wait();
+        std::string out2 = child.lastOutput();
+        std::cout << "exit=" << rc << " status output:\n" << out2 << std::endl;
+    }
+
+    // Detach a background task
+    size_t bg_pid = 0;
+    if (Process::detach("notepad.exe", &bg_pid)) {
+        std::cout << "Spawned notepad, pid=" << bg_pid << std::endl;
+    }
+
+    return 0;
+}
+```
+
+### 9.5 FileSnapShot Example
+
+```cpp
+#include "OS/System.hpp"
+#include <iostream>
+
+int main() {
+    using namespace Tiny::OS;
+
+    Path file1("./logs/app.log");
+    Path file2("./config.ini");
+
+    FileSnapShot snap(FileSnapShot::Timestamp | FileSnapShot::Filesize | FileSnapShot::Context);
+    snap.addPath(file1);
+    snap.addPath(file2);
+
+    std::vector<FileSnapShot::CaptureResult> results;
+    while (true) {
+        if (snap.check(/*check_count=*/1, /*check_delay_ms=*/0, &results)) {
+            for (const auto& r : results) {
+                std::cout << "Index " << r.index
+                          << " changed (trigger=0x" << std::hex << (int)r.trigger << ")"
+                          << std::endl;
+            }
+            results.clear();
         }
-        std::cout << std::endl;
+        // wait a bit...
     }
-    
-    return 0;
-}
-```
-
-### 6.5 Execute External Command Example
-
-```cpp
-#include "OS/System.hpp"
-#include <iostream>
-
-int main() {
-    std::string output, error;
-
-    // Capture stdout and stderr of the command, with a 5 second timeout
-    int code = Tiny::OS::exec("git --version", 5000, &output, &error);
-    std::cout << "Exit code: " << code << std::endl;
-    std::cout << "Stdout: " << output << std::endl;
-    if (!error.empty()) {
-        std::cout << "Stderr: " << error << std::endl;
-    }
-
-    // Without capturing output: the child's stdout/stderr go directly to the current terminal
-    // timeout_ms keeps the default value 0, meaning wait until the command finishes
-    Tiny::OS::exec("git status");
-
-    return 0;
 }
 ```
 
 ---
 
-## 7. Notes
+## 10. Notes
 
-### 7.1 CPU Usage Retrieval
+### 10.1 CPU Usage Retrieval
 
-- `getCPUInfo()` requires sampling interval (default 50ms)
-- Call blocks for the specified time
-- Longer sampling intervals yield more accurate results
+- `getCPUInfo()` and `currentCPUInfo()` require a sampling interval (default 50ms) — they block during the sample
+- Longer intervals yield more accurate usage values
 - Windows uses Performance Counter API
 - Unix/Linux reads `/proc/stat`
 - macOS uses `host_statistics()`
 
-### 7.2 Memory Information Differences
+### 10.2 Memory Information Differences
 
 - **Windows**: Uses `GlobalMemoryStatusEx()`
 - **Linux**: Reads `/proc/meminfo`
 - **macOS**: Uses `host_statistics64()`, provides additional memory categories
 
-### 7.3 File System Operation Permissions
+### 10.3 Process Management
+
+- `Process::exec()` / `Process::Child` do NOT invoke a shell — no pipes, redirections, wildcards
+- The deprecated top-level `Tiny::OS::exec()` simply forwards to `Process::exec()`
+- `Process::Child` is move-only (pimpl-based), not copyable
+- Platforms differ in what `Process::command` contains (full command line on Unix, often just the executable path on Windows)
+
+### 10.4 FileSnapShot Safety
+
+- Watched `Path` pointers are borrowed — ensure they outlive the snapshot
+- `Trigger::Context` reads full file contents for CRC32; do not use on large files unless you know the cost
+- After detecting a change, you may call `clearSnapshot()` to re-arm detection from the new state
+
+### 10.5 File System Operation Permissions
 
 - Creating/deleting directories requires write permission
 - Cross-filesystem moves may fail
-- Symbolic link creation requires administrator privileges (Windows)
+- Symbolic link creation requires administrator privileges on Windows
 
-### 7.4 Path Traversal Performance
-
-- Recursive traversal of large numbers of files may be slow
-- Use filter functions to reduce returned results
-- Depth-first traversal
-
-### 7.5 Special Paths
+### 10.6 Special Paths
 
 | Path | Windows | Unix/Linux | macOS |
 |------|---------|------------|-------|
@@ -717,8 +1059,14 @@ int main() {
 | Cache | `%LOCALAPPDATA%\cache` | `~/.cache` | `~/Library/Caches` |
 | Local Data | `%LOCALAPPDATA%` | `~/.local/share` | `~/Library/Application Support` |
 
-### 7.6 Error Handling
+### 10.7 lastSystemError Behaviour
 
-- All functions return `bool` indicating success/failure
+- **Returns** the raw platform error code (`uint32_t`)
+- **Also clears** the pending error state on both Windows and Unix
+- Pass `&info` to receive a human-readable message, or `nullptr` if only the code is needed
+
+### 10.8 Error Handling
+
+- Query functions return `bool` indicating success/failure
 - No exceptions thrown
-- Failure reasons can be obtained via system error codes (platform dependent)
+- System-level errors can be inspected via `lastSystemError()` when available

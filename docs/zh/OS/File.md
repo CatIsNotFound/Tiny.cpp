@@ -92,8 +92,9 @@ enum OpenMode : uint8_t {
     Unknown   = 0,   // 未知/未指定
     ReadOnly  = 1,   // 只读模式
     WriteOnly = 2,   // 只写模式
-    ReadWrite = 4,   // 读写模式
-    Append    = 8    // 追加模式
+    ReadWrite = 3,   // 读写模式
+    Append    = 4,   // 追加模式
+    Truncate  = 8    // 截断模式（打开时清空文件）
 };
 ```
 
@@ -106,47 +107,47 @@ uint8_t mode = Tiny::OS::ReadOnly | Tiny::OS::Append;
 
 ```cpp
 inline size_t operator""_B(unsigned long long n) noexcept;
+inline size_t operator""_K(unsigned long long n) noexcept;
 inline size_t operator""_KB(unsigned long long n) noexcept;
-inline size_t operator""_KiB(unsigned long long n) noexcept;
+inline size_t operator""_M(unsigned long long n) noexcept;
 inline size_t operator""_MB(unsigned long long n) noexcept;
-inline size_t operator""_MiB(unsigned long long n) noexcept;
+inline size_t operator""_G(unsigned long long n) noexcept;
 inline size_t operator""_GB(unsigned long long n) noexcept;
-inline size_t operator""_GiB(unsigned long long n) noexcept;
+inline size_t operator""_T(unsigned long long n) noexcept;
 inline size_t operator""_TB(unsigned long long n) noexcept;
-inline size_t operator""_TiB(unsigned long long n) noexcept;
 ```
 
 | 字面量 | 换算系数 | 示例 |
 |--------|----------|------|
 | `_B` | 1 | `512_B` |
-| `_KB` | 1000 | `5_KB` |
-| `_KiB` | 1024 | `5_KiB` |
-| `_MB` | 1000000 | `10_MB` |
-| `_MiB` | 1048576 | `10_MiB` |
-| `_GB` | 1000000000 | `2_GB` |
-| `_GiB` | 1073741824 | `2_GiB` |
-| `_TB` | 1000000000000 | `1_TB` |
-| `_TiB` | 1099511627776 | `1_TiB` |
+| `_K` | 1000 | `5_K` |
+| `_KB` | 1024 | `5_KB` |
+| `_M` | 1000000 | `10_M` |
+| `_MB` | 1048576 | `10_MB` |
+| `_G` | 1000000000 | `2_G` |
+| `_GB` | 1073741824 | `2_GB` |
+| `_T` | 1000000000000 | `1_T` |
+| `_TB` | 1099511627776 | `1_TB` |
 
 ### 4.4 DataUnit 枚举
 
 ```cpp
 enum class DataUnit : int8_t {
     B,
-    KiB,
-    MiB,
-    GiB,
-    TiB
+    KB  = 1,
+    MB  = 2,
+    GB  = 3,
+    TB  = 4
 };
 ```
 
 | 枚举值 | 数值 | 说明 |
 |--------|------|------|
 | `B` | 0 | 字节 |
-| `KiB` | 1 | 千字节（1024 字节） |
-| `MiB` | 2 | 兆字节（1024² 字节） |
-| `GiB` | 3 | 吉字节（1024³ 字节） |
-| `TiB` | 4 | 太字节（1024⁴ 字节） |
+| `KB` | 1 | 千字节（1024 字节） |
+| `MB` | 2 | 兆字节（1024² 字节） |
+| `GB` | 3 | 吉字节（1024³ 字节） |
+| `TB` | 4 | 太字节（1024⁴ 字节） |
 
 ### convertDataSize 函数
 
@@ -161,8 +162,8 @@ inline double convertDataSize(size_t size, DataUnit dst_unit, DataUnit src_unit 
 - **返回值**: 转换后的大小值
 - **示例**:
 ```cpp
-double size_in_mb = Tiny::OS::convertDataSize(1048576, Tiny::OS::DataUnit::MiB);
-// 返回：1.0（1048576 字节 = 1 MiB）
+double size_in_mb = Tiny::OS::convertDataSize(1048576, Tiny::OS::DataUnit::MB);
+// 返回：1.0（1048576 字节 = 1 MB）
 ```
 
 ### autoConvertDataSize 函数
@@ -175,12 +176,12 @@ inline long double autoConvertDataSize(size_t size, DataUnit& result_unit);
   - `size` - 要转换的字节大小值
   - `result_unit` - `DataUnit` 变量的引用，将被设置为合适的单位
 - **返回值**: 转换后的 `long double` 类型值
-- **注意事项**: 函数自动选择值 >= 1 的最大单位。如果大小超过 TiB 范围，则限制为 TiB。
+- **注意事项**: 函数自动选择值 >= 1 的最大单位。如果大小超过 TB 范围，则限制为 TB。
 - **示例**:
 ```cpp
 Tiny::OS::DataUnit unit;
 long double value = Tiny::OS::autoConvertDataSize(1048576, unit);
-// 返回：1.0，unit 被设置为 DataUnit::MiB
+// 返回：1.0，unit 被设置为 DataUnit::MB
 std::cout << "Size: " << value << " " << Tiny::OS::dataUnitName(unit) << std::endl;
 ```
 
@@ -191,11 +192,11 @@ inline const char* dataUnitName(const DataUnit& data_unit);
 ```
 - **功能**: 获取给定 `DataUnit` 的单位名称字符串
 - **参数**: `data_unit` - `DataUnit` 枚举值
-- **返回值**: 单位名称字符串（"B"、"KiB"、"MiB"、"GiB"、"TiB"），无效值返回 "NaN"
+- **返回值**: 单位名称字符串（"B"、"KB"、"MB"、"GB"、"TB"），无效值返回 "NaN"
 - **示例**:
 ```cpp
-const char* name = Tiny::OS::dataUnitName(Tiny::OS::DataUnit::MiB);
-// 返回："MiB"
+const char* name = Tiny::OS::dataUnitName(Tiny::OS::DataUnit::MB);
+// 返回："MB"
 ```
 
 ### 4.5 Permission 枚举
@@ -226,6 +227,16 @@ enum Permission : uint8_t {
 
 **注意事项**: 此枚举使用位标志，其中 Read=4、Write=2、Execute=1。可以使用按位或运算组合值。
 
+### 4.6 File::Where 枚举
+
+```cpp
+enum class Where : uint8_t {
+    Begin,     // 相对于文件开头
+    Current,   // 相对于当前位置
+    End        // 相对于文件末尾
+};
+```
+
 ---
 
 ## 5. Path 类
@@ -237,6 +248,7 @@ enum Permission : uint8_t {
 ### 5.2 构造函数
 
 ```cpp
+Path();                           // 默认构造
 Path(std::string path);           // 从字符串构造
 Path(const Path& path);           // 拷贝构造
 Path(Path&& path) noexcept;       // 移动构造
@@ -272,6 +284,14 @@ void setPath(const Path& path);
 - **返回值**: 无
 - **注意事项**: 会重新检测路径类型
 
+#### reset
+
+```cpp
+bool reset();
+```
+- **功能**: 重新解析并刷新当前路径的所有属性信息
+- **返回值**: `true` 表示路径仍然有效并刷新成功
+
 #### unset
 
 ```cpp
@@ -283,7 +303,7 @@ void unset();
 #### path
 
 ```cpp
-[[nodiscard]] const std::string& path() const;
+const std::string& path() const;
 ```
 - **功能**: 获取完整路径
 - **返回值**: 规范化后的绝对路径
@@ -291,7 +311,7 @@ void unset();
 #### extensionName
 
 ```cpp
-[[nodiscard]] std::string extensionName() const;
+std::string extensionName() const;
 ```
 - **功能**: 获取文件扩展名
 - **返回值**: 扩展名（不含点号），目录返回空字符串
@@ -300,7 +320,7 @@ void unset();
 #### fileNameWithoutExtension
 
 ```cpp
-[[nodiscard]] std::string fileNameWithoutExtension() const;
+std::string fileNameWithoutExtension() const;
 ```
 - **功能**: 获取不含扩展名的文件名
 - **返回值**: 文件名（不含扩展名）
@@ -309,7 +329,7 @@ void unset();
 #### shortFileName
 
 ```cpp
-[[nodiscard]] const std::string& shortFileName() const;
+const std::string& shortFileName() const;
 ```
 - **功能**: 获取完整文件名（含扩展名）
 - **返回值**: 文件名
@@ -318,7 +338,7 @@ void unset();
 #### parentDirectory
 
 ```cpp
-[[nodiscard]] std::string parentDirectory() const;
+std::string parentDirectory() const;
 ```
 - **功能**: 获取父目录路径
 - **返回值**: 父目录完整路径
@@ -327,7 +347,7 @@ void unset();
 #### isValid
 
 ```cpp
-[[nodiscard]] bool isValid() const;
+bool isValid() const;
 ```
 - **功能**: 检查路径是否有效
 - **返回值**: `true` 表示路径存在且可识别
@@ -335,7 +355,7 @@ void unset();
 #### isDirectory
 
 ```cpp
-[[nodiscard]] bool isDirectory() const;
+bool isDirectory() const;
 ```
 - **功能**: 检查是否为目录
 - **返回值**: `true` 表示是目录
@@ -343,7 +363,7 @@ void unset();
 #### isFile
 
 ```cpp
-[[nodiscard]] bool isFile() const;
+bool isFile() const;
 ```
 - **功能**: 检查是否为普通文件
 - **返回值**: `true` 表示是普通文件
@@ -351,7 +371,7 @@ void unset();
 #### isSymbolLink
 
 ```cpp
-[[nodiscard]] bool isSymbolLink() const;
+bool isSymbolLink() const;
 ```
 - **功能**: 检查是否为符号链接
 - **返回值**: `true` 表示是符号链接
@@ -359,7 +379,7 @@ void unset();
 #### fileType
 
 ```cpp
-[[nodiscard]] FileType fileType() const;
+FileType fileType() const;
 ```
 - **功能**: 获取文件类型
 - **返回值**: `FileType` 枚举值
@@ -367,10 +387,18 @@ void unset();
 #### fileSize
 
 ```cpp
-[[nodiscard]] size_t fileSize() const;
+size_t fileSize() const;
 ```
 - **功能**: 获取文件大小
 - **返回值**: 文件大小（字节），目录返回 0
+
+#### nodeID
+
+```cpp
+size_t nodeID() const;
+```
+- **功能**: 获取文件/目录的节点 ID（Unix 下为 inode，Windows 下为文件索引）
+- **返回值**: 节点 ID，路径无效时返回 0
 
 #### lastAccessTime
 
@@ -426,6 +454,34 @@ Permission otherPermission() const;
 - **返回值**: `Permission` 枚举值
 - **注意事项**: 如果路径无效或无法获取权限，返回 `P_None`
 
+#### ownerName
+
+```cpp
+std::string ownerName(bool *ok = nullptr) const;
+```
+- **功能**: 获取文件/目录的所有者用户名
+- **参数**: `ok` - 可选输出参数，成功时设为 `true`
+- **返回值**: 所有者用户名，路径无效或无法获取时返回空字符串
+- **注意事项**: Windows 下需要通过 SID 转换，可能较慢
+
+#### groupName
+
+```cpp
+std::string groupName(bool *ok = nullptr) const;
+```
+- **功能**: 获取文件/目录的所属组名称
+- **参数**: `ok` - 可选输出参数，成功时设为 `true`
+- **返回值**: 组名称，路径无效或无法获取时返回空字符串
+- **注意事项**: Windows 下需要通过 SID 转换，可能较慢
+
+#### uniqueID
+
+```cpp
+size_t uniqueID() const;
+```
+- **功能**: 获取路径的唯一标识符（库内部使用的路径 ID）
+- **返回值**: 唯一 ID
+
 #### operator/
 
 ```cpp
@@ -462,6 +518,15 @@ Path& upper();
 - **功能**: 移动到上级目录（不保留斜杠）
 - **返回值**: 自身引用
 - **示例**: `/path/to/file` → `/path/to`
+
+#### newPath
+
+```cpp
+Path newPath(const std::string& addition = ".") const;
+```
+- **功能**: 基于当前路径创建新的 Path 对象，可附加额外路径
+- **参数**: `addition` - 要附加的路径字符串（默认 `"."`，仅复制当前路径）
+- **返回值**: 新的 Path 对象
 
 ### 5.6 静态成员函数
 
@@ -520,7 +585,7 @@ File(File&& file) noexcept;  // 移动构造
 | 参数 | 类型 | 说明 |
 |------|------|------|
 | `path` | `std::string` / `Path` | 文件路径 |
-| `open_mode` | `uint8_t` | 打开模式（ReadOnly/WriteOnly/ReadWrite/Append） |
+| `open_mode` | `uint8_t` | 打开模式（Unknown/ReadOnly/WriteOnly/ReadWrite/Append/Truncate） |
 
 ### 6.3 析构函数
 
@@ -579,7 +644,7 @@ bool isOpen() const;
 bool open(uint8_t open_mode);
 ```
 - **功能**: 以指定模式打开文件
-- **参数**: `open_mode` - 打开模式（ReadOnly/WriteOnly/ReadWrite/Append）
+- **参数**: `open_mode` - 打开模式（Unknown/ReadOnly/WriteOnly/ReadWrite/Append/Truncate）
 - **返回值**: `true` 表示成功
 - **约束**: 文件已打开时会先关闭
 
@@ -614,11 +679,13 @@ std::string readText(size_t length);
 #### readLine
 
 ```cpp
-std::string readLine(size_t limit_length = 0);
+std::string readLine(size_t limit_length = 0, bool discard_new_line_char = true);
 ```
 - **功能**: 读取一行文本（到换行符为止）
-- **参数**: `limit_length` - 最大读取字符数，0 表示无限制（默认值：0）
-- **返回值**: 行内容（包含换行符）
+- **参数**:
+  - `limit_length` - 最大读取字符数，0 表示无限制（默认值：0）
+  - `discard_new_line_char` - 是否丢弃换行符（默认：`true`）
+- **返回值**: 行内容
 
 #### readAllText
 
@@ -648,7 +715,7 @@ bool write(const FileData& data);
 ```cpp
 bool writeLine(const std::string& string);
 ```
-- **功能**: 写入一行文本（自动添加 CRLF）
+- **功能**: 写入一行文本（自动添加换行符）
 - **参数**: `string` - 行内容
 - **返回值**: `true` 表示成功
 
@@ -685,15 +752,73 @@ void moveToEnd();
 #### moveTo
 
 ```cpp
-void moveTo(int64_t pos);
+void moveTo(int64_t move_distance, Where where = Where::Begin);
 ```
-- **功能**: 移动读写位置到绝对偏移处
-- **参数**: `pos` - 相对于文件开头的字节偏移
+- **功能**: 移动读写位置到指定偏移处
+- **参数**: 
+  - `move_distance` - 偏移量（字节），可正可负
+  - `where` - 偏移基准位置（默认 `Where::Begin`）
+- **说明**: 这是更灵活的定位方法，支持从文件开头、当前位置或文件末尾进行偏移
+
+#### moveFromBegin
+
+```cpp
+void moveFromBegin(size_t move_distance);
+```
+- **功能**: 从文件开头移动读写位置指定字节数
+- **参数**: `move_distance` - 从开头开始的偏移量（字节，非负）
+- **说明**: 等效于 `moveTo(move_distance, Where::Begin)`
+
+#### flush
+
+```cpp
+bool flush();
+```
+- **功能**: 刷新文件缓冲区，确保写入的数据落盘
+- **返回值**: `true` 表示成功
+
+#### operator<< (写入流重载)
+
+```cpp
+File& operator<<(const std::string& data);
+File& operator<<(const char* data);
+File& operator<<(const FileData& data);
+```
+- **功能**: 流式写入数据到文件
+- **参数**: 要写入的字符串、C 字符串或二进制数据
+- **返回值**: 当前 File 对象引用（支持链式调用）
+- **示例**:
+```cpp
+file << "Hello" << " " << "World!";
+file << Tiny::OS::FileData{0x00, 0xFF};
+```
+
+#### operator> (读取单个元素)
+
+```cpp
+File& operator>(std::string& data);
+File& operator>(char& data);
+File& operator>(uint8_t& data);
+```
+- **功能**: 流式读取单个元素
+- **参数**: 输出参数，接收读取的数据
+- **返回值**: 当前 File 对象引用
+
+#### operator>> (读取流重载)
+
+```cpp
+File& operator>>(std::string& data);
+File& operator>>(FileData& data);
+```
+- **功能**: 流式读取数据
+- **参数**: 输出参数，接收读取的数据
+- **返回值**: 当前 File 对象引用
+- **说明**: `operator>>(std::string&)` 通常读取到空格/换行符为止；`operator>>(FileData&)` 读取剩余全部字节
 
 #### fileSize
 
 ```cpp
-[[nodiscard]] size_t fileSize() const;
+size_t fileSize() const;
 ```
 - **功能**: 获取文件大小
 - **返回值**: 文件大小（字节）
@@ -701,7 +826,7 @@ void moveTo(int64_t pos);
 #### path
 
 ```cpp
-[[nodiscard]] std::string path() const;
+std::string path() const;
 ```
 - **功能**: 获取文件路径
 - **返回值**: 完整路径字符串
@@ -709,7 +834,7 @@ void moveTo(int64_t pos);
 #### fileName
 
 ```cpp
-[[nodiscard]] std::string fileName() const;
+std::string fileName() const;
 ```
 - **功能**: 获取文件名
 - **返回值**: 文件名（含扩展名）
@@ -732,12 +857,21 @@ int main() {
         std::cout << "文件名: " << path.shortFileName() << std::endl;
         std::cout << "扩展名: " << path.extensionName() << std::endl;
         std::cout << "文件大小: " << path.fileSize() << " bytes" << std::endl;
+        std::cout << "节点 ID: " << path.nodeID() << std::endl;
+        
+        std::string owner;
+        bool ok;
+        owner = path.ownerName(&ok);
+        if (ok) std::cout << "所有者: " << owner << std::endl;
     }
     
     // 路径拼接
     Tiny::OS::Path base("/home/user");
     base / "documents" / "file.txt";
     std::cout << "拼接后: " << base.path() << std::endl;
+    
+    // 创建新路径
+    Tiny::OS::Path new_path = base.newPath("/other.txt");
     
     // 静态检查
     if (Tiny::OS::Path::exist("/etc/passwd")) {
@@ -761,6 +895,7 @@ int main() {
         if (file.isOpen()) {
             file.writeLine("Hello, World!");
             file.write("Second line\r\n");
+            file.flush();  // 确保数据落盘
         }
     }  // 文件自动关闭
     
@@ -785,22 +920,51 @@ int main() {
         }
     }
     
+    // 使用流操作符
+    {
+        Tiny::OS::File file("stream.txt", Tiny::OS::WriteOnly);
+        file << "Stream " << "write " << "test";
+    }
+    {
+        Tiny::OS::File file("stream.txt", Tiny::OS::ReadOnly);
+        Tiny::OS::FileData buf;
+        file >> buf;
+    }
+    
+    // 灵活定位
+    {
+        Tiny::OS::File file("seek.txt", Tiny::OS::ReadWrite);
+        file.moveTo(10);                      // 从开头偏移 10
+        file.moveTo(-5, Tiny::OS::File::Where::End);   // 从末尾倒数 5
+        file.moveTo(3, Tiny::OS::File::Where::Current); // 从当前位置前进 3
+        file.moveFromBegin(0);                 // 回到开头
+    }
+    
     return 0;
 }
 ```
 
-### 7.3 文件移动示例
+### 7.3 容量单位使用示例
 
 ```cpp
 #include "OS/File.hpp"
+#include <iostream>
 
 int main() {
-    Tiny::OS::File file("source.txt", Tiny::OS::ReadOnly);
+    using namespace Tiny::OS;
     
-    // 移动到另一个路径
-    file.setPath("destination.txt");
-    file.open(Tiny::OS::WriteOnly);
-    file.write("New content");
+    // 使用字面量
+    size_t size1 = 512_B;
+    size_t size2 = 4_KB;      // 4 * 1024
+    size_t size3 = 2_MB;      // 2 * 1048576
+    size_t size4 = 1_GB;      // 1 * 1073741824
+    size_t size5 = 10_K;      // 10 * 1000 (十进制)
+    size_t size6 = 5_M;       // 5 * 1000000 (十进制)
+    
+    // 单位转换
+    DataUnit unit;
+    long double val = autoConvertDataSize(size3, unit);
+    std::cout << size3 << " bytes = " << val << " " << dataUnitName(unit) << std::endl;
     
     return 0;
 }
@@ -815,12 +979,14 @@ int main() {
 - `File` 类禁止拷贝，使用移动语义传递
 - 析构函数自动关闭文件
 - 显式调用 `close()` 可提前释放资源
+- 调用 `flush()` 可强制将缓冲区数据写入磁盘
 
 ### 8.2 路径处理
 
 - Windows 和 Unix 路径分隔符自动处理
 - 支持绝对路径和相对路径
 - 路径拼接自动添加分隔符
+- `nodeID()` 在文件移动/重命名后可能改变
 
 ### 8.3 打开模式
 
@@ -830,15 +996,25 @@ int main() {
 | `WriteOnly` | 只写 | 创建 | 清空 |
 | `ReadWrite` | 读写 | 创建 | 打开 |
 | `Append` | 追加 | 创建 | 追加 |
+| `Truncate` | 截断 | 创建 | 清空 |
+
+**注意**: `Truncate` 可以与其他模式组合使用，例如 `WriteOnly | Truncate` 或 `ReadWrite | Truncate`。
 
 ### 8.4 错误处理
 
 - 所有操作返回 `bool` 指示成功/失败
 - 不抛出异常
 - 可通过 `isValid()` 和 `isOpen()` 检查状态
+- `readLine()` 的参数 `discard_new_line_char` 默认为 `true`，会丢弃换行符
 
 ### 8.5 编码问题
 
 - 文件路径使用 UTF-8 编码
 - 文本读写使用系统默认编码
 - 二进制读写保持原始字节
+
+### 8.6 容量单位说明
+
+- `_K`/`_M`/`_G`/`_T` 为十进制单位（1000 进制），对应 SI 标准
+- `_KB`/`_MB`/`_GB`/`_TB` 为二进制单位（1024 进制），对应 IEC 标准
+- `DataUnit` 枚举使用 `B`/`KB`/`MB`/`GB`/`TB`，全部为 1024 进制

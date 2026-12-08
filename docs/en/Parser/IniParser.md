@@ -1,25 +1,26 @@
-# Parser Module - IniParser Class
+# Parser Module - Ini Parser
 
-Namespace: `Tiny`
+Namespace: `Tiny::Ini`
 
 ---
 
 ## Table of Contents
 
-1. [Class Overview](#1-class-overview)
-2. [Header File](#2-header-file)
-3. [Type Definitions](#3-type-definitions)
-4. [Data Structures](#4-data-structures)
-5. [Constructors and Destructor](#5-constructors-and-destructor)
-6. [Member Functions](#6-member-functions)
+1. [Module Overview](#1-module-overview)
+2. [Namespace Migration](#2-namespace-migration)
+3. [Header File](#3-header-file)
+4. [Type Definitions](#4-type-definitions)
+5. [Enum Definitions](#5-enum-definitions)
+6. [Parser Class](#6-parser-class)
 7. [Usage Examples](#7-usage-examples)
-8. [Notes](#8-notes)
+8. [Migration Guide](#8-migration-guide)
+9. [Notes](#9-notes)
 
 ---
 
-## 1. Class Overview
+## 1. Module Overview
 
-The `IniParser` class provides INI configuration file parsing and manipulation functionality, supporting group-based key-value pair storage, parsing from strings, and dumping back to INI format.
+The Ini Parser provides INI configuration file parsing and manipulation functionality, supporting group-based key-value pair storage, parsing from strings, and dumping back to INI format.
 
 ### Core Features
 
@@ -31,43 +32,78 @@ The `IniParser` class provides INI configuration file parsing and manipulation f
 
 ---
 
-## 2. Header File
+## 2. Namespace Migration
+
+Starting from the latest version, the Ini Parser has moved into the `Tiny::Ini` namespace. All old names are preserved as **deprecated aliases** and will be removed in a future major version.
+
+| Old (Deprecated) | New |
+|------------------|-----|
+| `Tiny::IniParser` | `Tiny::Ini::Parser` |
+| `Tiny::IniParserError` | `Tiny::Ini::ParseError` |
+| `Tiny::IniConf` | `Tiny::Ini::Conf` |
+| `Tiny::IniGroup` | `Tiny::Ini::Group` |
+| `Tiny::IniMap` | `Tiny::Ini::Map` |
+
+The deprecated aliases are defined as:
 
 ```cpp
-// CMake method
-#include <Tiny/Parser/IniParser.hpp>
-// Direct source copy method
-#include "Parser/IniParser.hpp"
+namespace Tiny {
+    using IniConf = Ini::Conf;      // deprecated
+    using IniGroup = Ini::Group;    // deprecated
+    using IniMap = Ini::Map;        // deprecated
+    API_DEPRECATED("Please use Tiny::Ini::ParseError instead!")
+    typedef Ini::ParseError IniParserError;
+    API_DEPRECATED("Please use Tiny::Ini::Parser instead!")
+    typedef Ini::Parser IniParser;
+}
 ```
+
+> Existing code using the old names will still compile but will emit deprecation warnings. Please migrate to the new namespace as soon as possible.
 
 ---
 
-## 3. Type Definitions
+## 3. Header File
 
 ```cpp
-using IniConf = std::pair<std::string, std::string>;
-using IniGroup = std::vector<IniConf>;
-using IniMap  = std::unordered_map<std::string, IniGroup>;
+#include "Parser/IniParser.hpp"
+```
+
+All public API is inside the `Tiny::Ini` namespace.
+
+---
+
+## 4. Type Definitions
+
+All type aliases are now defined inside `Tiny::Ini`:
+
+```cpp
+namespace Tiny::Ini {
+    using Conf  = std::pair<std::string, std::string>;
+    using Group = std::vector<Conf>;
+    using Map   = std::unordered_map<std::string, Group>;
+}
 ```
 
 | Type Alias | Underlying Type | Description |
 |------------|-----------------|-------------|
-| `IniConf` | `std::pair<std::string, std::string>` | A single key-value pair |
-| `IniGroup` | `std::vector<IniConf>` | A collection of key-value pairs in a group |
-| `IniMap` | `std::unordered_map<std::string, IniGroup>` | Map of group names to their key-value pairs |
+| `Tiny::Ini::Conf` | `std::pair<std::string, std::string>` | A single key-value pair |
+| `Tiny::Ini::Group` | `std::vector<Conf>` | A collection of key-value pairs in a group |
+| `Tiny::Ini::Map` | `std::unordered_map<std::string, Group>` | Map of group names to their key-value pairs |
 
 ---
 
-## 4. Data Structures
+## 5. Enum Definitions
 
-### 4.1 IniParserError Enum
+### 5.1 ParseError Enum
 
 ```cpp
-enum class IniParserError : uint8_t {
-    Success,           // Operation successful
-    InvalidCharacter,  // Invalid character encountered
-    InvalidFormat      // Invalid format
-};
+namespace Tiny::Ini {
+    enum class ParseError : uint8_t {
+        Success,
+        InvalidCharacter,
+        InvalidFormat
+    };
+}
 ```
 
 | Enum Value | Value | Description |
@@ -78,235 +114,112 @@ enum class IniParserError : uint8_t {
 
 ---
 
-## 5. Constructors and Destructor
+## 6. Parser Class
 
-### 5.1 Default Constructor
+### 6.1 Class Overview
 
-```cpp
-IniParser();
-```
-- **Function**: Create an IniParser with default group name "ungrouped"
-- **Parameters**: None
+Main parser class for reading and writing INI data. Located at `Tiny::Ini::Parser`.
 
-### 5.2 Constructor with Group Name
+### 6.2 Constructors
 
 ```cpp
-IniParser(const std::string& group_name);
+Tiny::Ini::Parser();
+Tiny::Ini::Parser(const std::string& group_name);
 ```
-- **Function**: Create an IniParser with specified initial group name
-- **Parameter**: 
-  - `group_name` - Initial group name to set as current group
 
-### 5.3 Destructor
+| Constructor | Description |
+|-------------|-------------|
+| `Parser()` | Creates parser with default group `"ungrouped"` |
+| `Parser(group_name)` | Creates parser with specified initial group |
 
-```cpp
-~IniParser();
-```
-- **Function**: Clean up resources
-- **Note**: Default destructor, no manual cleanup needed
-
----
-
-## 6. Member Functions
-
-### 6.1 Parsing and Serialization
+### 6.3 Parsing and Serialization
 
 #### parse (no parameters)
 
 ```cpp
-IniParserError parse();
+Tiny::Ini::ParseError parse();
 ```
-- **Function**: Parse the internal context string
-- **Return Value**: `IniParserError` enum indicating success or error type
-- **Note**: Uses the internal `_context` string set previously
+
+Parse the internal context string set previously.
 
 #### parse (with buffer)
 
 ```cpp
-IniParserError parse(const char* context, size_t length);
+Tiny::Ini::ParseError parse(const char* context, size_t length);
 ```
-- **Function**: Parse INI content from a character buffer
-- **Parameters**:
-  - `context` - Pointer to INI-formatted string
-  - `length` - Length of the string in bytes
-- **Return Value**: `IniParserError` enum indicating success or error type
 
 #### parse (with string)
 
 ```cpp
-IniParserError parse(const std::string& context);
+Tiny::Ini::ParseError parse(const std::string& context);
 ```
-- **Function**: Parse INI content from a string
-- **Parameter**:
-  - `context` - INI-formatted string
-- **Return Value**: `IniParserError` enum indicating success or error type
 
 #### dump
 
 ```cpp
 std::string dump(bool include_empty_group = true);
 ```
-- **Function**: Serialize internal data structure to INI format string
-- **Parameter**:
-  - `include_empty_group` - Whether to include empty groups in output (default: true)
-- **Return Value**: INI-formatted string representation of the data
 
-### 6.2 Group Management
+Serialize all data to an INI-formatted string. When `include_empty_group` is `true`, groups with no keys are also included.
 
-#### setGroup
+### 6.4 Group Management
 
 ```cpp
 void setGroup(const std::string& group);
-```
-- **Function**: Set the current working group
-- **Parameter**:
-  - `group` - Group name to set as current
-- **Return Value**: None
-- **Note**: Subsequent operations will affect this group
-
-#### currentGroupName
-
-```cpp
 const std::string& currentGroupName() const;
-```
-- **Function**: Get the name of the current working group
-- **Return Value**: Constant reference to current group name string
-
-#### removeGroup
-
-```cpp
 void removeGroup(const std::string& group = {});
 ```
-- **Function**: Remove a group and all its key-value pairs
-- **Parameter**:
-  - `group` - Group name to remove (default: empty string, removes current group)
-- **Return Value**: None
 
-### 6.3 Key-Value Operations
+- `setGroup` — Set the current working group; all subsequent key operations affect this group.
+- `currentGroupName` — Returns the name of the group currently being operated on.
+- `removeGroup` — Removes a group and all its keys. When called with an empty string (default), removes the current group.
 
-#### setValue
+### 6.5 Key-Value Operations
 
 ```cpp
 void setValue(const std::string &key, std::string &value);
-```
-- **Function**: Set a key-value pair in the current group
-- **Parameters**:
-  - `key` - Key name
-  - `value` - Value to set (passed by reference, may be modified)
-- **Return Value**: None
-- **Note**: If key exists, updates the value; otherwise creates new pair
-
-#### unsetValue
-
-```cpp
 void unsetValue(const std::string& key);
-```
-- **Function**: Remove a key-value pair from the current group
-- **Parameter**:
-  - `key` - Key name to remove
-- **Return Value**: None
-
-#### value
-
-```cpp
 std::string value(const std::string& key, bool parse_escaped_char = true, bool *ok = nullptr);
+void clearKeys();                       // Clear keys in current group
+void clearKeys(const std::string &group); // Clear keys in specified group
 ```
-- **Function**: Get the value associated with a key
-- **Parameters**:
-  - `key` - Key name to look up
-  - `parse_escaped_char` - Whether to parse escape sequences in value (default: true)
-  - `ok` - Optional pointer to bool indicating if key was found (default: nullptr)
-- **Return Value**: Value string, or empty string if key not found
-- **Note**: If `ok` is provided, it will be set to true if key exists, false otherwise
 
-#### clearKeys
+- `setValue` — Sets a key-value pair in the current group. If the key already exists, its value is updated. Note: `value` is passed by reference and may be modified internally.
+- `unsetValue` — Removes a key from the current group.
+- `value` — Retrieves a value by key. When `ok` is non-null, it is set to `true` if the key was found, `false` otherwise. When `parse_escaped_char` is `true`, escape sequences (`\n`, `\t`, `\\`) are interpreted.
+- `clearKeys` — Removes all key-value pairs from a group.
 
-```cpp
-void clearKeys();
-```
-- **Function**: Clear all key-value pairs in the current group
-- **Return Value**: None
-
-#### clearKeys (with group)
-
-```cpp
-void clearKeys(const std::string &group);
-```
-- **Function**: Clear all key-value pairs in a specific group
-- **Parameter**:
-  - `group` - Group name whose keys should be cleared
-- **Return Value**: None
-
-### 6.4 Query Functions
-
-#### isKey
+### 6.6 Query Functions
 
 ```cpp
 bool isKey(const std::string& key) const;
+std::vector<std::string> keys() const;           // Keys in current group
+std::vector<std::string> groups() const;          // All group names
+size_t keysCount() const;                         // Keys in current group
+size_t groupsCount() const;                       // Total groups
 ```
-- **Function**: Check if a key exists in the current group
-- **Parameter**:
-  - `key` - Key name to check
-- **Return Value**: `true` if key exists, `false` otherwise
 
-#### keys
-
-```cpp
-std::vector<std::string> keys() const;
-```
-- **Function**: Get all key names in the current group
-- **Return Value**: Vector of key name strings
-
-#### groups
-
-```cpp
-std::vector<std::string> groups() const;
-```
-- **Function**: Get all group names
-- **Return Value**: Vector of group name strings
-
-#### keysCount
-
-```cpp
-size_t keysCount() const;
-```
-- **Function**: Get the number of keys in the current group
-- **Return Value**: Number of key-value pairs in current group
-
-#### groupsCount
-
-```cpp
-size_t groupsCount() const;
-```
-- **Function**: Get the total number of groups
-- **Return Value**: Number of groups
-
-### 6.5 Operators
-
-#### operator[]
+### 6.7 operator[]
 
 ```cpp
 std::string& operator[](const std::string& key);
 ```
-- **Function**: Get or create a value reference by key (similar to std::map)
-- **Parameter**:
-  - `key` - Key name
-- **Return Value**: Reference to the value string
-- **Note**: If key doesn't exist, creates it with empty value in current group
+
+Gets or creates a value reference by key. If the key does not exist in the current group, it is created with an empty string value.
 
 ---
 
 ## 7. Usage Examples
 
-### 7.1 Basic Parsing Example
+### 7.1 Basic Parsing
 
 ```cpp
 #include "Parser/IniParser.hpp"
 #include <iostream>
 
 int main() {
-    Tiny::IniParser parser;
-    
+    Tiny::Ini::Parser parser;
+
     std::string ini_content = R"(
 [database]
 host=localhost
@@ -317,22 +230,21 @@ username=root
 address=0.0.0.0
 port=8080
 )";
-    
-    // Parse INI content
-    auto err = parser.parse(ini_content);
-    if (err != Tiny::IniParserError::Success) {
+
+    Tiny::Ini::ParseError err = parser.parse(ini_content);
+    if (err != Tiny::Ini::ParseError::Success) {
         std::cerr << "Parse error!" << std::endl;
         return 1;
     }
-    
+
     // Access values
     parser.setGroup("database");
     std::cout << "Database host: " << parser.value("host") << std::endl;
     std::cout << "Database port: " << parser.value("port") << std::endl;
-    
+
     parser.setGroup("server");
     std::cout << "Server address: " << parser.value("address") << std::endl;
-    
+
     return 0;
 }
 ```
@@ -341,33 +253,26 @@ port=8080
 
 ```cpp
 #include "Parser/IniParser.hpp"
-#include <iostream>
 
 int main() {
-    Tiny::IniParser parser;
-    
-    // Set database configuration
+    Tiny::Ini::Parser parser;
+
     parser.setGroup("database");
     std::string host = "localhost";
     std::string port = "3306";
     parser.setValue("host", host);
     parser.setValue("port", port);
-    
-    // Set server configuration
+
     parser.setGroup("server");
     std::string addr = "0.0.0.0";
-    std::string port2 = "8080";
+    std::string srv_port = "8080";
     parser.setValue("address", addr);
-    parser.setValue("port", port2);
-    
-    // Dump to INI format
+    parser.setValue("port", srv_port);
+
     std::string output = parser.dump();
     std::cout << output << std::endl;
-    
-    // Check statistics
+
     std::cout << "Total groups: " << parser.groupsCount() << std::endl;
-    std::cout << "Keys in current group: " << parser.keysCount() << std::endl;
-    
     return 0;
 }
 ```
@@ -376,113 +281,131 @@ int main() {
 
 ```cpp
 #include "Parser/IniParser.hpp"
-#include <iostream>
 
 int main() {
-    Tiny::IniParser parser("config");
-    
-    // Quick set using operator[]
+    Tiny::Ini::Parser parser("config");
+
     parser["username"] = "admin";
     parser["password"] = "secret";
-    parser["timeout"] = "30";
-    
-    // Quick get using operator[]
+    parser["timeout"]  = "30";
+
     std::cout << "Username: " << parser["username"] << std::endl;
-    
-    // Check if key exists
+
     if (parser.isKey("username")) {
         std::cout << "Username is configured" << std::endl;
     }
-    
-    // List all keys
-    std::cout << "All keys:" << std::endl;
+
     for (const auto& key : parser.keys()) {
         std::cout << "  - " << key << std::endl;
     }
-    
+
     return 0;
 }
 ```
 
-### 7.4 Error Handling Example
+### 7.4 Error Handling
 
 ```cpp
-#include "Parser/IniParser.hpp"
-#include <iostream>
+Tiny::Ini::Parser parser;
 
-int main() {
-    Tiny::IniParser parser;
-    
-    std::string invalid_ini = R"(
+std::string invalid_ini = R"(
 [database]
 host=localhost
 invalid line without equals
 port=3306
 )";
-    
-    auto err = parser.parse(invalid_ini);
-    
-    switch (err) {
-        case Tiny::IniParserError::Success:
-            std::cout << "Parse successful" << std::endl;
-            break;
-        case Tiny::IniParserError::InvalidCharacter:
-            std::cerr << "Error: Invalid character in INI content" << std::endl;
-            break;
-        case Tiny::IniParserError::InvalidFormat:
-            std::cerr << "Error: Invalid INI format" << std::endl;
-            break;
-    }
-    
-    return 0;
+
+auto err = parser.parse(invalid_ini);
+
+switch (err) {
+    case Tiny::Ini::ParseError::Success:
+        std::cout << "Parse successful" << std::endl;
+        break;
+    case Tiny::Ini::ParseError::InvalidCharacter:
+        std::cerr << "Error: Invalid character in INI content" << std::endl;
+        break;
+    case Tiny::Ini::ParseError::InvalidFormat:
+        std::cerr << "Error: Invalid INI format" << std::endl;
+        break;
 }
 ```
 
-### 7.5 Advanced: Value Retrieval with Status Check
+### 7.5 Value Retrieval with Status Check
 
 ```cpp
-#include "Parser/IniParser.hpp"
-#include <iostream>
+Tiny::Ini::Parser parser;
+parser.parse(ini_content);
+parser.setGroup("settings");
 
-int main() {
-    Tiny::IniParser parser;
-    
-    std::string ini = R"(
-[settings]
-theme=dark
-language=en
-)";
-    
-    parser.parse(ini);
-    parser.setGroup("settings");
-    
-    // Check if key exists with ok parameter
-    bool found = false;
-    std::string theme = parser.value("theme", true, &found);
-    
-    if (found) {
-        std::cout << "Theme: " << theme << std::endl;
-    } else {
-        std::cout << "Theme not set, using default" << std::endl;
-    }
-    
-    // Try to get non-existent key
-    std::string missing = parser.value("nonexistent", true, &found);
-    if (!found) {
-        std::cout << "Key 'nonexistent' does not exist" << std::endl;
-    }
-    
-    return 0;
+bool found = false;
+std::string theme = parser.value("theme", true, &found);
+
+if (found) {
+    std::cout << "Theme: " << theme << std::endl;
+} else {
+    std::cout << "Theme not set, using default" << std::endl;
 }
 ```
 
 ---
 
-## 8. Notes
+## 8. Migration Guide
 
-### 8.1 INI Format Support
+If your code currently uses the old `Tiny::IniParser` API, follow these steps to migrate:
 
-The parser supports standard INI format:
+### Step 1: Rename the class
+
+```cpp
+// Before (deprecated, will be removed)
+Tiny::IniParser parser;
+
+// After
+Tiny::Ini::Parser parser;
+```
+
+### Step 2: Rename the error enum
+
+```cpp
+// Before
+Tiny::IniParserError err = parser.parse(content);
+
+// After
+Tiny::Ini::ParseError err = parser.parse(content);
+```
+
+### Step 3: Rename type aliases (if used)
+
+```cpp
+// Before
+Tiny::IniConf kv;
+Tiny::IniGroup group;
+Tiny::IniMap map;
+
+// After
+Tiny::Ini::Conf kv;
+Tiny::Ini::Group group;
+Tiny::Ini::Map map;
+```
+
+### Step 4: Search and replace
+
+Use your IDE's find-and-replace to apply these changes across your codebase:
+
+| Find | Replace |
+|------|---------|
+| `Tiny::IniParserError` | `Tiny::Ini::ParseError` |
+| `Tiny::IniParser` | `Tiny::Ini::Parser` |
+| `Tiny::IniMap` | `Tiny::Ini::Map` |
+| `Tiny::IniGroup` | `Tiny::Ini::Group` |
+| `Tiny::IniConf` | `Tiny::Ini::Conf` |
+
+> Tip: The old names still work but produce compile-time deprecation warnings. Migrate when convenient.
+
+---
+
+## 9. Notes
+
+### 9.1 INI Format
 
 ```ini
 ; This is a comment
@@ -496,50 +419,25 @@ key2=value2
 key3=value3
 ```
 
-### 8.2 Default Group Behavior
+### 9.2 Default Group Behavior
 
-- Keys defined before any group header are placed in the default "ungrouped" group
-- The default group name can be overridden by passing a group name to the constructor
-- Use `setGroup("ungrouped")` to access keys without a group header
+- Keys defined before any group header are placed in the `"ungrouped"` group by default.
+- The default group name can be overridden by passing a name to the constructor.
+- Use `setGroup("ungrouped")` to access keys without a group header.
 
-### 8.3 Escape Character Handling
+### 9.3 Escape Character Handling
 
-- The `value()` method has a `parse_escaped_char` parameter (default: true)
-- When enabled, escape sequences like `\n`, `\t`, `\\` are parsed
-- Set to false to retrieve raw value strings without escape processing
+- `value()` has a `parse_escaped_char` parameter (default: `true`).
+- When enabled, `\n`, `\t`, `\\` and other escape sequences are interpreted.
+- Set to `false` to retrieve raw value strings.
 
-### 8.4 Group and Key Operations
+### 9.4 Thread Safety
 
-- Groups are created automatically when first referenced
-- Removing a group removes all its key-value pairs
-- `clearKeys()` without parameters clears the current group only
-- `clearKeys(group_name)` clears a specific group
+The parser is **not thread-safe**. External synchronization is required if shared across threads.
 
-### 8.5 Iterator and Container Access
+### 9.5 Group and Key Operations
 
-```cpp
-// Get all groups
-auto all_groups = parser.groups();
-for (const auto& group : all_groups) {
-    std::cout << "Group: " << group << std::endl;
-}
-
-// Get all keys in current group
-auto all_keys = parser.keys();
-for (const auto& key : all_keys) {
-    std::cout << "Key: " << key << " = " << parser.value(key) << std::endl;
-}
-```
-
-### 8.6 Performance Considerations
-
-- Group lookup uses hash table, time complexity O(1)
-- Key lookup within a group is linear O(n) where n is the number of keys in the group
-- Suitable for small to medium configuration files
-- For large configurations, consider the memory overhead of storing all data in memory
-
-### 8.7 Thread Safety
-
-- The `IniParser` class is not thread-safe
-- External synchronization required if shared across threads
-- Each thread should use its own instance for concurrent operations
+- Groups are created automatically when first referenced.
+- Removing a group removes all its key-value pairs.
+- `clearKeys()` without parameters clears the current group only.
+- `clearKeys(group_name)` clears a specific group.

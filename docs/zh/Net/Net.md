@@ -13,9 +13,10 @@
 5. [Address 类](#5-address-类)
 6. [OptionValue 结构体](#6-optionvalue-结构体)
 7. [Socket 类](#7-socket-类)
-8. [自由函数](#8-自由函数)
-9. [使用示例](#9-使用示例)
-10. [注意事项](#10-注意事项)
+8. [Advanced 高级扩展](#8-advanced-高级扩展)
+9. [自由函数](#9-自由函数)
+10. [使用示例](#10-使用示例)
+11. [注意事项](#11-注意事项)
 
 ---
 
@@ -27,6 +28,7 @@
 - **Socket 类**: TCP/UDP/SCTP Socket 操作，支持连接、绑定、监听、数据传输和 Socket 选项配置
 - **OptionValue 结构体**: 灵活的 Socket 选项值容器，支持多种数据类型
 - **PortProtocol 枚举**: 常用协议端口定义（HTTP、HTTPS、SSH、FTP 等）
+- **Advanced 命名空间**: 高级 Socket 选项扩展，支持自定义选项注册
 
 该模块通过条件编译宏同时支持 Windows 和类 Unix 系统（Linux、macOS）。
 
@@ -39,6 +41,9 @@
 #include <Tiny/Net/Socket.hpp>
 // 直接源码复制方式
 #include "Net/Socket.hpp"
+
+// 高级扩展（特殊用途才使用）
+#include "Net/SocketAdv.hpp"
 ```
 
 **p.s: 在 Windows 环境下，若仅编译单文件，需要手动包含 `ws2_32` 静态库。**
@@ -81,6 +86,7 @@ using NetDatas = std::vector<char>;
 
 ```cpp
 enum class PortProtocol : uint16_t {
+    ANY   = 0,
     HTTP  = 80,
     HTTPS = 443,
     SOCKS = 1080,
@@ -151,7 +157,7 @@ Tiny::Net::Address addr("127.0.0.1", Tiny::Net::PortProtocol::HTTP);
 enum class SocketError : uint8_t {
     Success,
     InvalidParameter,
-    SetOptionError,
+    SocketOptionError,
     ProtoNotSupported,
     SocketIsNotOpened,
     SocketClosed,
@@ -186,7 +192,7 @@ enum class SocketError : uint8_t {
 |--------|------|
 | `Success` | 操作成功 |
 | `InvalidParameter` | 无效的 IP 地址或协议 |
-| `SetOptionError` | 设置 Socket 选项失败 |
+| `SocketOptionError` | 设置/获取 Socket 选项失败 |
 | `ProtoNotSupported` | 不支持的协议或 Socket 类型不匹配 |
 | `SocketIsNotOpened` | Socket 未打开 |
 | `SocketClosed` | Socket 已关闭 |
@@ -242,10 +248,12 @@ enum class SocketType : uint8_t {
 ```cpp
 enum class SocketState : uint8_t {
     Unused,
+    Closed,
+    Bound,
+    /// @deprecated It will be removed in next version.
     ParsingAddress,
     Connecting,
     Connected,
-    Bound,
     Listening,
     Closing,
     Shutdown
@@ -256,14 +264,15 @@ enum class SocketState : uint8_t {
 
 | 状态 | 描述 |
 |------|------|
-| `Unused` | Socket 未初始化或已关闭 |
-| `ParsingAddress` | 地址解析中 |
+| `Unused` | Socket 未初始化 |
+| `Closed` | Socket 已关闭 |
+| `Bound` | Socket 已绑定到本地地址 |
+| `ParsingAddress` | ⚠️ **已弃用**，下一版本移除。该值从未实际使用 |
 | `Connecting` | 连接尝试进行中 |
 | `Connected` | 已成功连接到对端 |
-| `Bound` | Socket 已绑定到本地地址 |
 | `Listening` | Socket 正在监听传入连接 |
 | `Closing` | Socket 关闭中 |
-| `Shutdown` | Socket 已关闭 |
+| `Shutdown` | Socket 已执行半关闭 |
 
 ### 4.5 SocketOption 枚举
 
@@ -314,8 +323,8 @@ enum class SocketOption : uint8_t {
 | `KeepCount` | int | 设置/获取 | 在判定连接丢失前发送的最大探测数。操作系统：Linux, MacOS, Windows 10+ |
 | `SendBufSize` | int | 设置/获取 | 最大发送缓冲区大小 |
 | `RecvBufSize` | int | 设置/获取 | 最大接收缓冲区大小 |
-| `SendBufTimeout` | 平台相关 | 设置/获取 | 发送缓冲区超时（Windows: uint32_t 毫秒，其他: timeval*） |
-| `RecvBufTimeout` | 平台相关 | 设置/获取 | 接收缓冲区超时（Windows: uint32_t 毫秒，其他: timeval*） |
+| `SendBufTimeout` | 平台相关 | 设置/获取 | 发送缓冲区超时（Windows: int 毫秒，其他: timeval*） |
+| `RecvBufTimeout` | 平台相关 | 设置/获取 | 接收缓冲区超时（Windows: int 毫秒，其他: timeval*） |
 | `Linger` | linger* | 设置/获取 | 控制 Socket 如何优雅关闭 |
 | `ReuseAddr` | int (bool) | 设置/获取 | 允许重用本地地址 |
 | `TTL` | int | 设置/获取 | IP 数据包的生存时间 |
@@ -331,7 +340,7 @@ enum class SocketOption : uint8_t {
 | `UnicastHops` | int | 设置/获取 | IP 单播跳数限制（仅限 IPv6） |
 | `MuticastHops` | int | 设置/获取 | IP 多播跳数限制（仅限 IPv6） |
 | `NonBlocking` | int (bool) | 设置 | 启用非阻塞模式 |
-| `NativeSocketError` | int | 获取 | 获取原生 Socket 错误码 |
+| `NativeSocketError` | int | 获取 | 获取当前原生 Socket 错误码 |
 
 ---
 
@@ -344,9 +353,9 @@ IPv4/IPv6 地址管理类。支持地址解析、验证、端口配置和地址�
 ### 5.2 构造函数
 
 ```cpp
-Address();                                                      // 默认构造函数
-Address(const char* address, uint16_t port, bool use_ipv6 = false);
-Address(const char* address, PortProtocol protocol_num, bool use_ipv6 = false);
+explicit Address();
+explicit Address(const char* address, uint16_t port, bool use_ipv6 = false);
+explicit Address(const char* address, PortProtocol protocol_num, bool use_ipv6 = false);
 ```
 
 | 参数 | 类型 | 描述 |
@@ -431,6 +440,15 @@ bool isValid() const;
 - **功能**: 检查地址是否有效
 - **返回值**: 如果地址成功解析则返回 `true`
 
+#### isSpecified
+
+```cpp
+bool isSpecified() const;
+```
+
+- **功能**: 检查地址是否已指定（非默认构造状态）
+- **返回值**: 如果地址对象曾通过构造函数或 setAddress 设置过具体值则返回 `true`
+
 #### isIPv6
 
 ```cpp
@@ -440,15 +458,27 @@ bool isIPv6() const;
 - **功能**: 检查地址是否为 IPv6
 - **返回值**: 如果是 IPv6 地址族则返回 `true`
 
+#### validate
+
+```cpp
+bool validate();
+```
+
+- **功能**: 重新验证当前地址配置的有效性
+- **返回值**: 验证通过返回 `true`
+
 #### setAddress
 
 ```cpp
 void setAddress(const char* address, uint16_t port, bool use_ipv6 = false);
 void setAddress(const char* address, PortProtocol port, bool use_ipv6 = false);
+void setAddress(const Address& address);
 ```
 
 - **功能**: 设置地址和端口
-- **参数**: 与构造函数相同
+- **参数**:
+  - 前两个重载：与构造函数参数相同
+  - 第三个重载：从另一个 Address 对象复制配置
 
 #### setPort
 
@@ -479,6 +509,14 @@ static Address localHostIPv6();
 
 - **功能**: 获取本地主机 IPv6 地址（::1）
 - **返回值**: 端口为 UINT16_MAX 的 Address 对象
+
+#### makeAddress
+
+```cpp
+static Address makeAddress(bool use_ipv6 = false);
+```
+
+- **功能**: 创建一个未指定的空 Address 对象（用于 bind 自动分配）
 
 #### parseFromHostname
 
@@ -598,7 +636,7 @@ void unset();
 OptionValue& operator=(int v);
 OptionValue& operator=(uint32_t v);
 OptionValue& operator=(float v);
-OptionValue& operator=(char* v);
+OptionValue& operator=(const char* v);
 OptionValue& operator=(std::nullptr_t);
 OptionValue& operator=(const OptionValue& other);
 ```
@@ -649,11 +687,13 @@ Socket& operator=(Socket&& other) noexcept;  // 允许移动赋值
 
 ### 7.5 配置方法
 
+所有配置方法在成功时返回 `true`。
+
 #### setLocalAddress
 
 ```cpp
-void setLocalAddress(const char* address, uint16_t port, bool use_ipv6 = false);
-void setLocalAddress(Address&& address);
+bool setLocalAddress(const char* address, uint16_t port, bool use_ipv6 = false);
+bool setLocalAddress(Address&& address);
 ```
 
 - **功能**: 设置本地绑定地址
@@ -662,16 +702,18 @@ void setLocalAddress(Address&& address);
 #### setLocalPort
 
 ```cpp
-void setLocalPort(uint16_t port);
+bool setLocalPort(uint16_t port);
+bool setLocalPort(PortProtocol port);
 ```
 
 - **功能**: 仅设置本地端口
+- **参数**: 端口号或协议枚举值
 
 #### setPeerAddress
 
 ```cpp
-void setPeerAddress(const char* address, uint16_t port, bool use_ipv6 = false);
-void setPeerAddress(Address&& address);
+bool setPeerAddress(const char* address, uint16_t port, bool use_ipv6 = false);
+bool setPeerAddress(Address&& address);
 ```
 
 - **功能**: 设置远程对端地址
@@ -679,15 +721,17 @@ void setPeerAddress(Address&& address);
 #### setPeerPort
 
 ```cpp
-void setPeerPort(uint16_t port);
+bool setPeerPort(uint16_t port);
+bool setPeerPort(PortProtocol port);
 ```
 
 - **功能**: 仅设置远程对端端口
+- **参数**: 端口号或协议枚举值
 
 #### setSocketType
 
 ```cpp
-void setSocketType(SocketType type);
+bool setSocketType(SocketType type);
 ```
 
 - **功能**: 设置 Socket 协议类型
@@ -708,16 +752,18 @@ void setCustomSocketType(uint8_t type, uint8_t proto_no);
 #### connect
 
 ```cpp
-bool connect(const char* address, uint16_t port);
-bool connect(const char* address, PortProtocol port);
-bool connect(Address&& address);
-bool connect();
+bool connect(const char* address, uint16_t port, uint32_t timeout_ms = 0);
+bool connect(const char* address, PortProtocol port, uint32_t timeout_ms = 0);
+bool connect(Address&& address, uint32_t timeout_ms = 0);
+bool connect(uint32_t timeout_ms = 0);
 ```
 
 - **功能**: 连接到远程对端
-- **参数**: 远程地址和端口
+- **参数**:
+  - `address` / `port` / `address&&` - 远程地址和端口
+  - `timeout_ms` - 超时毫秒数（默认：0 表示使用系统默认）
 - **返回值**: 连接成功返回 `true`
-- **注意**: 如果无参数调用，则使用先前设置的对端地址
+- **注意**: 如果仅使用 `timeout_ms` 调用，则使用先前设置的对端地址；超时值可以在所有重载中使用
 
 #### bind
 
@@ -743,10 +789,10 @@ bool listen(int max_connection_count);
 
 - **功能**: 开始监听传入连接
 - **参数**:
-  - `port` / `protocol_num` - 监听的本地端口
+  - `port` / `protocol_num` - 监听的本地端口（前两个重载）
   - `max_connection_count` - 最大待处理连接队列大小
 - **返回值**: 监听成功返回 `true`
-- **注意**: 如果仅使用 max_connection_count 调用，则使用先前设置的本地端口
+- **注意**: 如果仅使用 `max_connection_count` 调用，则使用先前设置的本地端口
 
 #### accept
 
@@ -757,10 +803,12 @@ Socket accept(bool* ok = nullptr);
 
 - **功能**: 接受传入连接
 - **参数**:
-  - `socket` - 接收已接受连接的 Socket 对象
-  - `ok` - 可选指针，用于接收成功状态
-- **返回值**: 已接受连接的新 Socket 对象（重载 2）
-- **注意**: Socket 必须处于 Listening 状态
+  - `socket` - 接收已接受连接的 Socket 对象（第一个重载）
+  - `ok` - 可选指针，用于接收成功状态（第二个重载）
+- **返回值**:
+  - 第一个重载：接受成功返回 `true`
+  - 第二个重载：返回已接受连接的新 Socket 对象（通过 `ok` 或 `state()` 检查是否成功）
+- **注意**: Socket 必须处于 `Listening` 状态
 
 #### close
 
@@ -768,7 +816,7 @@ Socket accept(bool* ok = nullptr);
 bool close();
 ```
 
-- **功能**: 关闭 Socket 连接
+- **功能**: 关闭 Socket（完整关闭，释放所有资源）
 - **返回值**: 成功返回 `true`
 
 #### shutdown
@@ -777,8 +825,9 @@ bool close();
 bool shutdown();
 ```
 
-- **功能**: 关闭 Socket（优雅关闭）
+- **功能**: 优雅关闭 Socket（半关闭，停止数据传输）
 - **返回值**: 成功返回 `true`
+- **区别**: `shutdown` 是半关闭（停止读写但保留 Socket 句柄），`close` 是完全关闭并释放资源
 
 ### 7.7 数据传输方法
 
@@ -799,15 +848,17 @@ bool send(const NetDatas& data, int* sended_length = nullptr);
 #### recv
 
 ```cpp
-bool recv(NetDatas& data, size_t max_length, int* received_length = nullptr);
-bool recv(std::string& message, size_t max_length, int* received_length = nullptr);
+bool recv(NetDatas& data, size_t max_len, int* recv_len = nullptr, Address* src_addr = nullptr, bool keep_addr = true);
+bool recv(std::string& msg, size_t max_len, int* recv_len = nullptr, Address* src_addr = nullptr, bool keep_addr = true);
 ```
 
-- **功能**: 从已连接的对端接收数据
+- **功能**: 接收数据（TCP/UDP 通用）
 - **参数**:
-  - `data` / `message` - 接收数据的缓冲区
-  - `max_length` - 最大接收字节数
-  - `received_length` - 可选指针，用于接收实际接收的字节数
+  - `data` / `msg` - 接收数据的缓冲区
+  - `max_len` - 最大接收字节数
+  - `recv_len` - 可选指针，用于接收实际接收的字节数
+  - `src_addr` - 可选指针，用于接收发送方地址（主要用于 UDP）
+  - `keep_addr` - 是否保留源地址信息（默认：`true`）
 - **返回值**: 接收成功返回 `true`
 
 #### sendTo
@@ -824,20 +875,18 @@ bool sendTo(const NetDatas& message, const Address& address, int* sended_length 
   - `sended_length` - 可选指针，用于接收实际发送的字节数
 - **返回值**: 发送成功返回 `true`
 
-#### recvFrom
+#### recvFrom（⚠️ 已弃用）
 
 ```cpp
+API_DEPRECATED("Please use `Tiny::Net::Socket::recv()` function instead, it will be removed in next version!")
 bool recvFrom(std::string& message, size_t max_length, const Address& address, int* received_length = nullptr);
+API_DEPRECATED("Please use `Tiny::Net::Socket::recv()` function instead, it will be removed in next version!")
 bool recvFrom(NetDatas& data, size_t max_length, const Address& address, int* received_length = nullptr);
 ```
 
+- **⚠️ 已弃用**，下一版本移除。请使用 `recv()` 函数代替
 - **功能**: 从特定地址接收数据（用于 UDP）
-- **参数**:
-  - `message` / `data` - 接收数据的缓冲区
-  - `max_length` - 最大接收字节数
-  - `address` - 源地址
-  - `received_length` - 可选指针，用于接收实际接收的字节数
-- **返回值**: 接收成功返回 `true`
+- **替代方案**: 使用 `recv(data, max_len, &recv_len, &src_addr)` 代替
 
 ### 7.8 Socket 选项方法
 
@@ -850,8 +899,9 @@ void setOption(uint32_t option_id, OptionValue value, bool* ok = nullptr);
 
 - **功能**: 设置 Socket 选项
 - **参数**:
-  - `option` / `option_id` - 选项枚举或自定义选项 ID
-  - `value` - 选项值
+  - `option` - 内置 SocketOption 枚举值
+  - `option_id` - 自定义选项 ID（需与 Advanced 命名空间配合注册）
+  - `value` - 选项值（OptionValue 类型）
   - `ok` - 可选指针，用于接收成功状态
 - **示例**:
 ```cpp
@@ -869,9 +919,10 @@ OptionValue option(uint32_t option_id, bool* ok = nullptr) const;
 
 - **功能**: 获取 Socket 选项值
 - **参数**:
-  - `option` / `option_id` - 选项枚举或自定义选项 ID
+  - `option` - 内置 SocketOption 枚举值
+  - `option_id` - 自定义选项 ID
   - `ok` - 可选指针，用于接收成功状态
-- **返回值**: 选项值
+- **返回值**: 选项值（OptionValue 类型）
 
 ### 7.9 查询方法
 
@@ -899,7 +950,7 @@ const Address& peerAddress() const;
 SocketError lastError() const;
 ```
 
-- **功能**: 获取最后错误码
+- **功能**: 获取最后一次操作的错误码
 - **返回值**: SocketError 枚举值
 
 #### type
@@ -908,7 +959,7 @@ SocketError lastError() const;
 SocketType type() const;
 ```
 
-- **功能**: 获取 Socket 类型
+- **功能**: 获取 Socket 协议类型
 - **返回值**: SocketType 枚举值
 
 #### state
@@ -917,7 +968,7 @@ SocketType type() const;
 SocketState state() const;
 ```
 
-- **功能**: 获取当前 Socket 状态
+- **功能**: 获取当前 Socket 生命周期状态
 - **返回值**: SocketState 枚举值
 
 #### errorSocketOptionID
@@ -926,8 +977,8 @@ SocketState state() const;
 uint32_t errorSocketOptionID() const;
 ```
 
-- **功能**: 获取导致错误的选项 ID
-- **返回值**: 选项 ID（如果没有选项错误则为 0）
+- **功能**: 获取最近一次设置/获取选项时出错的选项 ID
+- **返回值**: 出错的选项 ID（如果没有选项错误则为 0）
 
 #### nativeErrorNo
 
@@ -936,13 +987,140 @@ int nativeErrorNo() const;
 ```
 
 - **功能**: 获取原生系统错误码
-- **返回值**: 系统 errno 值
+- **返回值**: 系统 errno 值（Unix）或 WSAGetLastError 值（Windows）
+
+#### nativeHandle
+
+```cpp
+Handle nativeHandle() const;
+```
+
+- **功能**: 获取原生平台 Socket 句柄
+- **返回值**: Windows 上为 SOCKET（uint64_t），Unix 上为文件描述符（int）
+- **用途**: 用于需要直接与平台 API 交互的高级场景（如配合 select/poll/epoll/kqueue 使用）
 
 ---
 
-## 8. 自由函数
+## 8. Advanced 高级扩展
 
-### 8.1 getLastSystemError
+> ⚠️ **特殊用途头文件**。仅在需要自定义 Socket 选项或非标准 Socket 操作时使用。
+
+**头文件**:
+```cpp
+#include "Net/SocketAdv.hpp"
+```
+
+### 8.1 概述
+
+`Tiny::Net::Advanced` 命名空间提供自定义 Socket 选项注册机制，允许用户为不包含在内置 `SocketOption` 枚举中的平台特定选项实现自定义 Setter/Getter。
+
+### 8.2 类型别名
+
+```cpp
+using Setter = std::function<bool(Handle, uint32_t, const OptionValue&)>;
+using Getter = std::function<bool(Handle, uint32_t, OptionValue&)>;
+```
+
+- `Setter`: 自定义选项设置函数签名 — `(句柄, 选项ID, 选项值) -> 是否成功`
+- `Getter`: 自定义选项获取函数签名 — `(句柄, 选项ID, 接收值) -> 是否成功`
+
+### 8.3 成员函数
+
+#### setSocketOption
+
+```cpp
+bool setSocketOption(SocketOption option, const Setter& setter, const Getter& getter);
+```
+
+- **功能**: 为内置 `SocketOption` 注册自定义的 Setter/Getter 实现（覆盖默认实现）
+- **参数**:
+  - `option` - 内置 SocketOption 枚举值
+  - `setter` - 自定义设置函数
+  - `getter` - 自定义获取函数
+- **返回值**: 注册成功返回 `true`
+
+#### setCustomSocketOption
+
+```cpp
+void setCustomSocketOption(uint32_t option_id, const Setter& setter, const Getter& getter);
+```
+
+- **功能**: 注册自定义 Socket 选项
+- **参数**:
+  - `option_id` - 自定义选项 ID（任意 uint32_t，建议避免与内置 SocketOption 冲突）
+  - `setter` - 自定义设置函数
+  - `getter` - 自定义获取函数
+
+#### removeCustomSocketOption
+
+```cpp
+bool removeCustomSocketOption(uint32_t option_id);
+```
+
+- **功能**: 移除已注册的自定义选项
+- **参数**: `option_id` - 要移除的选项 ID
+- **返回值**: 移除成功返回 `true`
+
+#### getValueFromCustomOption
+
+```cpp
+bool getValueFromCustomOption(uint32_t option_id, OptionValue& value, Handle socket);
+```
+
+- **功能**: 从指定 Socket 句柄获取自定义选项值
+- **参数**:
+  - `option_id` - 自定义选项 ID
+  - `value` - 接收值
+  - `socket` - 原生 Socket 句柄
+- **返回值**: 获取成功返回 `true`
+
+#### setValueFromCustomOption
+
+```cpp
+bool setValueFromCustomOption(uint32_t option_id, const OptionValue& value, Handle socket);
+```
+
+- **功能**: 向指定 Socket 句柄设置自定义选项值
+- **参数**:
+  - `option_id` - 自定义选项 ID
+  - `value` - 要设置的值
+  - `socket` - 原生 Socket 句柄
+- **返回值**: 设置成功返回 `true`
+
+### 8.4 使用示例
+
+```cpp
+#include "Net/Socket.hpp"
+#include "Net/SocketAdv.hpp"
+
+// 为自定义选项注册 Setter/Getter
+using namespace Tiny::Net;
+
+constexpr uint32_t MY_CUSTOM_OPTION = 1000;
+
+Advanced::setCustomSocketOption(
+    MY_CUSTOM_OPTION,
+    [](Handle handle, uint32_t, const OptionValue& val) -> bool {
+        // 自定义设置逻辑
+        return true;
+    },
+    [](Handle handle, uint32_t, OptionValue& val) -> bool {
+        // 自定义获取逻辑
+        return true;
+    }
+);
+
+// 像使用内置选项一样使用自定义选项
+Socket socket;
+socket.setOption(MY_CUSTOM_OPTION, 42);
+auto val = socket.option(MY_CUSTOM_OPTION);
+```
+
+---
+
+## 9. 自由函数
+
+### 9.1 getLastSystemError
 
 ```cpp
 int getLastSystemError(std::string* info = nullptr);
@@ -958,7 +1136,7 @@ int err = Tiny::Net::getLastSystemError(&error_info);
 std::cout << "错误 " << err << ": " << error_info << std::endl;
 ```
 
-### 8.2 getSystemErrorByErrno
+### 9.2 getSystemErrorByErrno
 
 ```cpp
 std::string getSystemErrorByErrno(int err_no);
@@ -973,15 +1151,15 @@ std::string desc = Tiny::Net::getSystemErrorByErrno(10048);
 // 返回: "Address already in use" (Windows)
 ```
 
-### 8.3 getSocketErrorName
+### 9.3 getSocketErrorName
 
 ```cpp
 const char* getSocketErrorName(SocketError err);
 ```
 
-- **功能**: 获取错误名称字符串
+- **功能**: 将 SocketError 枚举转换为可读的名称字符串
 - **参数**: `err` - SocketError 枚举值
-- **返回值**: 错误名称字符串（例如："Success"、"ConnectionRefused"）
+- **返回值**: 错误名称字符串（例如：`"Success"`、`"ConnectionRefused"`、`"SocketOptionError"`）
 - **示例**:
 ```cpp
 const char* name = Tiny::Net::getSocketErrorName(socket.lastError());
@@ -990,9 +1168,9 @@ std::cout << "错误: " << name << std::endl;
 
 ---
 
-## 9. 使用示例
+## 10. 使用示例
 
-### 9.1 TCP 客户端示例
+### 10.1 TCP 客户端示例
 
 ```cpp
 #include "Net/Socket.hpp"
@@ -1001,35 +1179,40 @@ std::cout << "错误: " << name << std::endl;
 int main() {
     // 创建 TCP Socket
     Tiny::Net::Socket socket(Tiny::Net::SocketType::TCP);
-    
-    // 连接到服务器
-    if (socket.connect("127.0.0.1", 8080)) {
+
+    // 连接到服务器（超时 5 秒）
+    if (socket.connect("127.0.0.1", 8080, 5000)) {
         std::cout << "已连接到服务器" << std::endl;
-        
+
         // 发送消息
         std::string message = "你好，服务器！";
-        if (socket.send(message)) {
-            std::cout << "已发送: " << message << std::endl;
+        int sent_len;
+        if (socket.send(message, &sent_len)) {
+            std::cout << "已发送: " << sent_len << " 字节" << std::endl;
         }
-        
+
         // 接收响应
         std::string response;
-        if (socket.recv(response, 1024)) {
-            std::cout << "已接收: " << response << std::endl;
+        Tiny::Net::Address src_addr;
+        int recv_len;
+        if (socket.recv(response, 1024, &recv_len, &src_addr)) {
+            std::cout << "已接收: " << recv_len << " 字节" << std::endl;
+            std::cout << "来自: " << src_addr.toString() << std::endl;
         }
-        
-        // 关闭连接
+
+        // 优雅关闭
+        socket.shutdown();
         socket.close();
     } else {
-        std::cout << "连接失败: " 
+        std::cout << "连接失败: "
                   << Tiny::Net::getSocketErrorName(socket.lastError()) << std::endl;
     }
-    
+
     return 0;
 }
 ```
 
-### 9.2 TCP 服务器示例
+### 10.2 TCP 服务器示例
 
 ```cpp
 #include "Net/Socket.hpp"
@@ -1038,40 +1221,42 @@ int main() {
 int main() {
     // 创建服务器 Socket
     Tiny::Net::Socket server(Tiny::Net::SocketType::TCP);
-    
-    // 启用地址重用
+
+    // 启用地址重用，避免 TIME_WAIT 绑定失败
     server.setOption(Tiny::Net::SocketOption::ReuseAddr, 1);
-    
+
     // 绑定并监听
-    if (server.bind("0.0.0.0", 8080) && server.listen(8080, 10)) {
+    if (server.bind("0.0.0.0", 8080) && server.listen(10)) {
         std::cout << "服务器正在监听端口 8080" << std::endl;
-        
+
         // 接受客户端连接
-        Tiny::Net::Socket client = server.accept();
-        if (client.state() == Tiny::Net::SocketState::Connected) {
-            std::cout << "客户端已连接" << std::endl;
-            
+        bool ok;
+        Tiny::Net::Socket client = server.accept(&ok);
+        if (ok && client.state() == Tiny::Net::SocketState::Connected) {
+            std::cout << "客户端已连接: "
+                      << client.peerAddress().toString() << std::endl;
+
             // 接收消息
             std::string message;
             if (client.recv(message, 1024)) {
                 std::cout << "已接收: " << message << std::endl;
-                
+
                 // 发送响应
                 std::string response = "你好，客户端！";
                 client.send(response);
             }
-            
+
             client.close();
         }
-        
+
         server.close();
     }
-    
+
     return 0;
 }
 ```
 
-### 9.3 UDP 通信示例
+### 10.3 UDP 通信示例
 
 ```cpp
 #include "Net/Socket.hpp"
@@ -1080,29 +1265,29 @@ int main() {
 int main() {
     // 创建 UDP Socket
     Tiny::Net::Socket socket(Tiny::Net::SocketType::UDP);
-    
+
     // 绑定到本地端口
     socket.bind("0.0.0.0", 9000);
-    
+
     // 向特定地址发送数据
     Tiny::Net::Address dest("127.0.0.1", 9001);
     std::string message = "UDP 消息";
     socket.sendTo(message, dest);
-    
-    // 接收数据
+
+    // 接收数据（使用新 recv API）
     std::string buffer;
     Tiny::Net::Address sender;
-    if (socket.recvFrom(buffer, 1024, sender)) {
-        std::cout << "从 " << sender.toString() 
+    if (socket.recv(buffer, 1024, nullptr, &sender)) {
+        std::cout << "从 " << sender.toString()
                   << " 接收: " << buffer << std::endl;
     }
-    
+
     socket.close();
     return 0;
 }
 ```
 
-### 9.4 主机名解析示例
+### 10.4 主机名解析示例
 
 ```cpp
 #include "Net/Socket.hpp"
@@ -1112,7 +1297,7 @@ int main() {
     // 使用 Address 静态方法解析主机名
     bool success;
     auto addresses = Tiny::Net::Address::parseFromHostname("www.example.com", &success);
-    
+
     if (success && !addresses.empty()) {
         std::cout << "解析的地址:" << std::endl;
         for (size_t i = 0; i < addresses.size(); ++i) {
@@ -1123,36 +1308,39 @@ int main() {
         int err = Tiny::Net::getLastSystemError();
         std::cout << "系统错误: " << err << std::endl;
     }
-    
+
     return 0;
 }
 ```
 
-### 9.5 Socket 选项配置示例
+### 10.5 Socket 选项配置示例
 
 ```cpp
 #include "Net/Socket.hpp"
 
 int main() {
     Tiny::Net::Socket socket(Tiny::Net::SocketType::TCP);
-    
+
     // 在连接前设置多个选项
     socket.setOption(Tiny::Net::SocketOption::ReuseAddr, 1);
     socket.setOption(Tiny::Net::SocketOption::KeepAlive, 1);
     socket.setOption(Tiny::Net::SocketOption::NoDelay, 1);
     socket.setOption(Tiny::Net::SocketOption::SendBufSize, 65536);
     socket.setOption(Tiny::Net::SocketOption::RecvBufSize, 65536);
-    
+
     // 应用选项后连接
     socket.connect("example.com", Tiny::Net::PortProtocol::HTTP);
-    
+
     // 获取选项值
     bool ok;
     auto keepalive = socket.option(Tiny::Net::SocketOption::KeepAlive, &ok);
     if (ok && keepalive.var.i == 1) {
         // 保活已启用
     }
-    
+
+    // 获取原生句柄用于 select
+    Tiny::Net::Handle handle = socket.nativeHandle();
+
     socket.close();
     return 0;
 }
@@ -1160,53 +1348,66 @@ int main() {
 
 ---
 
-## 10. 注意事项
+## 11. 注意事项
 
-### 10.1 平台兼容性
+### 11.1 平台兼容性
 
 - **Windows**: 需要 Winsock2 库（自动链接）
 - **Unix/Linux/macOS**: 使用 BSD Socket API
 - Socket 句柄类型不同：Windows 上为 `uint64_t`，Unix 上为 `int`
-- 超时选项使用不同类型：Windows 上为 `uint32_t`（毫秒），Unix 上为 `timeval*`
+- 超时选项使用不同类型：Windows 上为 `int`（毫秒），Unix 上为 `timeval*`
 
-### 10.2 Socket 生命周期
+### 11.2 Socket 生命周期
 
-1. **创建**: Socket 初始处于 `Unused` 状态
+1. **创建**: `Socket socket;` 初始处于 `Unused` 状态
 2. **配置**: 设置本地/对端地址和选项
-3. **连接**: 调用 `connect()`（客户端）或 `bind()` + `listen()` + `accept()`（服务器）
-4. **通信**: TCP 使用 `send()`/`recv()`，UDP 使用 `sendTo()`/`recvFrom()`
-5. **关闭**: 调用 `close()` 或让析构函数处理
+3. **连接**:
+   - 客户端：调用 `connect(address, port, timeout_ms)`
+   - 服务器：调用 `bind()` + `listen()` + `accept()`
+4. **通信**:
+   - TCP：使用 `send()`/`recv()`
+   - UDP：使用 `sendTo()`/`recv()`（指定 src_addr 参数）
+5. **关闭**: `shutdown()`（半关闭）→ `close()`（完全关闭）
 
-### 10.3 错误处理
+### 11.3 错误处理
 
 - 所有操作返回 `bool` 表示成功/失败
-- 使用 `lastError()` 获取详细错误码
+- 使用 `lastError()` 获取详细 SocketError 枚举
 - 使用 `nativeErrorNo()` 获取系统特定错误码
-- 使用 `getSocketErrorName()` 将错误转换为可读字符串
+- 使用 `errorSocketOptionID()` 定位是哪个选项设置/获取失败
+- 使用 `getSocketErrorName()` 将 SocketError 转换为可读字符串
 
-### 10.4 地址族
+### 11.4 地址族
 
 - IPv4: 使用 `use_ipv6 = false`（默认）
 - IPv6: 使用 `use_ipv6 = true`
 - Address 类自动处理地址族转换
 
-### 10.5 线程安全
+### 11.5 线程安全
 
 - Socket 对象**不是线程安全的**
 - 每个 Socket 应该在单一线程中使用
 - 对于多线程服务器，为每个连接创建独立的 Socket
 
-### 10.6 资源管理
+### 11.6 资源管理
 
 - Socket 类禁止拷贝，使用移动语义进行转移
 - 析构函数自动关闭 Socket 句柄
 - 显式调用 `close()` 提前释放资源
 - 使用 RAII 模式进行自动资源管理
 
-### 10.7 常见陷阱
+### 11.7 已弃用 API
+
+| API | 替代方案 | 移除版本 |
+|-----|----------|----------|
+| `Socket::recvFrom()` | `Socket::recv()` | 下一版本 |
+| `SocketState::ParsingAddress` | 不要使用 | 下一版本 |
+
+### 11.8 常见陷阱
 
 - **端口已被占用**: 绑定前设置 `ReuseAddr` 选项
 - **连接被拒绝**: 确保服务器正在监听且防火墙允许连接
 - **地址已被使用**: 检查是否有其他进程使用相同端口
 - **网络不可达**: 验证网络接口已启动且路由正确
 - **阻塞操作**: 使用 `NonBlocking` 选项进行异步操作
+- **recvFrom 已弃用**: 使用新的 `recv()` API，通过 `src_addr` 参数获取发送方地址

@@ -127,8 +127,8 @@ static std::atomic<bool> draw_info{}, draw_proc{}, multiselect{}, filter_mode{};
 static Header search_header{};
 static std::mutex filter_mutex;
 static std::condition_variable filter_con_var{};
-static Tiny::TUI::Size screen_size{};
-static Tiny::TUI::Position mouse_pos{};
+static Size screen_size{};
+static Position mouse_pos{};
 static std::string help_infos = "<1>TOP<2> is a simplified version of the process monitor, which belongs to one of the <1>Tiny.cpp<2> projects.\n " \
 "<2>This page only introduces its basic operation methods and corresponding functions.\n\n" \
 "<2>p.s: This sample program does not guarantee smooth operation. \nIf you can develop a better program than this, please feel free to showcase your own program at any time. :)\n \n" \
@@ -1028,7 +1028,7 @@ int main(int argc, char *argv[]) {
                             pid = proc_list[skip_index + C].pid;
                         }
                     }
-                    if (pid > 0) {
+                    /// if (pid > 0) {
                         if (multiselect.load()) {
                             auto iter = std::find(selected_pids.begin(), selected_pids.end(), pid);
                             if (iter == selected_pids.end()) {
@@ -1041,7 +1041,7 @@ int main(int argc, char *argv[]) {
                             else selected_pids.front() = pid;
                         }
                         draw_proc.store(true);
-                    }
+                    /// }
                 } else if (input.input.mouse.position.row == 6) {
                     auto col = input.input.mouse.position.column;
                     size_t ID = 0;

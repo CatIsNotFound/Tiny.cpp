@@ -146,10 +146,12 @@ static const char* weekDayName(Weekday weekday, bool short_name = false) noexcep
 ### 5.3 currentTimestamps
 
 ```cpp
-Duration currentTimestamps() noexcept;
+Duration currentTimestamps(bool monotonic_clock = false) noexcept;
 ```
 
 - **Function**: Get current system timestamp in milliseconds
+- **Parameters**:
+  - `monotonic_clock` - When set to `true`, uses the steady/monotonic clock which cannot go backward (useful for measuring durations). Default is `false` (uses wall clock time).
 - **Return Value**: Milliseconds since Unix epoch
 
 ---
@@ -355,10 +357,12 @@ Duration milliseconds(Duration timestamps) noexcept;
 ### 9.1 currentTimestamps
 
 ```cpp
-Duration currentTimestamps() noexcept;
+Duration currentTimestamps(bool monotonic_clock = false) noexcept;
 ```
 
 - **Function**: Get current system timestamp in milliseconds
+- **Parameters**:
+  - `monotonic_clock` - When set to `true`, uses the steady/monotonic clock which cannot go backward (useful for measuring durations). Default is `false` (uses wall clock time).
 - **Return Value**: Milliseconds since Unix epoch
 
 ### 9.2 formatStdTime

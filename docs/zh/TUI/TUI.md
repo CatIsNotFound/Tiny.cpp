@@ -6,62 +6,78 @@
 
 ## 目录
 
-1. [模块简介](#1-模块简介)
+1. [模块概述](#1-模块概述)
 2. [头文件](#2-头文件)
 3. [U8Code 命名空间](#3-u8code-命名空间)
-4. [辅助函数](#4-辅助函数)
+4. [辅助函数与常量](#4-辅助函数与常量)
 5. [数据结构](#5-数据结构)
-6. [Terminal 类](#6-terminal-类)
-7. [Renderer 类](#7-renderer-类)
-8. [Object 类](#8-object-类)
-9. [AbstractWidget 类](#9-abstractwidget-类)
-10. [EventBus 类](#10-eventbus-类)
-11. [Application 类](#11-application-类)
-12. [AbstractLayout 类](#12-abstractlayout-类)
-13. [CurBlock 类](#13-curblock-类)
-14. [Label 类](#14-label-类)
-15. [Button 类](#15-button-类)
-16. [LineEdit 类](#16-lineedit-类)
-17. [Slider 类](#17-slider-类)
-18. [ProgressBar 类](#18-progressbar-类)
-19. [ListView 类](#19-listview-类)
-20. [使用示例](#20-使用示例)
-21. [注意事项](#21-注意事项)
-22. [如何在 Linux 控制台下使用 GPM 库](#22-如何在-linux-控制台下使用-gpm-库)
+6. [枚举定义](#6-枚举定义)
+7. [Terminal 类](#7-terminal-类)
+8. [TermBuffer 类](#8-termbuffer-类)
+9. [TStyle 命名空间](#9-tstyle-命名空间)
+10. [Format 命名空间](#10-format-命名空间)
+11. [使用示例](#11-使用示例)
+12. [注意事项](#12-注意事项)
+13. [如何在 Linux 控制台下使用 GPM 库](#13-如何在-linux-控制台下使用-gpm-库)
 
 ---
 
-## 1. 模块简介
+## 1. 模块概述
 
 `TUI` 模块提供终端用户界面功能，包括：
 
-- **终端控制**: 原始模式切换、屏幕控制、光标操作
-- **输入处理**: 按键读取、鼠标事件
-- **颜色样式**: 前景色、背景色、粗体、下划线等
-- **双缓冲渲染**: 高效的屏幕渲染
-- **Object 层级**: `Object` 基类提供父子关系管理
-- **控件系统**: 可扩展的控件层级，以 `AbstractWidget` 为基类
-- **事件总线**: 通过 `EventBus` 实现解耦的事件订阅和分发
-- **应用框架**: 顶层 `Application` 管理事件循环和控件渲染
+- **终端控制**: 原始模式切换、屏幕清除、光标定位与移动
+- **颜色与样式**: ANSI 16 色、RGB 真彩色、粗体、下划线、斜体等文本属性
+- **输入处理**: 原始模式按键读取、特殊键解析、鼠标事件捕获
+- **双缓冲渲染**: `TermBuffer` 提供高效的离屏绘制，`present()` 时一次性输出
+- **UTF-8 完整支持**: 字符串宽度计算、按显示宽度截取子串、CJK 字符占 2 列
+- **格式化输出**: 自研轻量级 format，支持宽度、对齐、填充、进制等
+
+模块通过条件编译同时支持 Windows 和类 Unix 系统（Linux、macOS）。
 
 ---
 
 ## 2. 头文件
 
+### 2.1 包含关系
+
+```
+Tiny.hpp
+  └─ TUI/Terminal.hpp
+       ├─ (平台检测)
+       └─ Format.hpp          // Terminal.hpp 末尾 #include
+  └─ TUI/Renderer.hpp         // 单独 include
+       └─ TUI/Terminal.hpp
+```
+
+### 2.2 引入方式
+
 ```cpp
 // CMake 方式
-#include <Tiny/TUI/TUI.hpp>
-// 直接复制源代码方式
-#include "TUI/TUI.hpp"
+#include <Tiny/TUI/Terminal.hpp>   // 主入口：Terminal + U8Code + 枚举/结构体
+#include <Tiny/TUI/Renderer.hpp>   // TermBuffer 类
+#include <Tiny/TUI/Format.hpp>     // Format 命名空间（Terminal.hpp 已自动包含）
+
+// 直接源码复制方式
+#include "TUI/Terminal.hpp"
+#include "TUI/Renderer.hpp"
 ```
+
+**p.s: 如果只使用 `Terminal` 类做简单输出，包含 `Terminal.hpp` 即可。**
+
+### 2.3 平台宏定义
+
+- `TINY_CPP_MY_OS_WINDOWS` — 启用 Windows 终端支持
+- `TINY_CPP_MY_OS_UNIX` — 启用 Unix 终端支持（Linux、macOS 等）
+- `TINY_CPP_USE_GPM` — 在 Linux 下启用 GPM 鼠标库（配合 Unix）
+
+如果未显式定义，模块会根据 `_WIN32`、`_WIN64`、`__APPLE__`、`__linux__`、`__unix__` 自动检测平台。
 
 ---
 
 ## 3. U8Code 命名空间
 
-`Tiny::U8Code` 命名空间提供 UTF-8 工具函数，定义在 `Terminal.hpp` 中。
-
-> **已弃用别名**: `Tiny::Code` 是 `Tiny::U8Code` 的别名。请使用 `Tiny::U8Code`；`Tiny::Code` 将从 v0.3.0 起移除。
+`Tiny::U8Code` 命名空间提供 UTF-8 字符串处理工具，定义在 `Terminal.hpp` 中。
 
 ### 3.1 宽字符串转换
 
@@ -75,91 +91,96 @@ std::wstring string2Wide(const std::string& str);
 std::string wide2String(const std::wstring& str);
 ```
 
-### 3.2 UTF-8 字符串工具
+### 3.2 UTF-8 工具函数
 
 #### splitFront
 
 ```cpp
 std::string splitFront(const char* data);
 ```
-- **功能**: 提取 UTF-8 字符串的第一个字符
-- **参数**: `data` - UTF-8 字符串
+
+- **功能**: 提取 UTF-8 字符串的第一个字符（支持 1~4 字节）
+- **参数**: `data` - UTF-8 字符串起始指针
 - **返回值**: 第一个字符（可能多字节）
 
 #### splitUTF8
 
 ```cpp
-std::vector<std::string> splitUTF8(const char* data, size_t *display_size = nullptr);
+std::vector<std::string> splitUTF8(const char* data, size_t* display_size = nullptr);
 ```
+
 - **功能**: 将 UTF-8 字符串分割为字符数组
 - **参数**:
   - `data` - UTF-8 字符串
-  - `display_size` - 可选输出参数，用于获取显示宽度（默认值：`nullptr`）
-- **返回值**: 字符数组
+  - `display_size` - 可选输出参数，返回总显示宽度（CJK 计 2）
+- **返回值**: 分割后的 UTF-8 字符数组
 
 #### calcStrDisplayWidth
 
 ```cpp
 size_t calcStrDisplayWidth(const std::string& str);
 ```
-- **功能**: 计算 UTF-8 字符串的显示宽度（终端列数）
-- **参数**: `str` - UTF-8 字符串
-- **返回值**: 显示宽度（CJK 字符计为 2）
+
+- **功能**: 计算 UTF-8 字符串的终端显示宽度（列数）
+- **规则**: ASCII 字符占 1 列，CJK 等宽字符占 2 列，控制字符不计入
+- **返回值**: 总显示列数
 
 #### calcDisplaySize
 
 ```cpp
 size_t calcDisplaySize(const std::string& str);
 ```
-- **功能**: 计算 UTF-8 字符串的显示大小
-- **参数**: `str` - UTF-8 字符串
-- **返回值**: 显示大小
+
+- **功能**: 计算 UTF-8 字符串的显示大小（底层实现，被 `Format` 格式化使用）
 
 #### subUTF8
 
 ```cpp
 std::string subUTF8(const char* data, size_t display_count, size_t offset = 0,
-                    size_t *result_display_count = nullptr);
+                    size_t* result_display_count = nullptr);
 ```
-- **功能**: 按显示宽度计数和偏移量截取子串
+
+- **功能**: 按**显示宽度**截取 UTF-8 子串
 - **参数**:
-  - `data` - UTF-8 字符串
+  - `data` - 源 UTF-8 字符串
   - `display_count` - 要截取的显示列数
-  - `offset` - 显示宽度偏移量（默认：`0`）
-  - `result_display_count` - 可选输出：实际截取的显示宽度
-- **返回值**: UTF-8 子串
+  - `offset` - 起始显示列偏移（默认：0）
+  - `result_display_count` - 可选输出：实际截取的显示列数
+- **返回值**: 截取后的 UTF-8 子串（不会切断多字节字符）
 
 #### lastCharCount
 
 ```cpp
 size_t lastCharCount(const std::string& buf);
 ```
-- **功能**: 获取缓冲区中最后一个 UTF-8 字符的字节长度
-- **参数**: `buf` - UTF-8 字符串
-- **返回值**: 最后一个字符的字节长度
+
+- **功能**: 获取缓冲区中最后一个 UTF-8 字符的**字节长度**（用于退格键正确处理）
+- **返回值**: 1~4 的正整数
 
 ---
 
-## 4. 辅助函数
+## 4. 辅助函数与常量
 
 ### 4.1 getKeyName
 
 ```cpp
-const char* getKeyName(const uint8_t& KEY, const SP_Keys& SP);
+const char* getKeyName(const uint8_t& KEY, const uint8_t& SP);
 ```
-- **功能**: 获取按键名称
+
+- **功能**: 根据 `Keys` 键码和 `SP_Keys` 特殊键返回可读名称
 - **参数**:
-  - `KEY` - 按键码
-  - `SP` - 特殊键类型
-- **返回值**: 按键名称字符串
+  - `KEY` - 按键码（Keys 枚举值或 ASCII）
+  - `SP` - 特殊键类型（SP_Keys 枚举值）
+- **返回值**: 按键名称字符串，例如 `"Enter"`、`"F1"`、`"a"`
 
 ### 4.2 getMouseName
 
 ```cpp
 const char* getMouseName(const SP_Mouse& SP);
 ```
-- **功能**: 获取鼠标事件名称
-- **参数**: `SP` - 鼠标事件类型
+
+- **功能**: 获取鼠标事件的可读名称
+- **参数**: `SP` - 鼠标事件类型（SP_Mouse 枚举）
 - **返回值**: 事件名称字符串
 
 ### 4.3 isPointInRect
@@ -168,54 +189,26 @@ const char* getMouseName(const SP_Mouse& SP);
 bool isPointInRect(const Position& point, const Position& start_pos, const Position& end_pos);
 bool isPointInRect(const Position& point, const Position& start_pos, const Size& size);
 ```
-- **功能**: 检查点是否在矩形内
+
+- **功能**: 判断点是否位于矩形内（含边界）
 - **参数**:
-  - `point` - 要检查的点
+  - `point` - 待判断的位置点
   - `start_pos` - 矩形左上角
   - `end_pos` - 矩形右下角（第一个重载）
-  - `size` - 矩形大小（第二个重载）
+  - `size` - 矩形尺寸（第二个重载）
 - **返回值**: `true` 表示点在矩形内
 
-### 4.4 KEY_BACKSPACE
+### 4.4 constexpr 按键匹配函数
+
+编译期常量函数，用于判断按键是否属于某一类：
 
 ```cpp
-constexpr bool KEY_BACKSPACE(uint8_t key);
+constexpr bool KEY_BACKSPACE(uint8_t key);   // key == KEY_BK(8) || key == KEY_DEL(127)
+constexpr bool KEY_ENTER(uint8_t key);       // key == KEY_CR(13) || key == KEY_LF(10)
+constexpr bool KEY_RETURN(uint8_t key);      // 同 KEY_ENTER
+constexpr bool KEY_CONFIRM(uint8_t key);     // key == KEY_SPACE(32) || KEY_CR || KEY_LF
+constexpr bool KEY_CANCEL(uint8_t key);      // key == KEY_BK || KEY_DEL || KEY_ESC(27)
 ```
-- **功能**: 检查按键是否为退格键
-- **参数**: `key` - 按键码
-- **返回值**: `true` 表示是退格键（`KEY_BK` (8) 或 `KEY_DEL` (127)）
-- **说明**: constexpr 辅助函数，用于按键匹配
-
-### 4.5 KEY_ENTER
-
-```cpp
-constexpr bool KEY_ENTER(uint8_t key);
-```
-- **功能**: 检查按键是否为回车键
-- **参数**: `key` - 按键码
-- **返回值**: `true` 表示是回车键（`KEY_CR` (13) 或 `KEY_LF` (10)）
-- **说明**: constexpr 辅助函数，用于按键匹配
-
-### 4.6 KEY_RETURN
-
-```cpp
-constexpr bool KEY_RETURN(uint8_t key);
-```
-- **功能**: `KEY_ENTER` 的别名
-
-### 4.7 KEY_CONFIRM
-
-```cpp
-constexpr bool KEY_CONFIRM(uint8_t key);
-```
-- **功能**: 检查按键是否为确认键（Space、CR 或 LF）
-
-### 4.8 KEY_CANCEL
-
-```cpp
-constexpr bool KEY_CANCEL(uint8_t key);
-```
-- **功能**: 检查按键是否为取消键（BK、DEL 或 ESC）
 
 ---
 
@@ -228,15 +221,15 @@ struct Size {
     uint32_t width;   // 宽度（列数）
     uint32_t height;  // 高度（行数）
 
-    Size();
+    Size();                         // {0, 0}
     Size(uint32_t width, uint32_t height);
 
     bool operator==(const Size& other) const;
     bool operator!=(const Size& other) const;
-    bool isEqual(const Size& other) const;
-    int8_t compare(const Size& other) const;
+    bool isEqual(const Size& other) const;       // 总面积相同
+    int8_t compare(const Size& other) const;     // 小返回 1，大返回 -1，相等返回 0
 
-    Size& operator+(const Size& other);
+    Size& operator+(const Size& other);          // 原地修改
     Size& operator+=(const Size& other);
     Size& operator-(const Size& other);
     Size& operator-=(const Size& other);
@@ -245,26 +238,18 @@ struct Size {
 };
 ```
 
-| 成员 | 说明 |
-|------|------|
-| `Size()` | 默认构造，`{0, 0}` |
-| `Size(w, h)` | 显式宽高构造 |
-| `isEqual(other)` | `width * height == other.width * other.height`（总面积相同） |
-| `compare(other)` | 较小返回 `1`，较大返回 `-1`，相等返回 `0`（先比较高度再比较宽度） |
-| `operator+/-/*` | 算术运算符（原地修改，返回 `*this`） |
-
 ### 5.2 Position 结构体
 
 ```cpp
 struct Position {
-    uint32_t row;     // 行号（0-based）
-    uint32_t column;  // 列号（0-based）
+    uint32_t row;      // 行号（0-based）
+    uint32_t column;   // 列号（0-based）
 
-    Position();
+    Position();                         // {0, 0}
     Position(uint32_t row, uint32_t column);
-    Position(const Size& size);  // 从 Size 构造：row=height, column=width
+    Position(const Size& size);         // row = height, column = width
 
-    Position calcEndPos(const Size& size) const;
+    Position calcEndPos(const Size& size) const;  // row+size.height, column+size.width
 
     bool operator==(const Position& other) const;
     bool operator!=(const Position& other) const;
@@ -278,17 +263,159 @@ struct Position {
 };
 ```
 
-| 成员 | 说明 |
-|------|------|
-| `Position()` | 默认构造，`{0, 0}` |
-| `Position(r, c)` | 显式行列构造 |
-| `Position(const Size&)` | 从 `Size` 构造 `{height, width}` |
-| `calcEndPos(size)` | 返回 `{row + size.height - 1, column + size.width - 1}` |
-| `compare(other)` | 较小返回 `1`，较大返回 `-1`，相等返回 `0`（先行后列） |
-| `swap(other)` | 交换位置，noexcept |
-| `operator+/-` | 算术运算符（原地修改，返回 `*this`） |
+### 5.3 RGB 结构体
 
-### 5.3 Color 枚举
+定义在 `Renderer.hpp` 中。
+
+```cpp
+struct RGB {
+    uint8_t r, g, b;
+
+    RGB();                         // {0, 0, 0}
+    RGB(uint8_t r, uint8_t g, uint8_t b);
+    RGB(uint32_t code);            // 从 0xRRGGBB 打包值构造
+
+    bool operator==(const RGB& other) const;
+    bool operator!=(const RGB& other) const;
+
+    uint32_t toHex() const;        // 打包为 0xRRGGBB
+    void set(uint32_t code);       // 从打包值赋值
+};
+```
+
+### 5.4 TermStyle 结构体
+
+定义在 `Renderer.hpp` 中，表示单个单元格的样式。
+
+```cpp
+struct TermStyle {
+    enum Property : uint8_t {
+        Bolder        = 1,
+        Dark          = 2,
+        Italic        = 4,
+        Underline     = 8,
+        Blinking      = 16,
+        Reverse       = 32,
+        Strikethrough = 64
+    };
+
+    enum Intensity : uint8_t {
+        Back = 1,   // 背景色应用
+        Fore = 2    // 前景色应用
+    };
+
+    uint8_t property;      // 属性位掩码（Property 的按位或）
+    bool    used_rgb;      // true = 使用 rgb 字段；false = 使用 color 字段
+    union {
+        struct { Color bg; Color fg; } color;    // ANSI 16 色
+        struct { RGB   bg; RGB   fg; } rgb;     // RGB 真彩色
+    } colors;
+    uint8_t intensity;     // Intensity 位掩码，默认 Fore
+
+    TermStyle();
+    bool operator==(const TermStyle& other) const;
+    bool operator!=(const TermStyle& other) const;
+    bool isDefault() const;  // 是否为默认样式
+    void reset();            // 重置为默认样式
+};
+```
+
+### 5.5 Border 结构体
+
+定义在 `Renderer.hpp` 中，用于 `TermBuffer::drawBorder()`。
+
+```cpp
+struct Border {
+    Utf8Char left_top;      // 左上角字符
+    Utf8Char left;          // 左侧边框字符
+    Utf8Char left_bottom;   // 左下角字符
+    Utf8Char right_top;     // 右上角字符
+    Utf8Char right;         // 右侧边框字符
+    Utf8Char right_bottom;  // 右下角字符
+    Utf8Char top;           // 上边框字符
+    Utf8Char bottom;        // 下边框字符
+
+    Border();               // 默认 "+" / "|" / "-" 风格
+    void makeRect();        // 切换为 Unicode 实线框 ┌─┐│└─┘
+    void makeRoundedRect(); // 切换为 Unicode 圆角框 ╭─╮│╰─╯
+};
+```
+
+### 5.6 Utf8Char 类
+
+定义在 `Renderer.hpp` 中，封装单个 UTF-8 字符。
+
+```cpp
+class Utf8Char {
+public:
+    Utf8Char();
+    Utf8Char(const char* string, uint8_t size = 0);
+    Utf8Char(char c);
+
+    Utf8Char& operator=(const char* str) noexcept;
+    Utf8Char& operator=(char c) noexcept;
+
+    void set(char C);
+    void set(const char* string, uint8_t size = 0);
+    void clear();
+
+    const char* data() const;       // 原始字节
+    uint32_t size() const;          // 字节数
+    uint32_t length() const;        // UTF-8 字符数（始终 1）
+    uint32_t displayLength() const; // 终端显示宽度（1 或 2）
+};
+```
+
+### 5.7 InputEvent 结构体
+
+定义在 `Terminal.hpp` 中，表示键盘或鼠标输入事件。
+
+```cpp
+struct InputEvent {
+    enum Type : uint8_t {
+        None,
+        N       = 0,   // None 别名
+        Keyboard,
+        Key     = 1,   // Keyboard 别名
+        K       = 1,   // Keyboard 别名
+        Mouse,
+        M       = 2    // Mouse 别名
+    } type;
+
+    union Input {
+        struct Keyboard {
+            uint8_t key;           // ASCII 值或 Keys 枚举值
+            uint8_t sp_key;        // SP_Keys 枚举值（特殊键，0 表示无）
+            bool    is_pressed;    // 按键是否按下（仅 Windows 可捕获，其他平台始终为 true）
+        } keyboard;
+        struct Mouse {
+            Position position;     // 鼠标位置（行列）
+            SP_Mouse button;       // 鼠标按钮/事件类型
+            bool     is_pressed;   // 按钮是否按下
+        } mouse;
+    } input;
+
+    // 便捷成员函数
+    bool hasKeyDown() const;                 // type == Keyboard && is_pressed
+    bool hasMouseDown() const;               // type == Mouse && is_pressed
+    const Input::Keyboard& keyboard() const; // 获取键盘事件引用
+    const Input::Mouse& mouse() const;       // 获取鼠标事件引用
+};
+```
+
+### 5.8 类型别名
+
+```cpp
+using KeyEvent    = InputEvent::Input::Keyboard;
+using MouseEvent  = InputEvent::Input::Mouse;
+using TermStyleList = std::vector<TermStyle>;
+```
+
+---
+
+## 6. 枚举定义
+
+### 6.1 Color 枚举
 
 ```cpp
 enum class Color : uint8_t {
@@ -304,7 +431,7 @@ enum class Color : uint8_t {
 };
 ```
 
-### 5.4 Keys 枚举
+### 6.2 Keys 枚举（按键码）
 
 ```cpp
 enum Keys : uint8_t {
@@ -317,12 +444,12 @@ enum Keys : uint8_t {
     KEY_ENQ         = 5,
     KEY_ACK         = 6,
     KEY_BELL        = 7,
-    KEY_BK          = 8,
+    KEY_BK          = 8,      // 退格
     KEY_TAB         = 9,
-    KEY_LF          = 10,
+    KEY_LF          = 10,     // 换行
     KEY_VT          = 11,
     KEY_FF          = 12,
-    KEY_CR          = 13,
+    KEY_CR          = 13,     // 回车
     KEY_SO          = 14,
     KEY_SI          = 15,
     KEY_DLE         = 16,
@@ -334,6 +461,8 @@ enum Keys : uint8_t {
     KEY_SYN         = 22,
     KEY_ETB         = 23,
     KEY_CAN         = 24,
+    KEY_EM          = 25,
+    KEY_SUB         = 26,
     KEY_ESC         = 27,
     KEY_FS          = 28,
     KEY_GS          = 29,
@@ -341,51 +470,40 @@ enum Keys : uint8_t {
     KEY_US          = 31,
     KEY_SPACE       = 32,
 
-    KEY_DEL         = 127,
+    KEY_DEL              = 127,
+    KEY_MODIFIER_ALTER   = 128,   // Alt 修饰标志
+    KEY_ALT_BACKSPACE    = 136,
+    KEY_ALT_ENTER        = 141,
+    KEY_ALT_SPACE        = 160,
+    KEY_SPECIAL          = 255,   // 特殊键前缀
 
-    KEY_CTRL_A      = 1,
-    KEY_CTRL_B      = 2,
-    KEY_CTRL_C      = 3,
-    KEY_CTRL_D      = 4,
-    KEY_CTRL_E      = 5,
-    KEY_CTRL_F      = 6,
-    KEY_CTRL_G      = 7,
-    KEY_CTRL_H      = 8,
-    KEY_CTRL_I      = 9,
-    KEY_CTRL_J      = 10,
-    KEY_CTRL_K      = 11,
-    KEY_CTRL_L      = 12,
-    KEY_CTRL_M      = 13,
-    KEY_CTRL_N      = 14,
-    KEY_CTRL_O      = 15,
-    KEY_CTRL_P      = 16,
-    KEY_CTRL_Q      = 17,
-    KEY_CTRL_R      = 18,
-    KEY_CTRL_S      = 19,
-    KEY_CTRL_T      = 20,
-    KEY_CTRL_U      = 21,
-    KEY_CTRL_V      = 22,
-    KEY_CTRL_W      = 23,
-    KEY_CTRL_X      = 24,
-    KEY_CTRL_Y      = 25,
-    KEY_CTRL_Z      = 26,
-
-    KEY_SPECIAL     = 254,
-    KEY_UNKNOWN     = 255
+    // Ctrl+X 别名（值 1~26）
+    KEY_CTRL_A = 1, KEY_CTRL_B = 2, /* ... */ KEY_CTRL_Z = 26
 };
 ```
 
-**按键别名**: constexpr 辅助函数提供 `KEY_BACKSPACE`、`KEY_ENTER` 等（参见 [辅助函数](#4-辅助函数)）。
+**判断按键类型的便捷函数**: 见 [4.4 constexpr 按键匹配函数](#44-constexpr-按键匹配函数)
 
-### 5.5 SP_Keys 枚举（特殊键）
+### 6.3 SP_Keys 枚举（特殊键）
 
 ```cpp
 enum SP_Keys : uint8_t {
     SP_KEY_UNKNOWN,
-    SP_KEY_NONE = 0,
-    SP_KEY_F1, SP_KEY_F2, SP_KEY_F3, SP_KEY_F4,
-    SP_KEY_F5, SP_KEY_F6, SP_KEY_F7, SP_KEY_F8,
-    SP_KEY_F9, SP_KEY_F10, SP_KEY_F11, SP_KEY_F12,
+    SP_KEY_NONE         = 0,
+    SP_KEY_SHIFT_TAB    = 73,
+    SP_KEY_SHIFT_ENTER  = 77,
+    SP_KEY_F1           = 128,
+    SP_KEY_F2,
+    SP_KEY_F3,
+    SP_KEY_F4,
+    SP_KEY_F5,
+    SP_KEY_F6,
+    SP_KEY_F7,
+    SP_KEY_F8,
+    SP_KEY_F9,
+    SP_KEY_F10,
+    SP_KEY_F11,
+    SP_KEY_F12,
     SP_KEY_INSERT,
     SP_KEY_DELETE,
     SP_KEY_HOME,
@@ -403,11 +521,11 @@ enum SP_Keys : uint8_t {
     SP_KEY_ALT,
     SP_KEY_CAPSLOCK,
     SP_KEY_NUMLOCK,
-    SP_KEY_SCROLLLOCK
+    SP_KEY_SCROLL_LOCK,
 };
 ```
 
-### 5.6 SP_Mouse 枚举（鼠标事件）
+### 6.4 SP_Mouse 枚举（鼠标事件）
 
 ```cpp
 enum SP_Mouse : uint8_t {
@@ -419,7 +537,7 @@ enum SP_Mouse : uint8_t {
     SP_MOUSE_WHEEL_DOWN,
     SP_MOUSE_MOVED,
     SP_MOUSE_RELEASE,
-    // 别名（相同值，0-7）:
+    // 别名（相同值，便于已有代码）
     MOUSE_UNKNOWN       = 0,
     MOUSE_LEFT_BUTTON   = 1,
     MOUSE_MIDDLE_BUTTON = 2,
@@ -431,323 +549,166 @@ enum SP_Mouse : uint8_t {
 };
 ```
 
-### 5.7 InputEvent 结构体
-
-```cpp
-struct InputEvent {
-    enum Type : uint8_t {
-        None, N = 0,
-        Keyboard, Key = 1, K = 1,
-        Mouse, M = 2
-    } type;
-    union Input {
-        struct Keyboard {
-            uint8_t key;
-            SP_Keys sp_key;
-            bool is_pressed;    // P.s: 仅 Windows 可捕获，其他平台始终为 `true`!
-        } keyboard;
-        struct Mouse {
-            Position position;
-            SP_Mouse button;
-            bool is_pressed;
-        } mouse;
-    } input;
-};
-```
-
-| 成员 | 类型 | 说明 |
-|------|------|------|
-| `type` | `Type` | 事件类型 |
-| `input.keyboard.key` | `uint8_t` | 按键码 |
-| `input.keyboard.sp_key` | `SP_Keys` | 特殊键类型 |
-| `input.keyboard.is_pressed` | `bool` | 按键是否按下（仅 Windows） |
-| `input.mouse.position` | `Position` | 鼠标位置 |
-| `input.mouse.button` | `SP_Mouse` | 鼠标按钮/事件 |
-| `input.mouse.is_pressed` | `bool` | 鼠标按钮是否按下 |
-
-**Type 别名**:
-- `None = N = 0`
-- `Keyboard = Key = K = 1`
-- `Mouse = M = 2`
-
-### 5.8 类型别名
-
-```cpp
-using KeyEvent = InputEvent::Input::Keyboard;
-using MouseEvent = InputEvent::Input::Mouse;
-```
-
-### 5.9 RGBColor 结构体
-
-```cpp
-struct RGBColor {
-    uint8_t r, g, b;
-
-    RGBColor();
-    RGBColor(uint8_t r, uint8_t g, uint8_t b);
-    bool operator==(const RGBColor& other) const;
-    bool operator!=(const RGBColor& other) const;
-};
-```
-
-### 5.10 Char 类
-
-```cpp
-class Char {
-public:
-    Char();
-    Char(const char* data);
-    Char(const std::string& data);
-    Char& operator=(const std::string& ch);
-    Char& operator=(const char* ch);
-    Char& operator=(const Char& ch);
-    bool operator==(const Char& other) const;
-    bool operator!=(const Char& other) const;
-    const std::string& data() const;
-    uint8_t length() const;
-};
-```
-
-单个字符的轻量级封装（支持 UTF-8 多字节字符）。
-
-### 5.11 Alignment 枚举
-
-```cpp
-enum class Alignment : uint8_t {
-    LeftTop,
-    CenterTop,
-    RightTop,
-    Left,
-    Center,
-    Right,
-    LeftBottom,
-    CenterBottom,
-    RightBottom
-};
-```
-
-控件在布局中的对齐方式。
-
-### 5.12 TextAlignment 枚举
-
-```cpp
-enum class TextAlignment : uint8_t {
-    Left,
-    Center,
-    Right
-};
-```
-
-控件内文本的对齐方式。
-
-### 5.13 SizePolicy 枚举
-
-```cpp
-enum class SizePolicy : uint8_t {
-    Fixed,
-    Maximized,
-    Minimized,
-    Ignored
-};
-```
-
-控件在布局管理中的尺寸策略。
-
-### 5.14 Orientation 枚举
-
-```cpp
-enum class Orientation : uint8_t {
-    Horizontal, H = 0,
-    Vertical, V = 1
-};
-```
-
-用于 `Slider` 和 `ProgressBar` 的方向。
-
 ---
 
-## 6. Terminal 类
+## 7. Terminal 类
 
-### 6.1 类简介
+### 7.1 类概述
 
-终端控制类，提供原始模式切换、屏幕控制、光标操作、颜色设置、输入读取等功能。
+`Terminal` 是一个**纯静态接口**类，通过 `Terminal::xxx()` 调用。所有方法都是 `static`，同时支持通过 `self()` / `print()` / `perror()` 返回引用后使用 `operator<<` 链式输出。
 
-#### self
+**平台说明**：
+- **Windows**: 使用 Win32 Console API
+- **Unix**: 使用 ANSI 转义序列 + termios
+- **原始模式**：需手动处理回显、回车换行、特殊键等
 
-```cpp
-static Terminal& self();
-```
-- **功能**: 获取终端单例实例
-- **返回值**: Terminal 引用
-- **说明**: 支持流式输出链式调用
-
-### 6.2 原始模式控制
-
-#### enterRawMode
+### 7.2 原始模式控制
 
 ```cpp
 static bool enterRawMode();
 ```
-- **功能**: 进入原始模式（禁用行缓冲、回显等）
-- **返回值**: `true` 表示成功
-- **注意事项**:
-  - Windows: 创建新的屏幕缓冲区
-  - Unix: 使用 termios 设置原始模式
-
-#### leaveRawMode
+进入原始模式（禁用行缓冲、回显、信号处理）。成功返回 `true`。
 
 ```cpp
 static bool leaveRawMode();
 ```
-- **功能**: 退出原始模式，恢复终端设置
-- **返回值**: `true` 表示成功
-
-#### isInRawMode
+退出原始模式，恢复终端到调用 `enterRawMode` 前的状态。成功返回 `true`。
 
 ```cpp
 static bool isInRawMode();
 ```
-- **功能**: 检查当前是否在原始模式
-- **返回值**: `true` 表示在原始模式
+返回当前是否处于原始模式。
 
-### 6.3 屏幕信息
-
-#### screenSize
+### 7.3 屏幕信息
 
 ```cpp
 static Size screenSize();
 ```
-- **功能**: 获取终端屏幕尺寸
-- **返回值**: `Size` 结构体（宽度和高度）
-
-#### cursorPosition
+返回终端屏幕尺寸（列数 × 行数）。
 
 ```cpp
 static Position cursorPosition();
 ```
-- **功能**: 获取光标当前位置
-- **返回值**: `Position` 结构体（行和列）
+查询当前光标位置（0-based）。
 
-### 6.4 输出函数
+### 7.4 输出函数
 
-#### print
+#### print / printW
 
 ```cpp
 static bool print(char ch);
-static bool print(const std::string& text);
-```
-- **功能**: 输出单个字符或文本（不换行）
-
-#### printW
-
-```cpp
 static bool printW(wchar_t ch);
+static bool print(const std::string& text);
+static bool print(const char* text, size_t size);
 static bool printW(const std::wstring& text);
+static bool printW(const wchar_t* text, size_t size);
 ```
-- **功能**: 输出宽字符或宽文本（不换行）
 
-#### printLine
+输出单个字符或文本，**不自动换行**。成功返回 `true`。
+
+#### printLine / printLineW
 
 ```cpp
 static bool printLine(const std::string& text = {});
-```
-- **功能**: 输出文本并换行
-
-#### printLineW
-
-```cpp
 static bool printLineW(const std::wstring& text = {});
 ```
-- **功能**: 输出宽文本并换行
 
-#### printFormat
+输出文本后自动换行。参数为空字符串时相当于只输出一个换行。
+
+#### printFormat / formatString
 
 ```cpp
 template<typename ... Args>
 static bool printFormat(const char* format, Args... args);
-```
-- **功能**: 格式化输出（使用 `{}` 作为占位符）
 
-#### formatString
-
-```cpp
 template<typename ... Args>
 static std::string formatString(const char* format, Args... args);
 ```
-- **功能**: 格式化字符串（不输出）
-- **返回值**: 格式化后的字符串
+
+**format 字符串语法**（详见 [Format 命名空间](#10-format-命名空间)）：
+- `{}` — 占位符
+- `{:>10}` — 宽度 10，右对齐
+- `{:<10}` — 宽度 10，左对齐
+- `{:^10}` — 宽度 10，居中
+- `{:#010x}` — 十六进制（带前缀 `0x`），宽度 10，前导零填充
+- `{:#5b}` — 二进制
+- `{:.2f}` — 浮点数，保留 2 位小数
+- `{:*>10}` — 指定填充字符 `*`
+
+`printFormat` 直接输出，`formatString` 返回字符串。
 
 #### printError
 
 ```cpp
 template<typename ... Args>
 static bool printError(const char* format, Args... args);
+
 static bool printError(const std::string& text);
 static bool printErrorW(const std::wstring& text);
 ```
-- **功能**: 向 stderr 输出错误文本
-- **重载**:
-  - 带可变参数的模板版本
-  - 直接的 `std::string` 版本
-  - 宽字符版本
 
-#### 流式 print
+向 **stderr** 输出错误消息。
+
+#### ringBell
 
 ```cpp
-static Terminal& print();      // 流式风格，无需参数
-static Terminal& perror();     // 流式风格错误输出
-Terminal& operator<<(const std::string& text);
-Terminal& operator<<(char ch);
-Terminal& operator<<(int value);
+static bool ringBell();
+```
+播放终端铃声（BEL `\x07`）。
+
+#### 运算符重载（流式输出）
+
+```cpp
+static Terminal& self();     // 获取单例引用（stdout 模式）
+static Terminal& print();    // 同上，返回 stdout 模式单例
+static Terminal& perror();   // 返回 stderr 模式单例
+
 Terminal& operator<<(bool expr);
 Terminal& operator<<(const wchar_t* expr);
+template<typename T>
+Terminal& operator<<(const T& expr);
+Terminal& operator<<(Terminal&);
 ```
-- **说明**: 支持流畅 API 风格：`Terminal::self() << "Hello " << 42`
 
-### 6.5 屏幕控制
+**使用示例**:
+```cpp
+// 向 stdout 链式输出
+Terminal::self() << "Hello " << 42 << "\n";
 
-#### clearScreen
+// 混合样式
+using namespace Tiny::TUI::TStyle;
+Terminal::print() << fg(Color::Green) << bold() << "绿色粗体文本" << reset();
+```
+
+### 7.5 屏幕控制
 
 ```cpp
-static bool clearScreen();
+static bool clearScreen();              // 清屏，光标移到 (0, 0)
+static bool clearInRow(uint8_t row);    // 清除指定行的内容
+static bool flushScreen();              // 刷新屏幕缓冲区
 ```
 
-#### clearInRow
-
-```cpp
-static bool clearInRow(uint8_t row);
-```
-
-#### moveCursor
+### 7.6 光标移动
 
 ```cpp
 static bool moveCursor(Position position);
 static bool moveCursor(uint32_t row, uint32_t column);
-```
-
-#### moveUpCursor / moveDownCursor / moveLeftCursor / moveRightCursor
-
-```cpp
 static bool moveUpCursor(uint32_t rows = 1);
 static bool moveDownCursor(uint32_t rows = 1);
 static bool moveLeftCursor(uint32_t cols = 1);
 static bool moveRightCursor(uint32_t cols = 1);
 ```
 
-#### setScrollRegion / resetScrollRegion
+### 7.7 滚动区域
 
 ```cpp
 static bool setScrollRegion(uint32_t row_start, uint32_t row_end);
 static bool resetScrollRegion();
 ```
 
-#### flushScreen
+设置终端的可滚动行范围（`row_start` ≤ 光标所在行 ≤ `row_end`）。重置则恢复整个屏幕。
 
-```cpp
-static bool flushScreen();
-```
-
-### 6.6 输入函数
+### 7.8 输入函数
 
 #### readLine / readLineW
 
@@ -756,63 +717,206 @@ static std::string readLine();
 static std::wstring readLineW();
 ```
 
+读取一行文本（非原始模式下使用终端行缓冲；原始模式下会被自动调用 `enterRawMode` 管理）。
+
 #### getKey
 
 ```cpp
-static uint8_t getKey(SP_Keys* sp_key = nullptr);
+static uint8_t getKey(uint8_t* sp_key = nullptr);
 ```
 
-### 6.7 鼠标控制
-
-#### setMouseEnabled
-
-```cpp
-static bool setMouseEnabled(bool enabled);
-```
-
-#### getMouseButton
-
-```cpp
-static uint8_t getMouseButton(Position* mouse_pos = nullptr, bool* is_pressed = nullptr);
-```
+阻塞读取一个按键。
+- 返回值：按键码（ASCII 或 Keys 枚举）
+- `sp_key` 输出参数：如果检测到特殊键，填入 SP_Keys 值；否则填 `SP_KEY_NONE`
 
 #### getInput
 
 ```cpp
-static InputEvent getInput();
+static InputEvent getInput(size_t wait_ms = 50);
 ```
 
-### 6.8 颜色与样式函数
+轮询式读取输入事件（键盘或鼠标），超时返回 `Type::None`。
+- `wait_ms`: 等待超时毫秒数，默认 50ms
+- **返回值**: `InputEvent` 结构体，`type` 字段区分键盘/鼠标
+
+### 7.9 鼠标控制
+
+```cpp
+static bool setMouseEnabled(bool enabled);
+```
+启用/禁用鼠标事件捕获。
+
+```cpp
+static uint8_t getMouseButton(Position* mouse_pos = nullptr, bool* is_pressed = nullptr);
+```
+查询当前鼠标状态（Windows 最可靠；Unix 下建议使用 `getInput()` 配合 `TINY_CPP_USE_GPM`）。
+
+### 7.10 颜色与样式
 
 #### 颜色设置
 
 ```cpp
+// ANSI 16 色
 static void setBackgroundColor(Color color, bool intensity = true);
-static void setBackgroundColor(uint8_t r, uint8_t g, uint8_t b);
 static void setForegroundColor(Color color, bool intensity = false);
+
+// RGB 真彩色
+static void setBackgroundColor(uint8_t r, uint8_t g, uint8_t b);
 static void setForegroundColor(uint8_t r, uint8_t g, uint8_t b);
 ```
 
-#### 样式设置
+`intensity = true` 启用亮色版本。
+
+#### 文本属性
 
 ```cpp
-static void setBolder(bool enable);
-static void setDark(bool enable);
-static void setItalic(bool enable);
-static void setUnderline(bool enable);
-static void setBlinking(bool enable);
-static void setReverseColor(bool enable);
-static void setCursorVisible(bool enable);
-static void setStrikethrough(bool enable);
-static void reset();
+static void setBolder(bool enable);     // 粗体
+static void setDark(bool enable);       // 暗色
+static void setItalic(bool enable);     // 斜体
+static void setUnderline(bool enable);  // 下划线
+static void setBlinking(bool enable);    // 闪烁
+static void setReverseColor(bool enable); // 反色（前景/背景交换）
+static void setStrikethrough(bool enable); // 删除线
 ```
 
-### 6.9 TStyle 命名空间（v1.2.0）
-
-流式风格的终端颜色和样式设置接口。所有函数返回 `Terminal&` 以支持方法链式调用。
+#### 其他控制
 
 ```cpp
-namespace TStyle {
+static void setCursorVisible(bool enable);
+static void reset();   // 重置所有颜色和属性为终端默认
+```
+
+---
+
+## 8. TermBuffer 类
+
+定义在 `Renderer.hpp` 中。是**单例**的双缓冲渲染器，所有绘制操作先写入内存中的缓冲区，调用 `present()` 时一次性输出到终端。
+
+### 8.1 类概述
+
+- 继承链：不继承任何基类（注释说明 `extends nothing`）
+- 单例访问：`TermBuffer::self()`
+- 拷贝/移动：全部禁止
+- 子类化：受保护构造函数 + 虚函数，可继承自定义渲染行为
+
+### 8.2 单例与生命周期
+
+```cpp
+static TermBuffer& self();
+virtual ~TermBuffer();
+```
+
+### 8.3 基础绘制
+
+#### set（字符/字符串）
+
+```cpp
+void set(const Position& pos, uint8_t ch, TermStyle style = {});
+void set(uint32_t row, uint32_t col, uint8_t ch, TermStyle style = {});
+void set(const Position& pos, const char* str, TermStyle style = {});
+void set(uint32_t row, uint32_t col, const char* str, TermStyle style = {});
+```
+
+将单个字符或 UTF-8 字符串绘制到指定位置。
+
+#### setStyle
+
+```cpp
+void setStyle(const Position& pos, TermStyle style);
+void setStyle(uint32_t row, uint32_t col, TermStyle style);
+```
+
+仅设置指定单元格的样式，不修改字符内容。
+
+### 8.4 填充函数
+
+```cpp
+void fillScreen(const TermStyle& style = {});
+
+void fillRows(uint32_t start_row, uint32_t end_row, uint8_t ch = ' ', TermStyle style = {});
+void fillRows(uint32_t start_row, uint32_t end_row, const char* str, TermStyle style = {});
+
+void fillCols(uint32_t start_col, uint32_t end_col, uint8_t ch = ' ', TermStyle style = {});
+void fillCols(uint32_t start_col, uint32_t end_col, const char* str, TermStyle style = {});
+
+void fillRect(const Position& start_pos, const Position& end_pos, uint8_t ch = ' ', TermStyle style = {});
+void fillRect(const Position& start_pos, const Position& end_pos, const char* str, TermStyle style = {});
+```
+
+- 字符版本 `uint8_t ch`：用单个 ASCII 字符填充
+- 字符串版本 `const char* str`：用 UTF-8 字符填充，自动按显示宽度覆盖
+
+### 8.5 边框绘制
+
+```cpp
+void drawBorder(const Position& start_pos, const Position& end_pos,
+                Border border, TermStyle style = {});
+```
+
+在指定矩形区域绘制边框，`Border` 对象可自定义每个角和边的字符。
+
+### 8.6 格式化字符串绘制
+
+```cpp
+template<typename ... Args>
+size_t drawString(const Position& pos, const std::string& format, Args... args);
+
+template<typename ... Args>
+size_t drawString(const Position& pos, const std::string& format,
+                  const TermStyle& style, Args... args);
+
+template<typename ... Args>
+uint32_t drawString(const Position& pos, const std::string& format,
+                    const TermStyleList& styles, Args... args);
+```
+
+- 前两个重载返回**绘制占用的显示宽度**（列数）
+- 第三个重载支持**每段样式**（TermStyleList），通过 `Terminal::formatString` 内部的解析提取带样式片段
+- `format` 语法与 `Terminal::formatString` 相同
+
+### 8.7 事件与刷新
+
+```cpp
+void setResizeEvent(const std::function<void(TermBuffer&)>& event);
+```
+注册终端窗口大小改变回调。回调接收当前 `TermBuffer` 引用。
+
+```cpp
+void clear();
+void present();
+```
+- `clear()` — 清空内存缓冲区（不立即清空终端）
+- `present()` — 将缓冲区中**有变化的单元格**输出到终端（差异渲染）
+
+### 8.8 查询函数
+
+```cpp
+const Utf8Char& charAt(const Position& position) const;
+const Utf8Char& charAt(uint32_t row, uint32_t col) const;
+const TermStyle& styleAt(const Position& position) const;
+const TermStyle& styleAt(uint32_t row, uint32_t col) const;
+bool isValid(const Position& position) const;
+bool isValid(uint32_t row, uint32_t col) const;
+const Size& screenSize() const;
+```
+
+### 8.9 受保护虚函数（扩展点）
+
+```cpp
+protected:
+    TermBuffer();
+    virtual void renderEvent();    // present() 时内部调用
+    virtual void resizeEvent();    // 终端尺寸变化时调用
+```
+
+---
+
+## 9. TStyle 命名空间
+
+流式样式 API。所有函数返回 `Terminal&`，可链式调用并配合 `Terminal::print()` / `Terminal::self()` 使用。
+
+```cpp
+namespace Tiny::TUI::TStyle {
     Terminal& bg(Color color, bool intense = false);
     Terminal& bg(uint8_t r, uint8_t g, uint8_t b);
     Terminal& fg(Color color, bool intense = true);
@@ -829,1191 +933,76 @@ namespace TStyle {
 }
 ```
 
-**示例**:
+**使用示例**:
 ```cpp
-Terminal::self() << TStyle::fg(Color::Green) << TStyle::bold() << "绿色粗体文本";
-Terminal::self() << TStyle::bg(255, 0, 0) << "红色背景";
-Terminal::self() << TStyle::reset();
+using namespace Tiny::TUI;
+using namespace Tiny::TUI::TStyle;
+
+Terminal::print() << fg(Color::Green) << bold() << "绿色粗体文本\n"
+                  << bg(255, 0, 0) << "红色背景"
+                  << reset();
 ```
 
 ---
 
-## 7. Renderer 类
+## 10. Format 命名空间
 
-### 7.1 类简介
+定义在 `Format.hpp` 中，被 `Terminal::formatString` 和 `TermBuffer::drawString` 内部使用。
 
-双缓冲终端渲染器，支持字符绘制、矩形填充、边框绘制等功能。
-
-### 7.2 嵌套结构体
-
-#### Style（也可作为 `Tiny::TUI::Style` 使用）
+### 10.1 Align 枚举
 
 ```cpp
-struct Style {
-    uint8_t property;       // 样式属性（使用 Property 枚举）
-    Color bg_color;         // 背景色（ANSI 16色）
-    Color fg_color;         // 前景色（ANSI 16色）
-    uint8_t intensity;      // 颜色强度：0=无, 1=仅背景, 2=仅前景, 3=全部
-    bool used_rgb_color;    // 是否使用 RGB 颜色
-    RGBColor bg_rgb_color;  // RGB 背景色
-    RGBColor fg_rgb_color;  // RGB 前景色
-
-    enum Property : uint8_t {
-        Bolder            = 1,
-        Dark              = 2,
-        Italic            = 4,
-        Underline         = 8,
-        Blinking          = 16,
-        Reverse           = 32,
-        Strikethrough     = 64,
-    };
-
-    Style();
-    void reset();
-    bool isDefault() const;
-    bool operator==(const Style& other) const;
-    bool operator!=(const Style& other) const;
+enum class Align : uint8_t {
+    Auto,    // 默认，等同于 Right
+    Left,
+    Center,
+    Right
 };
 ```
 
-> **注意**: `Renderer::Style` 和 `Renderer::Corner` 是已弃用的 typedef。请直接使用 `Tiny::TUI::Style` 和 `Tiny::TUI::Corner` — 它们将从 v0.3.0 起移除。
+### 10.2 FmtSpec 结构体
 
-| 成员 | 类型 | 说明 |
+```cpp
+struct FmtSpec {
+    char   fill{' '};     // 填充字符
+    Align  align{};       // 对齐方式
+    bool   sharp{};       // 是否启用 # 前缀（b/o/x/X 进制）
+    char   data_type{};   // 数据类型：d x X o b f e g s c p P
+    int32_t width{-1};    // 宽度（-1 表示未指定）
+    int32_t precision{-1}; // 浮点数精度
+};
+```
+
+### 10.3 digitToString
+
+```cpp
+template<typename T>
+static std::string digitToString(T value, uint8_t base = 10, bool upper_letter = false,
+                                 bool* ok = nullptr);
+```
+
+将整数转换为指定进制的字符串（2 ≤ base ≤ 16）。
+
+### 10.4 Formatter 模板特化
+
+`Formatter<T>::format(dest, value, fmt)` 为不同类型提供专门的格式化逻辑：
+
+| 类型 | 特化 | 行为 |
 |------|------|------|
-| `property` | `uint8_t` | 样式属性位掩码 |
-| `bg_color` | `Color` | ANSI 背景色（默认值：`Color::Default`） |
-| `fg_color` | `Color` | ANSI 前景色（默认值：`Color::Default`） |
-| `intensity` | `uint8_t` | 颜色强度（默认值：2 = 仅前景） |
-| `used_rgb_color` | `bool` | 是否使用 RGB 颜色 |
-| `bg_rgb_color` | `RGBColor` | RGB 背景色 |
-| `fg_rgb_color` | `RGBColor` | RGB 前景色 |
-
-#### Cell
-
-```cpp
-struct Cell {
-    Char data;
-    bool is_dirty;
-    Style style;
-
-    Cell();
-    void reset();
-    void set(const char* ch, Style st);
-};
-```
-
-#### Corner（也可作为 `Tiny::TUI::Corner` 使用）
-
-```cpp
-struct Corner {
-    Char left_top{"+"};
-    Char left{"|"};
-    Char left_bottom{"+"};
-    Char right_top{"+"};
-    Char right{"|"};
-    Char right_bottom{"+"};
-    Char top{"-"};
-    Char bottom{"-"};
-};
-```
-
-### 7.3 静态成员函数
-
-#### self
-
-```cpp
-static Renderer& self();
-```
-
-### 7.4 成员函数
-
-#### set（重载）
-
-```cpp
-void set(const Position& pos, uint8_t ch, Style style = {});
-void set(uint32_t x, uint32_t y, uint8_t ch, Style style = {});
-void set(const Position& pos, const std::string& str, Style style = {});
-void set(uint32_t x, uint32_t y, const std::string& str, Style style = {});
-```
-
-#### setStrF / setSSF / setSSFX
-
-```cpp
-template<typename ... Args>
-void setStrF(const Position& pos, const char* format, Args... args);
-
-template<typename ... Args>
-void setSSF(const Position& pos, const char* format, const Style& style, Args... args);
-
-template<typename ... Args>
-void setSSFX(const Position& pos, const char* format, const StyleList& styles, Args... args);
-```
-
-#### fillScreen / fillRows / fillCols / fillRect
-
-```cpp
-void fillScreen(const Style& style = {});
-
-void fillRows(uint32_t start_row, uint32_t end_row, uint8_t ch = ' ', Style style = {});
-void fillRows(uint32_t start_row, uint32_t end_row, const std::string& ch, Style style = {});
-
-void fillCols(uint32_t start_col, uint32_t end_col, uint8_t ch = ' ', Style style = {});
-void fillCols(uint32_t start_col, uint32_t end_col, const std::string& ch, Style style = {});
-
-void fillRect(const Position& start_pos, const Position& end_pos, uint8_t ch = ' ', Style style = {});
-void fillRect(const Position& start_pos, const Position& end_pos, const std::string& str, Style style = {});
-```
-
-#### drawBorder
-
-```cpp
-void drawBorder(const Position& start_pos, const Position& end_pos, Corner corner, Style style = {});
-```
-
-#### unset / unsetRow / unsetCol / unsetRect
-
-```cpp
-void unset(const Position& pos);
-void unset(uint32_t x, uint32_t y);
-void unsetRow(uint32_t row);
-void unsetCol(uint32_t col);
-void unsetRect(const Position& start_pos, const Position& end_pos);
-```
-
-#### setStyle
-
-```cpp
-void setStyle(const Position& pos, Style style);
-void setStyle(uint32_t x, uint32_t y, Style style);
-```
-
-#### charAt / styleAt
-
-```cpp
-const Char& charAt(const Position& position);
-const Style& styleAt(const Position& position);
-```
-
-#### clear / present
-
-```cpp
-void clear();
-void present();
-```
-
-#### setResizeEvent（已弃用）
-
-```cpp
-void setResizeEvent(const std::function<void(Renderer&)>& event);
-```
-- **已弃用**: 已被 `EventBus` 替代，将在 v1.4.0 移除。
-
-### 7.5 受保护虚函数
-
-```cpp
-virtual void renderEvent();
-virtual void resizeEvent(bool use_default_size = true, const Size& size = {});
-```
+| `bool` | integral | 默认输出 `"1"` / `"0"`；`s` 输出 `"true"` / `"false"` |
+| `char` | integral | 默认输出字符本身；`c` 重复 width 次该字符；sharp 下输出整数值 |
+| 其他整数 | integral | 默认十进制；sharp 下按 data_type 输出进制 |
+| 浮点数 | floating_point | `f` 固定精度、`e` 科学计数、`g` 自动 |
+| 其他 | default | 调用 `formatTo` 处理字符串，指针类型输出地址 |
 
 ---
 
-## 8. Object 类
+## 11. 使用示例
 
-### 8.1 类简介
+### 11.1 基本终端输出
 
-TUI 层级中所有对象的基类。提供对象命名、父子关系、类型信息和事件分发。`AbstractWidget` 和 `AbstractLayout` 都（间接）继承自 `Object`。
-
-### 8.2 构造函数
-
-```cpp
-explicit Object(const std::string& name, std::type_index type_id, Object* parent = nullptr);
-explicit Object(const std::string& name, std::type_index type_id, std::type_index parent_type_id, Object* parent = nullptr);
-```
-
-| 参数 | 说明 |
-|------|------|
-| `name` | 对象名称 |
-| `type_id` | 标识实际派生类型的 `std::type_index` |
-| `parent_type_id` | 期望父类型的 `std::type_index`（仅第二个构造函数） |
-| `parent` | 父对象指针（可选，默认：`nullptr`） |
-
-### 8.3 析构函数
-
-```cpp
-virtual ~Object() = default;
-```
-
-### 8.4 成员函数
-
-#### renameObject / setObjectName / objectName
-
-```cpp
-void renameObject(const std::string& name);
-void setObjectName(const std::string& name);
-[[nodiscard]] const std::string& objectName() const;
-```
-
-重命名或查询对象名称。`renameObject` 和 `setObjectName` 效果相同。
-
-#### setParent / parent
-
-```cpp
-void setParent(Object* parent);
-Object* parent() const;
-```
-
-#### hash / phash
-
-```cpp
-size_t hash() const;
-size_t phash() const;
-```
-
-- `hash()` — 本对象的类型哈希
-- `phash()` — 父对象的类型哈希
-
-#### className
-
-```cpp
-const char* className() const;
-```
-
-从存储的 `type_index` 返回人类可读的类名。
-
-#### isChild
-
-```cpp
-bool isChild(Object* child) const;
-```
-
-检查 `child` 是否为该对象的直接子对象。
-
-#### findChild
-
-```cpp
-Object* findChild(const std::string& name) const;
-Object* findChild(std::type_index type_id, const std::string& name) const;
-```
-
-按名称（第一个重载）或类型 + 名称（第二个重载）查找子对象。找不到返回 `nullptr`。
-
-#### children
-
-```cpp
-[[nodiscard]] const std::vector<Object*>& children() const;
-```
-
-返回只读的直接子对象向量。
-
-### 8.5 受保护虚函数
-
-子类**必须**重写：
-
-```cpp
-virtual void onEvent(const AbstractEvent& event) = 0;
-virtual void onResizedTermSize(const Size& size) = 0;
-virtual void onObjectNameChanged() = 0;
-virtual void onParentChanged() = 0;
-```
-
-框架在事件到达、终端尺寸变化或父/名称改变时调用这些函数。
-
----
-
-## 9. AbstractWidget 类
-
-### 9.1 类简介
-
-抽象控件基类，继承自 `Object`。提供位置/大小管理、样式状态、可检查状态、鼠标追踪以及子类必须实现的渲染/事件接口。
-
-### 9.2 StyleStatus 枚举
-
-```cpp
-enum StyleStatus : uint8_t {
-    S_Disabled,
-    S_Active,
-    S_Checked,
-    S_Normal
-};
-```
-
-与 `setStyle()` 一起使用，将 `Style` 关联到控件状态。
-
-### 9.3 构造函数
-
-```cpp
-explicit AbstractWidget(const std::string& name, const Position& position, const Size& size,
-                        std::type_index type_id, Object* parent = nullptr);
-explicit AbstractWidget(const std::string& name, std::type_index type_id, Object* parent = nullptr);
-```
-
-| 参数 | 说明 |
-|------|------|
-| `name` | 控件名称（传给 `Object` 基类） |
-| `position` | 控件位置 |
-| `size` | 控件大小 |
-| `type_id` | 具体子类的 `std::type_index` |
-| `parent` | 父对象（可选） |
-
-### 9.4 析构函数
-
-```cpp
-virtual ~AbstractWidget() = default;
-```
-
-### 9.5 成员函数
-
-#### move
-
-```cpp
-void move(const Position& position);
-void move(uint32_t x, uint32_t y);
-```
-
-#### resize
-
-```cpp
-void resize(const Size& size);
-void resize(uint32_t w, uint32_t h);
-```
-
-#### setMinimumSize / setMaximumSize / setMinMaxSize
-
-```cpp
-void setMinimumSize(const Size& size);
-void setMinimumSize(uint32_t w, uint32_t h);
-
-void setMaximumSize(const Size& size);
-void setMaximumSize(uint32_t w, uint32_t h);
-
-void setMinMaxSize(const Size& size);
-void setMinMaxSize(uint32_t w, uint32_t h);
-```
-
-`setMinMaxSize` 同时设置最小和最大尺寸为相同值（用于锁定尺寸）。
-
-#### setEnabled / setVisible / setFocus
-
-```cpp
-void setEnabled(bool enabled);
-void setVisible(bool visible);
-void setFocus(bool focus);
-```
-
-#### setSizePolicy
-
-```cpp
-void setSizePolicy(SizePolicy policy);
-```
-
-#### setMouseTracingEnabled / mouseTracingEnabled
-
-```cpp
-void setMouseTracingEnabled(bool enabled);
-[[nodiscard]] bool mouseTracingEnabled() const;
-```
-
-启用后，即使未按下也能持续接收鼠标移动事件。
-
-#### setStyle / style
-
-```cpp
-void setStyle(uint8_t status, const Style& style);
-[[nodiscard]] Style style(uint8_t status) const;
-```
-
-将 `Style` 关联到控件状态（`S_Disabled`、`S_Active`、`S_Checked`、`S_Normal`）。
-
-#### draw（已弃用）
-
-```cpp
-API_DEPRECATED("The function will be removed since ver.0.3.0!")
-void draw();
-```
-
-> 请使用 `callDrawEvent()`（受保护）或让 `Application` 处理重绘。
-
-#### Position / Size 获取器
-
-```cpp
-[[nodiscard]] const Position& position() const;
-[[nodiscard]] const Size& size() const;
-[[nodiscard]] const Size& minimumSize() const;
-[[nodiscard]] const Size& maximumSize() const;
-```
-
-#### 状态获取器
-
-```cpp
-[[nodiscard]] bool enabled() const;
-[[nodiscard]] bool visible() const;
-[[nodiscard]] bool focus() const;
-[[nodiscard]] SizePolicy sizePolicy() const;
-```
-
-#### 可检查状态
-
-```cpp
-[[nodiscard]] bool checkable() const;
-[[nodiscard]] bool checked() const;
-```
-
-子类通过受保护方法控制可检查状态：
-
-```cpp
-protected:
-    void setCheckable(bool checkable);
-    void setChecked(bool checked);
-```
-
-### 9.6 受保护虚函数
-
-所有子类**必须**实现：
-
-```cpp
-virtual void renderEvent(Renderer& renderer) = 0;
-virtual void resizeEvent(uint32_t width, uint32_t height) = 0;
-virtual void moveEvent(uint32_t x, uint32_t y) = 0;
-virtual void keyEvent(KeyEvent keyboard) = 0;
-virtual void mouseEvent(MouseEvent mouse) = 0;
-virtual void focusEvent(bool focus) = 0;
-virtual void enableEvent(bool enable) = 0;
-virtual void clickedEvent() = 0;
-```
-
-子类可用的额外受保护辅助函数：
-
-```cpp
-void callDrawEvent();
-void resizeWithoutCalledEvent(uint32_t width, uint32_t height);
-const Style& currentStyle(uint8_t* status = nullptr) const;
-```
-
----
-
-## 10. EventBus 类
-
-### 10.1 类简介
-
-事件总线，用于管理和分发 TUI 系统中的事件。
-
-### 10.2 事件类型
-
-#### AbstractEvent
-
-```cpp
-class AbstractEvent {
-public:
-    AbstractEvent(std::type_index type);
-    virtual ~AbstractEvent() = default;
-    size_t hash() const;
-};
-```
-
-#### UserInputEvent
-
-```cpp
-class UserInputEvent : public AbstractEvent {
-public:
-    UserInputEvent(InputEvent input_event);
-    virtual ~UserInputEvent() = default;
-    const InputEvent& inputEvent() const;
-};
-```
-
-#### RefreshRenderEvent
-
-```cpp
-class RefreshRenderEvent : public AbstractEvent {
-public:
-    RefreshRenderEvent();
-    virtual ~RefreshRenderEvent() = default;
-};
-```
-
-#### ResizeTermEvent
-
-```cpp
-class ResizeTermEvent : public AbstractEvent {
-public:
-    ResizeTermEvent(const Size& old_size, const Size& new_size);
-    virtual ~ResizeTermEvent() = default;
-    const Size& oldSize() const;
-    const Size& newSize() const;
-};
-```
-
-### 10.3 类型别名
-
-```cpp
-using Subscriber = std::function<void(const AbstractEvent&)>;
-using SubscriberMap = std::unordered_map<size_t, Subscriber>;
-using SubscriberID = size_t;
-```
-
-### 10.4 成员函数
-
-#### self
-
-```cpp
-static EventBus& self();
-```
-
-#### subscribe
-
-```cpp
-template <typename T>
-SubscriberID subscribe(const Subscriber& subscriber);
-template <typename T>
-SubscriberID subscribe(Subscriber&& subscriber);
-```
-- **返回值**: 用于取消订阅的订阅者 ID
-
-#### unsubscribe
-
-```cpp
-template <typename T>
-void unsubscribe(SubscriberID id);
-```
-
-#### publish
-
-```cpp
-template <typename T>
-void publish(SubscriberID id, AbstractEvent *event, size_t priority = 0);
-template <typename T>
-void publish(AbstractEvent *event, size_t priority = 0);
-```
-
-向特定订阅者（第一个重载）或所有类型为 `T` 的订阅者（第二个重载）发布事件。较高的 `priority` 值先执行。
-
-#### pollEvents / clear
-
-```cpp
-void pollEvents();
-void clear();
-```
-
----
-
-## 11. Application 类
-
-### 11.1 类简介
-
-TUI 程序的主应用类。拥有事件循环，管理所有注册的 `Object` 实例（控件和布局），并协调渲染。
-
-### 11.2 构造函数
-
-```cpp
-explicit Application();
-```
-
-默认构造函数。无 `argc` / `argv` — 参数处理由用户负责。
-
-### 11.3 析构函数
-
-```cpp
-virtual ~Application() = default;
-```
-
-### 11.4 成员函数
-
-#### run
-
-```cpp
-int run();
-```
-- **功能**: 运行应用程序主循环
-- **返回值**: 退出码（由 `exit()` 设置）
-
-#### exit
-
-```cpp
-void exit(int8_t exit_code = 0);
-```
-- **功能**: 请求应用程序以指定退出码终止
-- **参数**: `exit_code` — 退出状态（默认：`0`）
-
-#### setEnabledExitByKey / isEnabledExitByKey
-
-```cpp
-void setEnabledExitByKey(bool enabled);
-bool isEnabledExitByKey() const;
-```
-
-启用后，按下 `Ctrl+C` 或 `ESC` 将退出主循环。默认启用。
-
-#### setRefreshEnabled / isRefreshEnabled
-
-```cpp
-void setRefreshEnabled(bool enabled);
-bool isRefreshEnabled() const;
-```
-
-控制渲染器是否在每次循环迭代时刷新。
-
-#### Z-order 控制
-
-```cpp
-void setZOrder(const Object* object, uint32_t z_order);
-void setZOrder(uint32_t dst_order, uint32_t src_order);
-void setZOrder(const Object* dst_object, const Object* src_object);
-```
-
-| 重载 | 说明 |
-|------|------|
-| `(object, z_order)` | 将对象移动到指定 Z-order 位置 |
-| `(dst_order, src_order)` | 通过索引交换两个 Z-order 位置 |
-| `(dst_object, src_object)` | 交换两个对象的 Z-order |
-
-```cpp
-uint32_t zOrder() const;
-const Object* zOrderOf(uint32_t dst_order) const;
-```
-
-- `zOrder()` — 当前总 Z-order 数量
-- `zOrderOf(dst_order)` — 给定 Z-order 位置的对象（或 `nullptr`）
-
-#### count
-
-```cpp
-uint32_t count() const;
-```
-
-注册到应用程序的顶层 `Object` 实例数量。
-
----
-
-## 12. AbstractLayout 类
-
-### 12.1 类简介
-
-抽象布局基类，用于管理控件排列。继承自 `Object`。
-
-### 12.2 类型别名
-
-```cpp
-using WidgetIter = std::vector<AbstractWidget*>::iterator;
-using CWidgetIter = std::vector<AbstractWidget*>::const_iterator;
-```
-
-### 12.3 构造函数
-
-```cpp
-AbstractLayout(const std::string& name, std::type_index type_id, Object* parent = nullptr);
-```
-
-| 参数 | 说明 |
-|------|------|
-| `name` | 布局名称 |
-| `type_id` | 具体布局子类的 `std::type_index` |
-| `parent` | 父对象（可选） |
-
-### 12.4 析构函数
-
-```cpp
-virtual ~AbstractLayout() = default;
-```
-
-### 12.5 成员函数
-
-#### move
-
-```cpp
-void move(const Position& position);
-void move(uint32_t x, uint32_t y);
-```
-
-#### resize
-
-```cpp
-void resize(const Size& size);
-void resize(uint32_t w, uint32_t h);
-```
-
-#### setEnabled / setVisible
-
-```cpp
-void setEnabled(bool enabled);
-void setVisible(bool visible);
-```
-
-#### 控件管理
-
-```cpp
-bool appendWidget(AbstractWidget* widget);
-bool insertWidget(uint64_t index, AbstractWidget* widget);
-bool removeWidget(AbstractWidget* widget);
-bool removeWidget(uint64_t index);
-bool replaceWidget(uint64_t index, AbstractWidget* new_widget);
-bool replaceWidget(WidgetIter pos, AbstractWidget* new_widget);
-bool swapWidget(uint64_t index_1, uint64_t index_2);
-bool swapWidget(AbstractWidget* widget_1, AbstractWidget* widget_2);
-void clear();
-```
-
-所有控件修改函数成功返回 `true`。`remove`/`replace`/`swap` 同时提供基于指针和基于索引的重载。
-
-#### Position / Size / State 获取器
-
-```cpp
-[[nodiscard]] const Position& position() const;
-[[nodiscard]] const Size& size() const;
-[[nodiscard]] bool enabled() const;
-[[nodiscard]] bool visible() const;
-```
-
-#### 迭代器
-
-```cpp
-[[nodiscard]] WidgetIter begin();
-[[nodiscard]] WidgetIter end();
-[[nodiscard]] CWidgetIter cbegin() const;
-[[nodiscard]] CWidgetIter cend() const;
-```
-
-#### count / widget / indexOf
-
-```cpp
-[[nodiscard]] size_t count() const;
-[[nodiscard]] AbstractWidget* widget(size_t index) const;
-[[nodiscard]] uint64_t indexOf(const AbstractWidget* widget) const;
-```
-
-### 12.6 受保护虚函数
-
-```cpp
-virtual void renderEvent(Renderer& renderer) = 0;
-virtual void moveEvent(uint32_t x, uint32_t y) = 0;
-virtual void resizeEvent(uint32_t width, uint32_t height) = 0;
-```
-
----
-
-## 13. CurBlock 类
-
-### 13.1 类简介
-
-光标块控件。渲染为实心块，可作为光标指示器。继承自 `AbstractWidget`。
-
-### 13.2 构造函数
-
-```cpp
-explicit CurBlock(const std::string& name, Object* parent = nullptr);
-```
-
-| 参数 | 说明 |
-|------|------|
-| `name` | 控件名称 |
-| `parent` | 父对象（可选） |
-
-### 13.3 析构函数
-
-```cpp
-virtual ~CurBlock() = default;
-```
-
-该类故意保持极简 — 渲染行为完全由 `AbstractWidget` 中定义的受保护虚函数处理。
-
----
-
-## 14. Label 类
-
-### 14.1 类简介
-
-简单文本标签控件。继承自 `AbstractWidget`。
-
-### 14.2 构造函数
-
-```cpp
-explicit Label(const std::string& name, const Position& position, Object* parent = nullptr);
-explicit Label(const std::string& name, const Position& position, const Size& size, Object* parent = nullptr);
-```
-
-| 参数 | 说明 |
-|------|------|
-| `name` | 控件名称 |
-| `position` | 控件位置 |
-| `size` | 控件大小（第二个构造函数；否则默认自动尺寸） |
-| `parent` | 父对象（可选） |
-
-### 14.3 析构函数
-
-```cpp
-virtual ~Label() = default;
-```
-
-### 14.4 成员函数
-
-#### setText / text
-
-```cpp
-void setText(const std::string& text);
-[[nodiscard]] const std::string& text() const;
-```
-
-#### setAutoSizeEnabled / autoSizeEnabled
-
-```cpp
-void setAutoSizeEnabled(bool enabled);
-[[nodiscard]] bool autoSizeEnabled() const;
-```
-
-启用时（默认，且未提供显式 size 时），标签自动调整大小以适应文本。
-
-#### setAlignment / alignment
-
-```cpp
-void setAlignment(Alignment alignment);
-[[nodiscard]] Alignment alignment() const;
-```
-
-在控件分配区域内的对齐方式。
-
----
-
-## 15. Button 类
-
-### 15.1 类简介
-
-可点击按钮控件。继承自 `Label`。支持点击回调和可配置的默认激活键。
-
-### 15.2 构造函数
-
-```cpp
-Button(const std::string& name, const Position& position, Object* parent = nullptr);
-Button(const std::string& name, const Position& position, const Size& size, Object* parent = nullptr);
-```
-
-### 15.3 析构函数
-
-```cpp
-virtual ~Button() = default;
-```
-
-### 15.4 成员函数
-
-#### setEvent / unsetEvent
-
-```cpp
-void setEvent(const std::function<void(Button&)>& event);
-void unsetEvent();
-```
-
-设置或清除点击回调。回调接收被点击的 `Button` 的引用。
-
-#### setDefaultKeyEvent
-
-```cpp
-void setDefaultKeyEvent(const std::array<KeyEvent, 2>& key_events);
-```
-
-设置两个激活按钮的键盘快捷键。
-
-#### setDefaultKeys
-
-```cpp
-void setDefaultKeys(uint8_t key1, uint8_t key2 = KEY_NONE,
-                    SP_Keys sp_key1 = SP_KEY_NONE, SP_Keys sp_key2 = SP_KEY_NONE);
-```
-
-便捷重载 — 直接指定按键码和特殊键，无需构造 `KeyEvent` 对象。
-
----
-
-## 16. LineEdit 类
-
-### 16.1 类简介
-
-单行文本输入控件。继承自 `AbstractWidget`。
-
-### 16.2 EchoMode 枚举
-
-```cpp
-enum class EchoMode : uint8_t {
-    NoEcho,
-    Normal,
-    Password
-};
-```
-
-### 16.3 构造函数
-
-```cpp
-explicit LineEdit(const std::string& name, const Position& position, uint32_t width, Object* parent = nullptr);
-```
-
-### 16.4 析构函数
-
-```cpp
-virtual ~LineEdit() = default;
-```
-
-### 16.5 成员函数
-
-#### 文本操作
-
-```cpp
-void setText(const std::string& text);
-void setText(const char* text);
-void appendText(const char* text);
-void appendText(const std::string& text);
-void clear();
-```
-
-#### 长度约束
-
-```cpp
-void setMinimumLength(uint16_t size);
-void setMaximumLength(uint16_t size);
-[[nodiscard]] uint16_t minimumLength() const;
-[[nodiscard]] uint16_t maximumLength() const;
-```
-
-#### 占位符
-
-```cpp
-void setPlaceHolderText(const std::string& text);
-void setPlaceHolderText(const char* text);
-```
-
-#### 回显模式
-
-```cpp
-void setEchoMode(EchoMode mode);
-[[nodiscard]] EchoMode echoMode() const;
-
-void setEchoPassChar(const Char& ch);
-[[nodiscard]] const Char& echoPassChar() const;
-```
-
-设置 `EchoMode::Password` 时，`echoPassChar`（默认 `*`）替换每个字符用于显示。
-
-#### 文本对齐
-
-```cpp
-void setTextAlignment(TextAlignment alignment);
-[[nodiscard]] TextAlignment textAlignment() const;
-```
-
-#### text
-
-```cpp
-[[nodiscard]] const std::string& text() const;
-```
-
-当前输入值。
-
----
-
-## 17. Slider 类
-
-### 17.1 类简介
-
-交互式滑块控件。允许用户拖动或步进数值范围。继承自 `AbstractWidget`。
-
-### 17.2 构造函数
-
-```cpp
-explicit Slider(const std::string& name, const Position& position, uint8_t width, Object* parent = nullptr);
-```
-
-`width` 是显示列数（或行数，取决于方向）。
-
-### 17.3 析构函数
-
-```cpp
-virtual ~Slider() = default;
-```
-
-### 17.4 成员函数
-
-#### 方向 / 宽度
-
-```cpp
-void setOrientation(Orientation mode);
-[[nodiscard]] Orientation orientation() const;
-
-void setWidth(uint8_t width);
-[[nodiscard]] uint8_t width() const;
-```
-
-#### 范围 / 值
-
-```cpp
-void setMinimumValue(int value);
-void setMaximumValue(int value);
-void setValue(int value);
-void appendValue(int value);
-
-[[nodiscard]] int minimumValue() const;
-[[nodiscard]] int maximumValue() const;
-[[nodiscard]] int value() const;
-```
-
-#### 步长
-
-```cpp
-void setSingleStep(int value);
-void setPageStep(int value);
-
-[[nodiscard]] int singleStep() const;
-[[nodiscard]] int pageStep() const;
-```
-
-#### 反转
-
-```cpp
-void setInvertedEnabled(bool enable);
-[[nodiscard]] bool invertedEnabled() const;
-```
-
-启用时，滑块从相反方向填充。
-
-#### 事件回调
-
-```cpp
-void setEvent(const std::function<void(int)>& event);
-void unsetEvent();
-```
-
-值改变时回调接收当前整数值。
-
-#### 填充颜色
-
-```cpp
-void setFilledColor(const Color& fg_color, const Color& bg_color);
-[[nodiscard]] Color fgFilledColor() const;
-[[nodiscard]] Color bgFilledColor() const;
-```
-
----
-
-## 18. ProgressBar 类
-
-### 18.1 类简介
-
-非交互式进度指示器。继承自 `AbstractWidget`。与 `Slider` 不同，它不响应用户输入。
-
-### 18.2 构造函数
-
-```cpp
-explicit ProgressBar(const std::string& name, const Position& position, uint32_t width,
-                     Object* parent = nullptr);
-```
-
-### 18.3 析构函数
-
-```cpp
-virtual ~ProgressBar() = default;
-```
-
-### 18.4 成员函数
-
-#### 方向 / 宽度
-
-```cpp
-void setOrientation(Orientation mode);
-[[nodiscard]] Orientation orientation() const;
-
-void setWidth(uint8_t width);
-[[nodiscard]] uint8_t width() const;
-```
-
-#### 值
-
-```cpp
-void setValue(int value);
-void appendValue(int value);
-[[nodiscard]] int value() const;
-```
-
-#### 反转
-
-```cpp
-void setInvertedEnabled(bool enable);
-[[nodiscard]] bool invertedEnabled() const;
-```
-
-#### 填充颜色
-
-```cpp
-void setFilledColor(const Color& fg_color, const Color& bg_color);
-[[nodiscard]] Color fgFilledColor() const;
-[[nodiscard]] Color bgFilledColor() const;
-```
-
----
-
-## 19. ListView 类
-
-### 19.1 类简介
-
-可滚动列表控件。显示一组字符串，同时选中一项。继承自 `AbstractWidget`。
-
-### 19.2 构造函数
-
-```cpp
-explicit ListView(const std::string& name, const Position& position, const Size& size, Object* parent = nullptr);
-```
-
-### 19.3 析构函数
-
-```cpp
-virtual ~ListView() = default;
-```
-
-### 19.4 成员函数
-
-#### 项目操作
-
-```cpp
-void appendItem(const std::string& text);
-void appendItems(const std::vector<std::string>& items);
-void insertItem(int32_t index, const std::string& text);
-void popItem();
-void removeItems(int32_t index, int32_t count = 1);
-void clear();
-void setItem(int32_t index, const std::string& new_text);
-void swapItems(int32_t index1, int32_t index2);
-```
-
-#### 选择
-
-```cpp
-void setCurrentIndex(int32_t index);
-[[nodiscard]] int32_t currentIndex() const;
-```
-
-#### 查询
-
-```cpp
-[[nodiscard]] int32_t count() const;
-[[nodiscard]] std::string currentItem() const;
-[[nodiscard]] std::string itemAt(int32_t index) const;
-```
-
-#### 颜色
-
-```cpp
-void setSelectionColor(const Color& fg_color, const Color& bg_color);
-void setActiveColor(const Color& fg_color, const Color& bg_color);
-
-[[nodiscard]] Color bgSelectionColor() const;
-[[nodiscard]] Color fgSelectionColor() const;
-[[nodiscard]] Color bgActiveColor() const;
-[[nodiscard]] Color fgActiveColor() const;
-```
-
----
-
-## 20. 使用示例
-
-### 20.1 基本终端控制
-
 ```cpp
-#include "TUI/TUI.hpp"
-#include <iostream>
+#include "TUI/Terminal.hpp"
 
 int main() {
     using namespace Tiny::TUI;
@@ -2021,131 +1010,213 @@ int main() {
     Terminal::enterRawMode();
     Terminal::clearScreen();
 
+    // 使用 Terminal::xxx() 静态 API
     Terminal::setForegroundColor(Color::Green);
     Terminal::printLine("Hello, TUI!");
-    Terminal::reset();
 
+    // 格式化输出
     Terminal::printFormat("Screen size: {}x{}\n",
         Terminal::screenSize().width,
         Terminal::screenSize().height);
 
-    Terminal::moveCursor(5, 10);
-    Terminal::print("Position (5, 10)");
-
-    Terminal::printLine("\nPress any key...");
-    SP_Keys sp_key;
-    uint8_t key = Terminal::getKey(&sp_key);
-
-    Terminal::printFormat("Key: {} ({})",
-        getKeyName(key, sp_key),
-        (int)key);
+    // 流式输出
+    Terminal::print() << fg(Color::Cyan) << bold()
+                      << "位置 (5, 10)" << reset();
 
     Terminal::leaveRawMode();
     return 0;
 }
 ```
 
-### 20.2 Slider 控件
+### 11.2 键盘输入处理
 
 ```cpp
-#include "TUI/TUI.hpp"
+#include "TUI/Terminal.hpp"
 
 int main() {
     using namespace Tiny::TUI;
 
-    Application app;
+    Terminal::enterRawMode();
 
-    auto* slider = new Slider("volume", {2, 2}, 40);
-    slider->setMinimumValue(0);
-    slider->setMaximumValue(100);
-    slider->setValue(50);
-    slider->setEvent([](int v) {
-        Terminal::printError("Value changed: {}\n", v);
-    });
+    Terminal::printLine("Press ESC to exit, any key to see info...");
+    while (true) {
+        uint8_t sp_key;
+        uint8_t key = Terminal::getKey(&sp_key);
 
-    return app.run();
+        if (KEY_CANCEL(key) && sp_key == SP_KEY_NONE) break;
+
+        Terminal::printFormat(
+            "Key: {} (code={}, sp={})\n",
+            getKeyName(key, sp_key), (int)key, (int)sp_key
+        );
+    }
+
+    Terminal::leaveRawMode();
+    return 0;
 }
 ```
 
-### 20.3 Button 与快捷键
+### 11.3 InputEvent 轮询
 
 ```cpp
-using namespace Tiny::TUI;
+#include "TUI/Terminal.hpp"
 
-auto* ok_btn = new Button("ok", {4, 4}, Size{10, 1});
-ok_btn->setText(" OK ");
-ok_btn->setDefaultKeys(KEY_CR, KEY_NONE, SP_KEY_NONE, SP_KEY_NONE);
-ok_btn->setEvent([](Button& b) {
-    Terminal::printError("Clicked: {}\n", b.objectName());
-});
+int main() {
+    using namespace Tiny::TUI;
+    Terminal::enterRawMode();
+    Terminal::setMouseEnabled(true);
+
+    while (true) {
+        auto ev = Terminal::getInput(50);  // 每 50ms 轮询
+
+        if (ev.type == InputEvent::None) continue;
+
+        if (ev.type == InputEvent::Keyboard) {
+            if (KEY_CANCEL(ev.input.keyboard.key)) break;
+            Terminal::printFormat("Keyboard: {} (press={})\n",
+                getKeyName(ev.input.keyboard.key, ev.input.keyboard.sp_key),
+                ev.input.keyboard.is_pressed ? "down" : "up");
+        }
+        else if (ev.type == InputEvent::Mouse) {
+            Terminal::printFormat("Mouse at ({},{}) button={} pressed={}\n",
+                ev.input.mouse.position.row, ev.input.mouse.position.column,
+                (int)ev.input.mouse.button, ev.input.mouse.is_pressed);
+        }
+    }
+
+    Terminal::leaveRawMode();
+    return 0;
+}
 ```
 
-### 20.4 LineEdit 密码模式
+### 11.4 TermBuffer 双缓冲渲染
 
 ```cpp
-using namespace Tiny::TUI;
+#include "TUI/Terminal.hpp"
+#include "TUI/Renderer.hpp"
 
-auto* password = new LineEdit("pwd", {6, 4}, 30);
-password->setEchoMode(LineEdit::EchoMode::Password);
-password->setPlaceHolderText("Enter password");
-password->setMaximumLength(32);
+int main() {
+    using namespace Tiny::TUI;
+
+    Terminal::enterRawMode();
+    Terminal::clearScreen();
+
+    auto& buf = TermBuffer::self();
+
+    // 填充背景
+    TermStyle bg_style;
+    bg_style.colors.color.bg = Color::Blue;
+    buf.fillScreen(bg_style);
+
+    // 绘制边框
+    Border border;
+    border.makeRect();  // 使用 Unicode 实线
+    buf.drawBorder({2, 2}, {10, 30}, border);
+
+    // 绘制标题
+    TermStyle title_style;
+    title_style.colors.color.fg = Color::White;
+    title_style.property = TermStyle::Property::Bolder;
+    buf.drawString({4, 4}, "Hello, TermBuffer!", title_style);
+
+    // 绘制 RGB 彩色文本
+    TermStyle rgb_style;
+    rgb_style.used_rgb = true;
+    rgb_style.colors.rgb.fg = RGB(255, 128, 0);  // 橙色
+    buf.drawString({6, 4}, "RGB 真彩色支持", rgb_style);
+
+    // 刷新到终端
+    buf.present();
+
+    // 等待按键
+    Terminal::getKey();
+
+    Terminal::leaveRawMode();
+    return 0;
+}
+```
+
+### 11.5 终端尺寸自适应
+
+```cpp
+#include "TUI/Renderer.hpp"
+
+int main() {
+    auto& buf = Tiny::TUI::TermBuffer::self();
+
+    buf.setResizeEvent([](Tiny::TUI::TermBuffer& buffer) {
+        // 终端尺寸改变时重绘
+        buffer.clear();
+        auto sz = buffer.screenSize();
+        buffer.fillScreen();
+        buffer.drawString({0, 0}, "Screen: {}x{}",
+            Tiny::TUI::Color::Default, sz.height, sz.width);
+        buffer.present();
+    });
+
+    // 主循环（略）
+    return 0;
+}
 ```
 
 ---
 
-## 21. 注意事项
+## 12. 注意事项
 
-### 21.1 原始模式
+### 12.1 原始模式规范
 
-- 进入原始模式后，终端不会自动处理输入输出
-- 必须手动处理回车、退格等按键
-- 程序退出前必须调用 `leaveRawMode()`
-- 建议使用 RAII 模式确保恢复终端状态
+- 进入原始模式后：
+  - 终端**不会自动**处理回显、换行、信号
+  - 退格键不会自动删除，需要自行处理
+  - Ctrl+C 不会触发 SIGINT
+  - 必须处理 ESC 序列（F1~F12、方向键等发送多字节序列）
+- **退出前务必调用 `leaveRawMode()`**，否则终端会卡在原始状态
+- 建议在程序入口设置 `atexit(Terminal::leaveRawMode)` 作为兜底
 
-### 21.2 终端兼容性
+### 12.2 终端兼容性
 
 - 需要支持 ANSI 转义序列的终端
-- Windows 10+、现代 Linux 终端、macOS Terminal 均支持
-- Windows 7/8 可能需要启用虚拟终端处理
+- **Windows**: Windows 10+ 默认启用虚拟终端处理
+- **Linux**: Xterm、GNOME Terminal、Konsole、Alacritty 等主流终端
+- **macOS**: Terminal.app、iTerm2
+- Windows 7/8 可能需要通过 SetConsoleMode 手动启用 `ENABLE_VIRTUAL_TERMINAL_PROCESSING`
 
-### 21.3 渲染器使用
+### 12.3 原始模式 vs 非原始模式
 
-- 使用双缓冲机制，先绘制到缓冲区
-- 调用 `present()` 才实际输出到屏幕
-- 调用 `clear()` 清空前缓冲区以便重新绘制
+| 场景 | 建议 |
+|------|------|
+| 简单命令行输出、格式化打印 | 直接 `Terminal::print()` / `printLine()` 即可 |
+| 实时按键、方向键、鼠标事件 | 必须先 `enterRawMode()`，使用 `getKey()` / `getInput()` |
+| 接收换行结束的单行输入 | 非原始模式下直接 `Terminal::readLine()` |
+| 全屏 UI、光标精确定位 | 进入原始模式后使用 `TermBuffer` |
 
-### 21.4 `Application` 与直接使用 `Renderer`
+### 12.4 TermBuffer 渲染性能
 
-- 基于控件的 UI 应使用 `Application::run()` — 它处理主循环、输入分发和渲染
-- 简单的非控件程序或自定义渲染器适合直接使用 `Renderer::self()`
+- `TermBuffer` 使用双缓冲，`present()` 时只输出**变化的单元格**（脏标记）
+- 大量绘制时先 `clear()` → 批量 `set()` / `fill()` → `present()`
+- 每帧都 `fillScreen()` 会消除脏标记优势，尽量只更新变化区域
+- 多线程下 `present()` 内部有互斥锁，调用线程安全
 
-### 21.5 Object 层级
+### 12.5 UTF-8 与显示宽度
 
-```
-Object                          ← name, parent/children, type info
-├── AbstractWidget              ← position, size, styles, checkable, mouse tracing
-│   ├── CurBlock
-│   ├── Label
-│   │   └── Button
-│   ├── LineEdit
-│   ├── Slider
-│   ├── ProgressBar
-│   └── ListView
-└── AbstractLayout              ← manages a list of AbstractWidget children
-```
+- `calcStrDisplayWidth` / `subUTF8` / `drawString` 都基于**显示列数**，不是字节数
+- 处理 CJK 字符时用 `U8Code` 命名空间，不要自己数字节
+- `Utf8Char::displayLength()` 返回 1 或 2，适合布局计算
 
-### 21.6 已弃用符号
+### 12.6 已弃用符号
 
-| 符号 | 替代方案 | 移除版本 |
-|------|----------|----------|
-| `Renderer::Style` typedef | `Tiny::TUI::Style` | v0.3.0 |
-| `Renderer::Corner` typedef | `Tiny::TUI::Corner` | v0.3.0 |
-| `Tiny::Code` 命名空间 | `Tiny::U8Code` | v0.3.0 |
-| `AbstractWidget::draw()` | 受保护的 `callDrawEvent()` | v0.3.0 |
-| `Renderer::setResizeEvent()` | `EventBus::subscribe<ResizeTermEvent>()` | v1.4.0 |
+| 符号 | 状态 | 替代 |
+|------|------|------|
+| `Tiny::Code` 命名空间 | 不存在 | — |
+| `Renderer::Style` | 不存在 | `TermStyle` |
+| `Renderer::Corner` | 不存在 | `Border` |
+| `Alignment` / `TextAlignment` / `SizePolicy` / `Orientation` | 不存在 | — |
+| `Object` / `AbstractWidget` / `Application` / `EventBus` | 不存在 | — |
+| `CurBlock` / `Label` / `Button` / `LineEdit` / `Slider` / `ProgressBar` / `ListView` | 不存在 | — |
+| `AbstractLayout` | 不存在 | — |
 
 ---
 
-## 22. 如何在 Linux 控制台下使用 GPM 库
+## 13. 如何在 Linux 控制台下使用 GPM 库
 
-见文章 [GPM_In_Linux.md](GPM_In_Linux.md)，介绍了如何在 Linux 无桌面环境下使用 GPM 库以解决 TTY 模式下的鼠标事件处理问题。
+见配套文档 [GPM_In_Linux.md](GPM_In_Linux.md)，介绍如何在 Linux 无桌面环境下通过 `TINY_CPP_USE_GPM` 宏启用 GPM 鼠标事件支持。

@@ -1,4 +1,4 @@
-# Events Module - Event Class
+# Events Module
 
 Namespace: `Tiny::EV`
 
@@ -6,29 +6,22 @@ Namespace: `Tiny::EV`
 
 ## Table of Contents
 
-1. [Class Overview](#1-class-overview)
+1. [Module Overview](#1-module-overview)
 2. [Header File](#2-header-file)
-3. [Constructors](#3-constructors)
-4. [Destructor](#4-destructor)
-5. [Assignment Operator](#5-assignment-operator)
-6. [Member Functions](#6-member-functions)
-7. [EventsMap Class](#7-eventsmap-class)
-8. [Usage Examples](#8-usage-examples)
-9. [Notes](#9-notes)
+3. [SubEvent Class](#3-subevent-class)
+4. [SubEventsMap Class](#4-subeventsmap-class)
+5. [EventBus Class](#5-eventbus-class)
+6. [Usage Examples](#6-usage-examples)
+7. [Notes](#7-notes)
 
 ---
 
-## 1. Class Overview
+## 1. Module Overview
 
-The `Event` class provides asynchronous event management functionality, supporting conditional triggering, timed delays, and repeat execution count control. It uses an independent thread internally to execute the event loop, suitable for scheduled tasks, background processing, and other scenarios.
+The `Events` module provides two independent event systems:
 
-### Core Features
-
-- **Conditional Triggering**: Supports custom condition functions that execute only when conditions are met
-- **Timed Execution**: Configurable execution interval (milliseconds)
-- **Repeat Control**: Supports setting execution count, 0 means infinite loop
-- **Thread Safety**: Uses atomic variables to control running state
-- **Exception Handling**: Automatically catches and reports exceptions in callbacks
+- **SubEvent/SubEventsMap**: Lightweight scheduled event management with conditional triggering, timed delays, repeat execution, and thread-based event loops.
+- **EventBus**: A pub/sub event bus supporting type-based subscriptions, priority ordering, and decoupled publish/subscribe workflows.
 
 ---
 
@@ -45,14 +38,28 @@ The `Event` class provides asynchronous event management functionality, supporti
 
 ---
 
-## 3. Constructors
+## 3. SubEvent Class
 
-### 3.1 Constructor with Condition
+### 3.1 Class Overview
+
+The `SubEvent` class provides asynchronous scheduled event management, supporting conditional triggering, timed delays, and repeat execution count control. It uses an independent thread internally to execute the event loop, suitable for scheduled tasks, background processing, and other scenarios.
+
+### Core Features
+
+- **Conditional Triggering**: Supports custom condition functions that execute only when conditions are met
+- **Timed Execution**: Configurable execution interval (milliseconds)
+- **Repeat Control**: Supports setting execution count, 0 means infinite loop
+- **Thread Safety**: Uses atomic variables to control running state
+- **Exception Handling**: Automatically catches and reports exceptions in callbacks
+
+### 3.2 Constructors
+
+#### 3.2.1 Constructor with Condition
 
 ```cpp
-Event(uint32_t id, std::string name,
-      const std::function<bool()>& condition,
-      const std::function<void(const std::atomic<bool>&)>& event);
+SubEvent(uint32_t id, std::string name,
+         const std::function<bool()>& condition,
+         const std::function<void(const std::atomic<bool>&)>& event);
 ```
 
 | Parameter | Type | Description | Nullable |
@@ -64,11 +71,11 @@ Event(uint32_t id, std::string name,
 
 **Description**: The `event` callback is executed when `condition` returns `true`.
 
-### 3.2 Constructor without Condition
+#### 3.2.2 Constructor without Condition
 
 ```cpp
-Event(uint32_t id, std::string name,
-      const std::function<void(const std::atomic<bool>&)>& event);
+SubEvent(uint32_t id, std::string name,
+         const std::function<void(const std::atomic<bool>&)>& event);
 ```
 
 | Parameter | Type | Description | Nullable |
@@ -79,10 +86,10 @@ Event(uint32_t id, std::string name,
 
 **Description**: Condition defaults to `[] { return true; }`, meaning always execute.
 
-### 3.3 Empty Event Constructor
+#### 3.2.3 Empty SubEvent Constructor
 
 ```cpp
-Event(uint32_t id, std::string name);
+SubEvent(uint32_t id, std::string name);
 ```
 
 | Parameter | Type | Description | Nullable |
@@ -92,20 +99,18 @@ Event(uint32_t id, std::string name);
 
 **Description**: Only sets ID and name, `setCondition()` and `setEvent()` must be called later to set callbacks.
 
-### 3.4 Copy Constructor
+#### 3.2.4 Copy Constructor
 
 ```cpp
-Event(const Event& other);
+SubEvent(const SubEvent& other);
 ```
 
 **Description**: Copies all properties of the source object, but resets the execution counter, does not copy thread state.
 
----
-
-## 4. Destructor
+### 3.3 Destructor
 
 ```cpp
-virtual ~Event();
+virtual ~SubEvent();
 ```
 
 **Behavior**:
@@ -113,12 +118,10 @@ virtual ~Event();
 - Waits for the event thread to finish (join)
 - Releases thread resources
 
----
-
-## 5. Assignment Operator
+### 3.4 Assignment Operator
 
 ```cpp
-Event& operator=(const Event& other);
+SubEvent& operator=(const SubEvent& other);
 ```
 
 **Behavior**:
@@ -129,13 +132,11 @@ Event& operator=(const Event& other);
 
 **Return Value**: Reference to self
 
----
+### 3.5 Member Functions
 
-## 6. Member Functions
+#### Setter Functions
 
-### 6.1 Setter Functions
-
-#### setID
+##### setID
 
 ```cpp
 void setID(uint32_t id);
@@ -144,7 +145,7 @@ void setID(uint32_t id);
 - **Parameter**: `id` - New identifier
 - **Return Value**: None
 
-#### setName
+##### setName
 
 ```cpp
 void setName(const std::string& name);
@@ -153,7 +154,7 @@ void setName(const std::string& name);
 - **Parameter**: `name` - New name
 - **Return Value**: None
 
-#### setDelayMS
+##### setDelayMS
 
 ```cpp
 void setDelayMS(uint32_t delay);
@@ -163,7 +164,7 @@ void setDelayMS(uint32_t delay);
 - **Return Value**: None
 - **Notes**: Modifications take effect immediately while event is running
 
-#### setRepeatCount
+##### setRepeatCount
 
 ```cpp
 void setRepeatCount(uint32_t count);
@@ -173,7 +174,7 @@ void setRepeatCount(uint32_t count);
 - **Return Value**: None
 - **Default Value**: 1 (execute once)
 
-#### setCondition
+##### setCondition
 
 ```cpp
 void setCondition(const std::function<bool()>& condition);
@@ -183,7 +184,7 @@ void setCondition(const std::function<bool()>& condition);
 - **Return Value**: None
 - **Default Condition**: `[] { return true; }`
 
-#### setAllowedFailedEnabled
+##### setAllowedFailedEnabled
 
 ```cpp
 void setAllowedFailedEnabled(bool enabled);
@@ -193,7 +194,7 @@ void setAllowedFailedEnabled(bool enabled);
 - **Return Value**: None
 - **Default Value**: `true` (failed executions are allowed by default)
 
-#### setEvent
+##### setEvent
 
 ```cpp
 void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
@@ -202,9 +203,11 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 - **Parameter**: `callback` - Event execution body, receives running state reference
 - **Return Value**: None
 
-### 6.2 Query Functions
+#### Query Functions
 
-#### eventID
+All query functions are marked `[[nodiscard]]`.
+
+##### eventID
 
 ```cpp
 [[nodiscard]] uint32_t eventID() const;
@@ -212,7 +215,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 - **Function**: Get event ID
 - **Return Value**: Event identifier
 
-#### eventName
+##### eventName
 
 ```cpp
 [[nodiscard]] const std::string& eventName() const;
@@ -220,7 +223,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 - **Function**: Get event name
 - **Return Value**: Constant reference to event name
 
-#### eventDelayMS
+##### eventDelayMS
 
 ```cpp
 [[nodiscard]] uint32_t eventDelayMS() const;
@@ -228,7 +231,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 - **Function**: Get execution delay
 - **Return Value**: Delay in milliseconds
 
-#### eventRepeatCount
+##### eventRepeatCount
 
 ```cpp
 [[nodiscard]] uint32_t eventRepeatCount() const;
@@ -236,7 +239,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 - **Function**: Get set repeat count
 - **Return Value**: Repeat count (0 means infinite)
 
-#### executionCount
+##### executionCount
 
 ```cpp
 [[nodiscard]] uint32_t executionCount() const;
@@ -244,7 +247,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 - **Function**: Get the number of times the event has been executed
 - **Return Value**: Execution count
 
-#### allowedFailedEnabled
+##### allowedFailedEnabled
 
 ```cpp
 [[nodiscard]] bool allowedFailedEnabled() const;
@@ -252,7 +255,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 - **Function**: Check if failed executions are allowed
 - **Return Value**: `true` means failed executions are allowed
 
-#### isRunning
+##### isRunning
 
 ```cpp
 [[nodiscard]] bool isRunning() const;
@@ -260,7 +263,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 - **Function**: Check if event is running
 - **Return Value**: `true` means running
 
-#### hasEvent
+##### hasEvent
 
 ```cpp
 [[nodiscard]] bool hasEvent() const;
@@ -268,9 +271,9 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 - **Function**: Check if event callback is set
 - **Return Value**: `true` means callback is set
 
-### 6.3 Control Functions
+#### Control Functions
 
-#### run
+##### run
 
 ```cpp
 void run();
@@ -294,7 +297,7 @@ void run();
    - Wait for delay time
    - Check repeat count
 
-#### stop
+##### stop
 
 ```cpp
 void stop();
@@ -305,32 +308,32 @@ void stop();
 
 ---
 
-## 7. EventsMap Class
+## 4. SubEventsMap Class
 
-The `EventsMap` class manages multiple `Event` objects by their IDs.
+The `SubEventsMap` class manages multiple `SubEvent` objects by their IDs.
 
-### 7.1 Type Definitions
+### 4.1 Type Definitions
 
 ```cpp
-using constIter = std::unordered_map<size_t, Event>::const_iterator;
+using constIter = std::unordered_map<size_t, SubEvent>::const_iterator;
 ```
 
-### 7.2 Constructors and Destructor
+### 4.2 Constructors and Destructor
 
 ```cpp
-EventsMap();
-~EventsMap();
+SubEventsMap();
+~SubEventsMap();
 ```
 
 **Destructor Behavior**:
 - Automatically calls `waitAllEvents()` before destruction.
 
-### 7.3 Event Management
+### 4.3 Event Management
 
 #### execEvent
 
 ```cpp
-bool execEvent(const Event& event);
+bool execEvent(const SubEvent& event);
 bool execEvent(size_t event_id);
 ```
 - **Function**: Add and run an event, or run an existing event by ID
@@ -339,7 +342,7 @@ bool execEvent(size_t event_id);
 #### addEvent
 
 ```cpp
-bool addEvent(const Event& event);
+bool addEvent(const SubEvent& event);
 ```
 - **Function**: Add an event without running it
 - **Return Value**: `true` means success (ID not duplicate)
@@ -360,7 +363,7 @@ bool removeAllFreeEvents();
 - **Function**: Remove all events that are not currently running
 - **Return Value**: `true`
 
-### 7.4 Control Functions
+### 4.4 Control Functions
 
 #### stopEvent
 
@@ -390,7 +393,7 @@ void waitAllEvents();
 ```
 - **Function**: Stop and wait for all events to finish
 
-### 7.5 Setter Functions
+### 4.5 Setter Functions
 
 #### setConditionByID
 
@@ -425,7 +428,7 @@ bool setAllowedFailedEnabledByID(size_t event_id, bool enabled);
 - **Function**: Modify event properties by ID
 - **Return Value**: `true` means the event exists and was updated
 
-### 7.6 Query Functions
+### 4.6 Query Functions
 
 #### exist
 
@@ -438,10 +441,10 @@ bool exist(size_t event_id) const;
 #### event
 
 ```cpp
-const Event& event(size_t event_id) const;
+const SubEvent& event(size_t event_id) const;
 ```
 - **Function**: Get event by ID
-- **Return Value**: Event reference
+- **Return Value**: SubEvent reference
 - **Exception**: Throws if ID does not exist
 
 #### size
@@ -458,7 +461,7 @@ std::vector<size_t> eventIDList() const;
 ```
 - **Function**: Get a list of all event IDs
 
-### 7.7 Iterators
+### 4.7 Iterators
 
 ```cpp
 constIter cbegin() const;
@@ -468,9 +471,189 @@ constIter cend() const;
 
 ---
 
-## 8. Usage Examples
+## 5. EventBus Class
 
-### 8.1 Basic Timer
+The `EventBus` is a lightweight pub/sub event bus that enables decoupled communication between components. Subscribers register interest in specific event types (via template type parameter), and publishers dispatch events that are delivered to all matching subscribers.
+
+### 5.1 Type Definitions
+
+```cpp
+using Subscriber = std::function<void(const AbstractEvent&)>;
+using SubscriberMap = std::unordered_map<size_t, Subscriber>;
+using SubscriberID = size_t;
+```
+
+### 5.2 AbstractEvent Class
+
+```cpp
+class AbstractEvent {
+public:
+    AbstractEvent(std::type_index type);
+    virtual ~AbstractEvent() = default;
+    size_t hash() const;
+private:
+    size_t _type_hash;
+};
+```
+
+`AbstractEvent` is the base class for all events published through `EventBus`. It stores a hash of the event type (`typeid(T).hash_code()`) used internally to route events to the correct subscribers.
+
+**Typical usage**: Derive your own event types from `AbstractEvent`, passing `typeid` to the base constructor:
+
+```cpp
+struct MyEvent : public Tiny::EV::AbstractEvent {
+    int value;
+    std::string message;
+    MyEvent() : AbstractEvent(typeid(MyEvent)) {}
+};
+```
+
+### 5.3 EventBus API
+
+#### Singleton Access
+
+```cpp
+static EventBus& self();
+```
+- **Function**: Get the global `EventBus` singleton instance
+- **Return Value**: Reference to the singleton
+
+#### Destructor
+
+```cpp
+virtual ~EventBus();
+```
+
+#### subscribe
+
+```cpp
+template <typename T>
+SubscriberID subscribe(const Subscriber& subscriber);
+
+template <typename T>
+SubscriberID subscribe(Subscriber&& subscriber);
+```
+
+- **Function**: Register a subscriber for event type `T`
+- **Template Parameter**: `T` - The event type to subscribe to (must derive from `AbstractEvent`)
+- **Parameter**: `subscriber` - Callable invoked when an event of type `T` is published
+- **Return Value**: A `SubscriberID` that can be used later to unsubscribe
+
+#### unsubscribe
+
+```cpp
+template <typename T>
+void unsubscribe(SubscriberID id);
+```
+
+- **Function**: Remove a previously registered subscriber for event type `T`
+- **Template Parameter**: `T` - The event type
+- **Parameter**: `id` - The `SubscriberID` returned from `subscribe`
+
+#### publish
+
+```cpp
+template <typename T>
+void publish(AbstractEvent *event, size_t priority = 0);
+
+template <typename T>
+void publish(SubscriberID id, AbstractEvent *event, size_t priority = 0);
+```
+
+- **Function**: Publish an event to subscribers of type `T`
+- **Template Parameter**: `T` - The event type (used to look up subscribers)
+- **Parameters**:
+  - `event` - Pointer to the event object (the bus does not take ownership)
+  - `id` (overload 2) - Target only a specific subscriber by ID
+  - `priority` - Execution priority (higher values run first, sorted descending)
+- **Return Value**: None
+
+**Priority ordering**: All queued events are sorted by `priority` (descending) before being dispatched.
+
+#### pollEvents
+
+```cpp
+void pollEvents();
+```
+
+- **Function**: Dispatch all queued events to their subscribers
+- **Note**: Call this regularly from your main loop to process published events.
+
+#### clear
+
+```cpp
+void clear();
+```
+
+- **Function**: Remove all registered subscribers and clear the event queue
+
+### 5.4 Event Bus Usage Example
+
+```cpp
+#include "Events/Events.hpp"
+#include <iostream>
+
+// Define custom events
+struct LoginEvent : public Tiny::EV::AbstractEvent {
+    std::string username;
+    LoginEvent() : AbstractEvent(typeid(LoginEvent)) {}
+};
+
+struct LogoutEvent : public Tiny::EV::AbstractEvent {
+    LogoutEvent() : AbstractEvent(typeid(LogoutEvent)) {}
+};
+
+int main() {
+    using namespace Tiny::EV;
+
+    // Get singleton
+    auto& bus = EventBus::self();
+
+    // Subscribe to LoginEvent
+    SubscriberID loginSub = bus.subscribe<LoginEvent>([](const AbstractEvent& e) {
+        // Cast to concrete event type
+        auto& evt = static_cast<const LoginEvent&>(e);
+        std::cout << "User logged in: " << evt.username << std::endl;
+    });
+
+    // Subscribe with priority (runs before default-priority subscribers)
+    bus.subscribe<LoginEvent>([](const AbstractEvent& e) {
+        std::cout << "[High priority] Processing login..." << std::endl;
+    });
+
+    // Publish an event
+    LoginEvent login;
+    login.username = "Alice";
+    bus.publish<LoginEvent>(&login);
+
+    // Dispatch queued events
+    bus.pollEvents();
+
+    // Unsubscribe
+    bus.unsubscribe<LoginEvent>(loginSub);
+
+    // Clear all subscribers
+    bus.clear();
+
+    return 0;
+}
+```
+
+**Workflow**:
+1. Derive custom event types from `AbstractEvent`, passing `typeid(YourType)` to the base constructor.
+2. Call `EventBus::self()` to obtain the global singleton.
+3. Use `subscribe<T>(...)` to register handlers for a specific event type. Save the returned `SubscriberID` if you may want to unsubscribe later.
+4. Use `publish<T>(&event, priority)` to dispatch events. Events are queued and sorted by priority (higher first).
+5. Call `pollEvents()` from your main loop to actually deliver events to subscribers.
+6. Use `unsubscribe<T>(id)` to remove a specific subscriber, or `clear()` to wipe everything.
+
+**Priority ordering**: `publish` places the event into a run queue sorted by descending priority. Subscribers with higher priority values execute first when `pollEvents()` is called.
+
+---
+
+## 6. Usage Examples
+
+### 6.1 Basic Timer (SubEvent)
 
 ```cpp
 #include "Events/Events.hpp"
@@ -478,7 +661,7 @@ constIter cend() const;
 
 int main() {
     // Create timer event (execute once per second, 5 times total)
-    Tiny::EV::Event timer(1, "Timer",
+    Tiny::EV::SubEvent timer(1, "Timer",
         [] { return true; },  // Condition: always execute
         [](const std::atomic<bool>& running) {
             if (running) {
@@ -498,7 +681,7 @@ int main() {
 }
 ```
 
-### 8.2 Conditional Event
+### 6.2 Conditional SubEvent
 
 ```cpp
 #include "Events/Events.hpp"
@@ -508,7 +691,7 @@ int main() {
 std::atomic<bool> shouldRun{false};
 
 int main() {
-    Tiny::EV::Event conditionalEvent(2, "Conditional",
+    Tiny::EV::SubEvent conditionalEvent(2, "Conditional",
         [] { return shouldRun.load(); },  // Condition: shouldRun is true
         [](const std::atomic<bool>& running) {
             std::cout << "Condition met, executing!" << std::endl;
@@ -531,7 +714,7 @@ int main() {
 }
 ```
 
-### 8.3 Delayed Initialization Event
+### 6.3 Delayed Initialization (SubEvent)
 
 ```cpp
 #include "Events/Events.hpp"
@@ -539,7 +722,7 @@ int main() {
 
 int main() {
     // Create empty event first
-    Tiny::EV::Event delayedEvent(3, "Delayed");
+    Tiny::EV::SubEvent delayedEvent(3, "Delayed");
     
     // Set callback later
     int counter = 0;
@@ -562,29 +745,30 @@ int main() {
 }
 ```
 
-### 8.4 Multiple Event Management
+### 6.4 Multiple Event Management (SubEventsMap)
 
 ```cpp
 #include "Events/Events.hpp"
 #include <iostream>
-#include <vector>
 
 int main() {
-    std::vector<Tiny::EV::Event> events;
+    Tiny::EV::SubEventsMap manager;
     
-    // Create multiple timers
+    // Add multiple timers
     for (int i = 0; i < 3; ++i) {
-        events.emplace_back(i, "Timer" + std::to_string(i));
-        events[i].setDelayMS(1000 * (i + 1));
-        events[i].setRepeatCount(3);
-        events[i].setEvent([i](const std::atomic<bool>&) {
+        Tiny::EV::SubEvent evt(i, "Timer" + std::to_string(i));
+        evt.setDelayMS(1000 * (i + 1));
+        evt.setRepeatCount(3);
+        evt.setEvent([i](const std::atomic<bool>&) {
             std::cout << "Event " << i << " triggered!" << std::endl;
         });
-        events[i].run();
+        manager.execEvent(evt);
     }
     
     // Wait for all events to complete
     std::this_thread::sleep_for(std::chrono::seconds(10));
+    
+    manager.waitAllEvents();
     
     return 0;
 }
@@ -592,39 +776,45 @@ int main() {
 
 ---
 
-## 9. Notes
+## 7. Notes
 
-### 9.1 Thread Safety
+### 7.1 Thread Safety
 
-- `Event` class member functions are not thread-safe
+- `SubEvent` class member functions are not thread-safe
 - Do not modify event properties in the event callback
 - Use atomic variables or mutexes to protect shared data
 
-### 9.2 Exception Handling
+### 7.2 Exception Handling
 
 Exceptions in event callbacks are caught and output to stderr:
 
 ```cpp
-Event event(1, "Test", [](const std::atomic<bool>&) {
+Tiny::EV::SubEvent event(1, "Test", [](const std::atomic<bool>&) {
     throw std::runtime_error("Error!");
 });
-// Output: "Tiny::Event: An error has occurred: Error!"
+// Output: "Tiny::SubEvent: An error has occurred: Error!"
 ```
 
-### 9.3 Stopping Events
+### 7.3 Stopping Events
 
 - `stop()` only sets the stop flag, does not forcefully terminate the thread
 - Event exits on next loop check
 - If event is executing callback, waits for callback completion
 
-### 9.4 Resource Management
+### 7.4 Resource Management
 
 - Destructor automatically calls `stop()` and waits for thread completion
 - Avoid destroying event objects while event is running
 - When using smart pointers to manage event objects, ensure sufficient lifetime
 
-### 9.5 Delay Settings
+### 7.5 Delay Settings
 
 - `setDelayMS()` can be modified while event is running
 - Changes take effect on next wait
 - Minimum delay is affected by system scheduling, should not be set too small (< 10ms)
+
+### 7.6 EventBus Ownership
+
+- `EventBus::publish` takes a raw pointer to the event; the bus does **not** own or free the event. Callers must ensure the event outlives `pollEvents()`.
+- `pollEvents()` must be called from your main (or any) thread to deliver queued events; `publish` alone only queues them.
+- Priority values are compared with `>` (higher first).

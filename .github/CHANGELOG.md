@@ -80,7 +80,7 @@
 - **TUI 模块**
     - 原有 Widget 组件（`LineEdit`、`Slider`、`ProgressBar`、`ListView`）及 `StyleList` 类型均已移除；可能于新项目中以不同形态重现。
 - **Net 模块**
-    - `Channel`、`EventLoop` 及原 `SocketAdv.hpp` 中的大部分成员已移除，仅保留 `Socket` 相关类与 `Tiny::Net::Advanced` 命名空间。
+    - `Channel`、`EventLoop` 等大部分成员已移除，仅保留 `Socket` 相关类与 `Tiny::Net::Advanced` 命名空间。
 
 ### 修复
 

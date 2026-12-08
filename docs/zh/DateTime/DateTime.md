@@ -146,11 +146,13 @@ static const char* weekDayName(Weekday weekday, bool short_name = false) noexcep
 ### 5.3 currentTimestamps
 
 ```cpp
-Duration currentTimestamps() noexcept;
+Duration currentTimestamps(bool monotonic_clock = false) noexcept;
 ```
 
 - **功能**: 获取当前系统时间戳（毫秒）
-- **返回值**: 自 Unix 纪元以来的毫秒数
+- **参数**:
+  - `monotonic_clock` - `false`（默认）使用系统时钟（可被 NTP 调整影响），`true` 使用单调时钟（仅递增，不受系统时间变更影响）
+- **返回值**: 自 Unix 纪元以来的毫秒数（单调时钟模式下为进程启动后的相对时间）
 
 ---
 

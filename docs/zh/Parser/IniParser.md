@@ -1,6 +1,6 @@
-# Parser 模块 - IniParser 类
+# Parser 模块 - Ini::Parser 类
 
-命名空间: `Tiny`
+命名空间: `Tiny::Ini`
 
 ---
 
@@ -8,18 +8,23 @@
 
 1. [类概述](#1-类概述)
 2. [头文件](#2-头文件)
-3. [类型定义](#3-类型定义)
+3. [命名空间与类型别名](#3-命名空间与类型别名)
 4. [数据结构](#4-数据结构)
 5. [构造函数与析构函数](#5-构造函数与析构函数)
 6. [成员函数](#6-成员函数)
 7. [使用示例](#7-使用示例)
 8. [注意事项](#8-注意事项)
+9. [弃用 API 迁移指南](#9-弃用-api-迁移指南)
 
 ---
 
 ## 1. 类概述
 
-`IniParser` 类提供 INI 配置文件解析和操作功能，支持基于分组的键值对存储、从字符串解析以及将数据转储回 INI 格式。
+`Tiny::Ini::Parser` 类提供 INI 配置文件解析和操作功能，支持基于分组的键值对存储、从字符串解析以及将数据转储回 INI 格式。
+
+> ⚠️ **命名空间变更提示**
+>
+> 旧版本使用 `Tiny::IniParser`、`Tiny::IniParserError`、`Tiny::IniConf`、`Tiny::IniGroup`、`Tiny::IniMap` 等名称。当前版本已将所有类型迁移至 `Tiny::Ini` 命名空间下，旧名称作为弃用别名（deprecated alias）保留，将在下一个主版本中移除。
 
 ### 核心特性
 
@@ -42,28 +47,65 @@
 
 ---
 
-## 3. 类型定义
+## 3. 命名空间与类型别名
+
+### 3.1 新命名空间（推荐使用）
+
+所有类型现在位于 `Tiny::Ini` 命名空间下：
 
 ```cpp
-using IniConf = std::pair<std::string, std::string>;
-using IniGroup = std::vector<IniConf>;
-using IniMap  = std::unordered_map<std::string, IniGroup>;
+namespace Tiny::Ini {
+    using Conf = std::pair<std::string, std::string>;
+    using Group = std::vector<Conf>;
+    using Map  = std::unordered_map<std::string, Group>;
+
+    enum class ParseError : uint8_t { Success, InvalidCharacter, InvalidFormat };
+
+    class Parser { /* ... */ };
+}
 ```
 
-| 类型别名 | 底层类型 | 描述 |
-|----------|----------|------|
-| `IniConf` | `std::pair<std::string, std::string>` | 单个键值对 |
-| `IniGroup` | `std::vector<IniConf>` | 分组中的键值对集合 |
-| `IniMap` | `std::unordered_map<std::string, IniGroup>` | 分组名称到其键值对的映射 |
+| 新名称 | 底层类型 | 描述 |
+|--------|----------|------|
+| `Tiny::Ini::Conf` | `std::pair<std::string, std::string>` | 单个键值对 |
+| `Tiny::Ini::Group` | `std::vector<Ini::Conf>` | 分组中的键值对集合 |
+| `Tiny::Ini::Map` | `std::unordered_map<std::string, Ini::Group>` | 分组名称到其键值对的映射 |
+| `Tiny::Ini::ParseError` | `enum class : uint8_t` | 解析错误枚举 |
+| `Tiny::Ini::Parser` | `class` | INI 解析器主类 |
+
+### 3.2 旧别名（已弃用）
+
+以下旧名称在 `Tiny` 命名空间下仍可用，但标记为 **deprecated**，将在下一个主版本中移除：
+
+```cpp
+namespace Tiny {
+    /// @deprecated 请使用 Tiny::Ini::Conf
+    using IniConf = Ini::Conf;
+    
+    /// @deprecated 请使用 Tiny::Ini::Group
+    using IniGroup = Ini::Group;
+    
+    /// @deprecated 请使用 Tiny::Ini::Map
+    using IniMap = Ini::Map;
+    
+    /// @deprecated 请使用 Tiny::Ini::ParseError
+    API_DEPRECATED("Please use `Tiny::Ini::ParseError` instead! It will be removed in next major version.")
+    typedef Ini::ParseError IniParserError;
+    
+    /// @deprecated 请使用 Tiny::Ini::Parser
+    API_DEPRECATED("Please use `Tiny::Ini::Parser` instead! It will be removed in next major version.")
+    typedef Ini::Parser IniParser;
+}
+```
 
 ---
 
 ## 4. 数据结构
 
-### 4.1 IniParserError 枚举
+### 4.1 ParseError 枚举
 
 ```cpp
-enum class IniParserError : uint8_t {
+enum class ParseError : uint8_t {
     Success,           // 操作成功
     InvalidCharacter,  // 遇到无效字符
     InvalidFormat      // 无效格式
@@ -83,25 +125,28 @@ enum class IniParserError : uint8_t {
 ### 5.1 默认构造函数
 
 ```cpp
-IniParser();
+Tiny::Ini::Parser();
 ```
-- **功能**: 创建一个使用默认分组名 "ungrouped" 的 IniParser
+
+- **功能**: 创建一个使用默认分组名 "ungrouped" 的 Parser
 - **参数**: 无
 
 ### 5.2 带分组名构造函数
 
 ```cpp
-IniParser(const std::string& group_name);
+Tiny::Ini::Parser(const std::string& group_name);
 ```
-- **功能**: 创建一个使用指定初始分组名的 IniParser
+
+- **功能**: 创建一个使用指定初始分组名的 Parser
 - **参数**: 
   - `group_name` - 设置为当前组的初始分组名
 
 ### 5.3 析构函数
 
 ```cpp
-~IniParser();
+~Tiny::Ini::Parser();
 ```
+
 - **功能**: 清理资源
 - **说明**: 默认析构函数，无需手动清理
 
@@ -109,43 +154,49 @@ IniParser(const std::string& group_name);
 
 ## 6. 成员函数
 
+> 以下所有函数均属于 `Tiny::Ini::Parser` 类。
+
 ### 6.1 解析与序列化
 
 #### parse（无参数）
 
 ```cpp
-IniParserError parse();
+ParseError parse();
 ```
+
 - **功能**: 解析内部上下文字符串
-- **返回值**: `IniParserError` 枚举，指示成功或错误类型
+- **返回值**: `ParseError` 枚举，指示成功或错误类型
 - **说明**: 使用之前设置的内部 `_context` 字符串
 
 #### parse（带缓冲区）
 
 ```cpp
-IniParserError parse(const char* context, size_t length);
+ParseError parse(const char* context, size_t length);
 ```
+
 - **功能**: 从字符缓冲区解析 INI 内容
 - **参数**:
   - `context` - 指向 INI 格式字符串的指针
   - `length` - 字符串的字节长度
-- **返回值**: `IniParserError` 枚举，指示成功或错误类型
+- **返回值**: `ParseError` 枚举，指示成功或错误类型
 
 #### parse（带字符串）
 
 ```cpp
-IniParserError parse(const std::string& context);
+ParseError parse(const std::string& context);
 ```
+
 - **功能**: 从字符串解析 INI 内容
 - **参数**:
   - `context` - INI 格式字符串
-- **返回值**: `IniParserError` 枚举，指示成功或错误类型
+- **返回值**: `ParseError` 枚举，指示成功或错误类型
 
 #### dump
 
 ```cpp
 std::string dump(bool include_empty_group = true);
 ```
+
 - **功能**: 将内部数据结构序列化为 INI 格式字符串
 - **参数**:
   - `include_empty_group` - 是否在输出中包含空分组（默认：true）
@@ -158,6 +209,7 @@ std::string dump(bool include_empty_group = true);
 ```cpp
 void setGroup(const std::string& group);
 ```
+
 - **功能**: 设置当前工作分组
 - **参数**:
   - `group` - 设置为当前的分组名
@@ -169,6 +221,7 @@ void setGroup(const std::string& group);
 ```cpp
 const std::string& currentGroupName() const;
 ```
+
 - **功能**: 获取当前工作分组的名称
 - **返回值**: 当前分组名称字符串的常量引用
 
@@ -177,6 +230,7 @@ const std::string& currentGroupName() const;
 ```cpp
 void removeGroup(const std::string& group = {});
 ```
+
 - **功能**: 移除分组及其所有键值对
 - **参数**:
   - `group` - 要移除的分组名（默认：空字符串，移除当前分组）
@@ -189,6 +243,7 @@ void removeGroup(const std::string& group = {});
 ```cpp
 void setValue(const std::string &key, std::string &value);
 ```
+
 - **功能**: 在当前分组中设置键值对
 - **参数**:
   - `key` - 键名
@@ -201,6 +256,7 @@ void setValue(const std::string &key, std::string &value);
 ```cpp
 void unsetValue(const std::string& key);
 ```
+
 - **功能**: 从当前分组中移除键值对
 - **参数**:
   - `key` - 要移除的键名
@@ -211,6 +267,7 @@ void unsetValue(const std::string& key);
 ```cpp
 std::string value(const std::string& key, bool parse_escaped_char = true, bool *ok = nullptr);
 ```
+
 - **功能**: 获取与键关联的值
 - **参数**:
   - `key` - 要查找的键名
@@ -224,6 +281,7 @@ std::string value(const std::string& key, bool parse_escaped_char = true, bool *
 ```cpp
 void clearKeys();
 ```
+
 - **功能**: 清除当前分组中的所有键值对
 - **返回值**: 无
 
@@ -232,6 +290,7 @@ void clearKeys();
 ```cpp
 void clearKeys(const std::string &group);
 ```
+
 - **功能**: 清除特定分组中的所有键值对
 - **参数**:
   - `group` - 要清除键的分组名
@@ -244,6 +303,7 @@ void clearKeys(const std::string &group);
 ```cpp
 bool isKey(const std::string& key) const;
 ```
+
 - **功能**: 检查键是否存在于当前分组中
 - **参数**:
   - `key` - 要检查的键名
@@ -254,6 +314,7 @@ bool isKey(const std::string& key) const;
 ```cpp
 std::vector<std::string> keys() const;
 ```
+
 - **功能**: 获取当前分组中的所有键名
 - **返回值**: 键名字符串向量
 
@@ -262,6 +323,7 @@ std::vector<std::string> keys() const;
 ```cpp
 std::vector<std::string> groups() const;
 ```
+
 - **功能**: 获取所有分组名
 - **返回值**: 分组名字符串向量
 
@@ -270,6 +332,7 @@ std::vector<std::string> groups() const;
 ```cpp
 size_t keysCount() const;
 ```
+
 - **功能**: 获取当前分组中的键数量
 - **返回值**: 当前分组中键值对的数量
 
@@ -278,6 +341,7 @@ size_t keysCount() const;
 ```cpp
 size_t groupsCount() const;
 ```
+
 - **功能**: 获取分组总数
 - **返回值**: 分组数量
 
@@ -288,7 +352,8 @@ size_t groupsCount() const;
 ```cpp
 std::string& operator[](const std::string& key);
 ```
-- **功能**: 按键获取或创建值引用（类似 std::map）
+
+- **功能**: 按键获取或创建值引用（类似 `std::map`）
 - **参数**:
   - `key` - 键名
 - **返回值**: 值字符串的引用
@@ -305,7 +370,7 @@ std::string& operator[](const std::string& key);
 #include <iostream>
 
 int main() {
-    Tiny::IniParser parser;
+    Tiny::Ini::Parser parser;
     
     std::string ini_content = R"(
 [database]
@@ -320,7 +385,7 @@ port=8080
     
     // 解析 INI 内容
     auto err = parser.parse(ini_content);
-    if (err != Tiny::IniParserError::Success) {
+    if (err != Tiny::Ini::ParseError::Success) {
         std::cerr << "解析错误！" << std::endl;
         return 1;
     }
@@ -344,7 +409,7 @@ port=8080
 #include <iostream>
 
 int main() {
-    Tiny::IniParser parser;
+    Tiny::Ini::Parser parser;
     
     // 设置数据库配置
     parser.setGroup("database");
@@ -379,7 +444,7 @@ int main() {
 #include <iostream>
 
 int main() {
-    Tiny::IniParser parser("config");
+    Tiny::Ini::Parser parser("config");
     
     // 使用 operator[] 快速设置
     parser["username"] = "admin";
@@ -411,7 +476,7 @@ int main() {
 #include <iostream>
 
 int main() {
-    Tiny::IniParser parser;
+    Tiny::Ini::Parser parser;
     
     std::string invalid_ini = R"(
 [database]
@@ -423,13 +488,13 @@ port=3306
     auto err = parser.parse(invalid_ini);
     
     switch (err) {
-        case Tiny::IniParserError::Success:
+        case Tiny::Ini::ParseError::Success:
             std::cout << "解析成功" << std::endl;
             break;
-        case Tiny::IniParserError::InvalidCharacter:
+        case Tiny::Ini::ParseError::InvalidCharacter:
             std::cerr << "错误: INI 内容中存在无效字符" << std::endl;
             break;
-        case Tiny::IniParserError::InvalidFormat:
+        case Tiny::Ini::ParseError::InvalidFormat:
             std::cerr << "错误: INI 格式无效" << std::endl;
             break;
     }
@@ -445,7 +510,7 @@ port=3306
 #include <iostream>
 
 int main() {
-    Tiny::IniParser parser;
+    Tiny::Ini::Parser parser;
     
     std::string ini = R"(
 [settings]
@@ -540,6 +605,36 @@ for (const auto& key : all_keys) {
 
 ### 8.7 线程安全
 
-- `IniParser` 类不是线程安全的
+- `Tiny::Ini::Parser` 类不是线程安全的
 - 如果在线程间共享，需要外部同步
 - 每个线程应使用自己的实例进行并发操作
+
+---
+
+## 9. 弃用 API 迁移指南
+
+如果你的代码使用了旧的 `Tiny::IniParser` 等名称，建议尽快迁移到新的 `Tiny::Ini::*` 命名空间：
+
+| 旧名称 (已弃用) | 新名称 |
+|----------------|--------|
+| `Tiny::IniParser` | `Tiny::Ini::Parser` |
+| `Tiny::IniParserError` | `Tiny::Ini::ParseError` |
+| `Tiny::IniConf` | `Tiny::Ini::Conf` |
+| `Tiny::IniGroup` | `Tiny::Ini::Group` |
+| `Tiny::IniMap` | `Tiny::Ini::Map` |
+
+### 迁移示例
+
+**旧代码（仍可用但已弃用）：**
+```cpp
+Tiny::IniParser parser;
+auto err = parser.parse(ini);
+if (err == Tiny::IniParserError::Success) { /* ... */ }
+```
+
+**新代码（推荐）：**
+```cpp
+Tiny::Ini::Parser parser;
+auto err = parser.parse(ini);
+if (err == Tiny::Ini::ParseError::Success) { /* ... */ }
+```
