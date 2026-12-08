@@ -1,0 +1,139 @@
+name: Sync Latest Release
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+jobs:
+  sync:
+    runs-on: codeberg-small
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install curl + jq
+        run: apt update && apt install -y curl jq
+
+      - name: Fetch GitHub release
+        run: |
+          set -euo pipefail
+          GH_OWNER="CatIsNotFound"
+          GH_REPO="Tiny.cpp"
+          API_VER="2022-11-28"
+          GH_URL="https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/releases/latest"
+          headers=(
+            -H "Accept: application/vnd.github+json"
+            -H "X-GitHub-Api-Version: ${API_VER}"
+          )
+          if [[ -n "${{ secrets.GH_TOKEN }}" ]]; then
+            headers+=(-H "Authorization: Bearer ${{ secrets.GH_TOKEN }}")
+          fi
+          raw="$(curl -sL "${headers[@]}" "${GH_URL}")"
+
+          echo "$raw" | jq -r '.body' > readme.txt
+          echo "$raw" | jq '{tag_name, name, assets}' > info.json
+
+      - name: Check if release already exists, skip if present
+        id: check_release
+        run: |
+          set -euo pipefail
+          FORGEJO_API="${{ forgejo.api_url }}"
+          REPO_FULL="${{ forgejo.repository }}"
+          TOKEN="${{ secrets.FORGEJO_TOKEN }}"
+          tag="$(jq -r '.tag_name' info.json)"
+
+          
+          resp=$(curl -sL -w "%{http_code}" -o /tmp/check_rel.json \
+            -H "Authorization: token ${TOKEN}" \
+            "${FORGEJO_API}/repos/${REPO_FULL}/releases/tags/${tag}")
+
+          http_code="${resp: -3}"
+          if [[ "${http_code}" == "200" ]]; then
+            echo "RELEASE_EXISTS=true" >> "$GITHUB_OUTPUT"
+            echo "⚠️ Release for tag ${tag} already exists, will skip create & upload."
+          else
+            echo "RELEASE_EXISTS=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download all assets into ./assets folder
+        id: download_assets
+        if: steps.check_release.outputs.RELEASE_EXISTS == 'false'
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          jq -c '.assets[]' info.json | while read -r item; do
+            name="$(echo "$item" | jq -r '.name')"
+            dl_url="$(echo "$item" | jq -r '.browser_download_url')"
+            echo -n "* Downloading $name..."
+            curl -sL -o "assets/$name" "$dl_url"
+            if [ $? -ne 0 ];then
+              echo "Failed"
+              exit 1
+            fi
+            echo "OK"
+          done
+
+      - name: Create Forgejo Release & get release id
+        id: create_rel
+        if: steps.check_release.outputs.RELEASE_EXISTS == 'false'
+        run: |
+          set -euo pipefail
+          FORGEJO_API="${{ forgejo.api_url }}"
+          REPO_FULL="${{ forgejo.repository }}"
+          TOKEN="${{ secrets.FORGEJO_TOKEN }}"
+          tag="$(jq -r '.tag_name' info.json)"
+          rel_name="$(jq -r '.name' info.json)"
+          body="$(cat readme.txt)"
+
+          payload="$(jq -n \
+            --arg tag "$tag" \
+            --arg rel_name "$rel_name" \
+            --arg body "$body" \
+            '{
+              tag_name: $tag,
+              name: $rel_name,
+              body: $body,
+              draft: false,
+              prerelease: false
+            }')"
+
+          echo "* Creating release..."
+          resp="$(curl -sL -X POST \
+            -H "Authorization: token ${TOKEN}" \
+            -H "Content-Type: application/json" \
+            "${FORGEJO_API}/repos/${REPO_FULL}/releases" \
+            -d "${payload}")"
+
+          REL_ID=$(echo "$resp" | jq -r '.id')
+          if [[ "${REL_ID}" == "null" || -z "${REL_ID}" ]]; then
+            echo "ERROR: create release failed!"
+            exit 2
+          fi
+          echo "REL_ID=${REL_ID}" >> "$GITHUB_OUTPUT"
+          echo "* Release created, id: ${REL_ID}"
+
+      - name: Upload downloaded assets to release
+        if: steps.check_release.outputs.RELEASE_EXISTS == 'false'
+        run: |
+          set -euo pipefail
+          FORGEJO_API="${{ forgejo.api_url }}"
+          REPO_FULL="${{ forgejo.repository }}"
+          TOKEN="${{ secrets.FORGEJO_TOKEN }}"
+          REL_ID="${{ steps.create_rel.outputs.REL_ID }}"
+
+          
+          for file in ./assets/*; do
+            if [[ ! -f "${file}" ]];then continue; fi
+            filename=$(basename "${file}")
+            echo "* Uploading ${filename}"
+            curl -sL -X POST \
+              -H "Authorization: token ${TOKEN}" \
+              -F "attachment=@${file}" \
+              "${FORGEJO_API}/repos/${REPO_FULL}/releases/${REL_ID}/assets"
+          done
+          echo "* All assets upload finished."
+
+      - name: Clean temp files
+        if: steps.check_release.outputs.RELEASE_EXISTS == 'false'
+        run: |
+          rm -rf ./assets readme.txt info.json
