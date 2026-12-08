@@ -109,8 +109,16 @@ install(TARGETS ${PROJECT_NAME}
 
 install(DIRECTORY src/
         DESTINATION include/${PROJECT_NAME}
-        FILES_MATCHING PATTERN "*.hpp"
+        FILES_MATCHING
+        PATTERN "*.hpp"
 )
+if (WIN32)
+    install(DIRECTORY src/
+            DESTINATION include/${PROJECT_NAME}
+            FILES_MATCHING
+            PATTERN "*.h"
+    )
+endif ()
 
 if (TINY_DOCS)
     install(FILES
