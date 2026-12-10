@@ -17,6 +17,8 @@ release = 'v1.0.0'
 extensions = [
     "myst_parser",
     "sphinx_rtd_theme",
+    "sphinx_copybutton",
+    "sphinxcontrib.mermaid"
 ]
 
 source_suffix = {
@@ -33,6 +35,13 @@ language = 'zh_CN'
 
 html_show_sourcelink = False
 html_copy_source = False
+html_last_updated_fmt = '%Y-%m-%d %H:%M:%S'
+
+myst_enable_extensions = [
+    "colon_fence",        
+    "dollarmath",
+    "linkify"
+]
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
@@ -44,6 +53,7 @@ html_context = {
     "display_github": True,
     "github_user": "CatIsNotFound",
     "github_repo": "Tiny.cpp",
-    "github_version": "docs",       # 分支或 tag
-    "conf_py_path": "/source/",       # conf.py 在仓库中的目录，结尾带 /
+    "github_version": "docs",
+    "conf_py_path": "/source/",
 }
+
