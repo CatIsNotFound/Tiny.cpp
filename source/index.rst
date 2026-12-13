@@ -31,9 +31,9 @@ Tiny.cpp 文档
 开始
 ------------------
 
-如果没有安装 Tiny.cpp， 建议阅读：:doc:`安装教程 <md/quickstart/1_installation>`.
+如果没有安装 Tiny.cpp， 建议阅读：:doc:`md/quickstart/1_installation`.
 
-已经安装 Tiny.cpp？ 那么请阅读：:doc:`快速入门 <md/quickstart/3_starter>`.
+已经安装 Tiny.cpp？ 那么请阅读：:doc:`rst/quickstart/3_starter`.
 
 
 
@@ -69,6 +69,7 @@ Tiny.cpp 采用 MIT 许可证许可协议，您可以在 :doc:`许可证 <licens
    :caption: 快速开始
 
    md/quickstart/*
+   rst/quickstart/*
 
 .. toctree::
    :maxdepth: 2
@@ -76,7 +77,9 @@ Tiny.cpp 采用 MIT 许可证许可协议，您可以在 :doc:`许可证 <licens
    :hidden:
    :caption: 示例
 
-   md/demos/*
+   rst/demos/1_intro
+   rst/demos/assets/*
+
 
 .. toctree::
    :maxdepth: 2

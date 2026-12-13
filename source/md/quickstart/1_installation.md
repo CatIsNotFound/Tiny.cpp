@@ -132,7 +132,9 @@ xmake package -o /path/to/install
 
 2. 编辑 `CMakeLists.txt` 文件，并添加如下内容：
 
-p.s: 这里的 `/path/to/Tiny.cpp` 替换为实际安装位置；`HelloWorld` 也替换为定义的项目名称。
+:::{note}
+这里的 `/path/to/Tiny.cpp` 替换为实际安装位置；`HelloWorld` 也替换为定义的项目名称。
+:::
 
 ```cmake
 cmake_minimum_required(VERSION 3.24)
@@ -154,16 +156,32 @@ target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE
 
 **XMake**
 
-XMake 允许将构建好的包作为本地仓库，以便于后续运用于项目中：
+0. XMake 允许将构建好的包作为本地仓库，以便于后续运用于项目中：
 
 ```bash
-xmake repo -g -a tiny_repo /path/to/package
+xmake repo -g -a tiny_repo /path/to/install
 ```
 
-p.s: 记得将 `/path/to/package` 替换为实际安装包的绝对路径。
+:::{note}
+记得将 `/path/to/install` 替换为实际安装包的绝对路径。
+:::
 
+1. 新建新的项目（假如项目名为 `HelloWorld`），并在项目里新建 `xmake.lua` 和 `main.cpp` 文件。
 
-## 编写与构建测试程序
+2. 编辑 `xmake.lua` 文件，并添加如下内容：
+
+```lua
+add_rules("mode.debug", "mode.release")
+set_languages("c++20")
+add_requires("tiny.cpp")
+
+target("HelloWorld")
+    set_kind("binary")
+    add_files("**.cpp")
+    add_packages("tiny.cpp")
+```
+
+### 编写与构建测试程序
 
 1. 编辑 `main.cpp` 文件：
 
