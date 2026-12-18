@@ -224,7 +224,10 @@ namespace Tiny {
             UDP,
             SCTP,
             ICMP,
-            ICMPV6,
+            ICMPv6,
+            /// @warning This enum value will be deprecated after v0.4.x.
+            /// @deprecated It will be removed in next version.
+            ICMPV6 = 4,
             Custom
         };
 

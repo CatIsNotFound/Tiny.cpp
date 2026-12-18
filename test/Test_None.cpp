@@ -663,7 +663,6 @@ bool sort_proc(const Process::Process& p1, const Process::Process& p2) {
 }
 
 int main(int argc, char *argv[]) {
-
     auto st = DT::currentTimestamps(true), ed = st;
     styles = generate();
     screen_size = Terminal::screenSize();

@@ -68,14 +68,14 @@ namespace Tiny {
             void setCondition(const std::function<bool()>& condition);
             void setAllowedFailedEnabled(bool enabled);
             void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
-            [[nodiscard]] uint32_t eventID() const;
-            [[nodiscard]] const std::string& eventName() const;
-            [[nodiscard]] uint32_t eventDelayMS() const;
-            [[nodiscard]] uint32_t eventRepeatCount() const;
-            [[nodiscard]] uint32_t executionCount() const;
-            [[nodiscard]] bool isRunning() const;
-            [[nodiscard]] bool hasEvent() const;
-            [[nodiscard]] bool allowedFailedEnabled() const;
+            uint32_t eventID() const;
+            const std::string& eventName() const;
+            uint32_t eventDelayMS() const;
+            uint32_t eventRepeatCount() const;
+            uint32_t executionCount() const;
+            bool isRunning() const;
+            bool hasEvent() const;
+            bool allowedFailedEnabled() const;
             void run();
             void stop();
         private:

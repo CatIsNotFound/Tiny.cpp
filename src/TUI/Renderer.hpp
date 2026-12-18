@@ -186,6 +186,18 @@ namespace Tiny {
                 right_top = "\u256e";
                 right_bottom = "\u256f";
             }
+
+            static Border rect() {
+                Border b;
+                b.makeRect();
+                return b;
+            }
+
+            static Border roundedRect() {
+                Border b;
+                b.makeRoundedRect();
+                return b;
+            }
         };
 
         using TermStyleList = std::vector<TermStyle>;

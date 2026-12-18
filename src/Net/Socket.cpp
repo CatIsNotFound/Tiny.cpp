@@ -676,7 +676,7 @@ namespace Tiny {
                     return ::socket(address.isIPv6() ? AF_INET6 : AF_INET, SOCK_SEQPACKET, IPPROTO_SCTP);
                 case Net::SocketType::ICMP:
                     return ::socket(address.isIPv6() ? AF_INET6 : AF_INET, SOCK_RAW, IPPROTO_ICMP);
-                case Net::SocketType::ICMPV6:
+                case Net::SocketType::ICMPv6:
                     return ::socket(address.isIPv6() ? AF_INET6 : AF_INET, SOCK_RAW, IPPROTO_ICMPV6);
                 case Net::SocketType::Custom:
                     return ::socket(address.isIPv6() ? AF_INET6 : AF_INET, type, protocol);

@@ -456,8 +456,11 @@ namespace Tiny {
             static bool printFormattedText(const std::string& str, bool use_output_term = true);
             static Terminal _terms;
             static bool _print_mode;
+            static bool _is_in_raw_mode;
 #ifdef TINY_CPP_MY_OS_WINDOWS
             static InputEvent parseInputRecord(void *input_record);
+            static std::string readLineOnRaw();
+            static size_t removeLastCharCount(const std::string& buf);
             static void* _old_console;
             static unsigned long _old_console_handle;
             static void* _old_input_handle;
@@ -474,7 +477,6 @@ namespace Tiny {
             static KeyEvent parseKeyboardEvent(const std::string& buf, bool& ok);
             static MouseEvent parseMouseEvent(const std::string& buf, bool& ok);    
             static struct termios _old_terminal;
-            static bool _is_in_raw_mode;
             static Position _last_cur_pos;
             static std::string _temp_buffers;
 #ifdef TINY_CPP_USE_GPM

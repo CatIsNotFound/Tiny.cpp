@@ -451,7 +451,6 @@ namespace Tiny {
 
 #ifdef TINY_CPP_MY_OS_UNIX
     termios TUI::Terminal::_old_terminal{};
-    bool TUI::Terminal::_is_in_raw_mode{};
     TUI::Position TUI::Terminal::_last_cur_pos{0, 0};
     std::string TUI::Terminal::_temp_buffers{};
 #ifdef TINY_CPP_USE_GPM
@@ -464,6 +463,7 @@ namespace Tiny {
 #endif
     TUI::Terminal      TUI::Terminal::_terms{};
     bool               TUI::Terminal::_print_mode{};
+    bool               TUI::Terminal::_is_in_raw_mode{};
 
     bool TUI::Terminal::enterRawMode() {
 #ifdef TINY_CPP_MY_OS_UNIX
@@ -478,7 +478,6 @@ namespace Tiny {
         }
         auto cmd = "\x1b[?1049h\x1b[2J\x1b[H";
         write(STDOUT_FILENO, cmd, strlen(cmd));
-        _is_in_raw_mode = true;
 #elif defined(TINY_CPP_MY_OS_WINDOWS)
         auto console = GetStdHandle(STD_OUTPUT_HANDLE);
         if (console == INVALID_HANDLE_VALUE) return false;
@@ -503,6 +502,7 @@ namespace Tiny {
         SetStdHandle(STD_OUTPUT_HANDLE, new_console);
         SetStdHandle(STD_ERROR_HANDLE, new_console);
 #endif
+        _is_in_raw_mode = true;
         return true;
     }
 
@@ -532,6 +532,7 @@ namespace Tiny {
             CloseHandle(console);
             SetConsoleMode(_old_console, _old_console_handle);
             _old_console = nullptr;
+            _is_in_raw_mode = false;
         }
 #endif
         return true;
@@ -548,7 +549,8 @@ namespace Tiny {
         if (console == INVALID_HANDLE_VALUE) return false;
         DWORD mode = 0;
         if (!GetConsoleMode(console, &mode)) return false;
-        return !(mode & (ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT | ENABLE_PROCESSED_INPUT));
+        _is_in_raw_mode = !(mode & (ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT | ENABLE_PROCESSED_INPUT));
+        return _is_in_raw_mode;
 #endif
     }
 
@@ -939,6 +941,9 @@ namespace Tiny {
             }
         }
 #elif defined(TINY_CPP_MY_OS_WINDOWS)
+        if (_is_in_raw_mode) {
+            return readLineOnRaw();
+        }
         char buffer[2048] = {};
         DWORD read_count = 0;
         HANDLE console = GetStdHandle(STD_INPUT_HANDLE);
@@ -1638,6 +1643,224 @@ namespace Tiny {
             }
         }
         return result;
+    }
+
+    std::string TUI::Terminal::readLineOnRaw() {
+        std::string result;
+        size_t read_bytes = 0, dis_sum = 0;
+        size_t cur_pos = 0, cur_text_pos = 0;
+        auto start_pos = cursorPosition();
+
+        HANDLE input_handle = GetStdHandle(STD_INPUT_HANDLE);
+        HANDLE output_handle = GetStdHandle(STD_OUTPUT_HANDLE);
+
+        if (input_handle == INVALID_HANDLE_VALUE ||
+            output_handle == INVALID_HANDLE_VALUE) {
+            return result;
+        }
+
+        auto writeConsole = [&](const std::wstring &text) {
+            DWORD written = 0;
+            WriteConsoleW(
+                output_handle,
+                text.data(),
+                static_cast<DWORD>(text.size()),
+                &written,
+                nullptr
+            );
+        };
+
+        auto writeConsoleUtf8 = [&](const std::string &text) {
+            writeConsole(U8Code::string2Wide(text));
+        };
+
+        do {
+            std::string temp;
+            INPUT_RECORD input_record{};
+            DWORD r_bytes = 0;
+
+            if (!ReadConsoleInputW(input_handle, &input_record, 1, &r_bytes) || r_bytes == 0) break;
+            read_bytes = 0;
+            if (input_record.EventType != KEY_EVENT) continue;
+            const auto &key_event = input_record.Event.KeyEvent;
+            if (!key_event.bKeyDown) continue;
+            const auto v_keycode = key_event.wVirtualKeyCode;
+            if (v_keycode == VK_CONTROL || v_keycode == VK_SHIFT || v_keycode == VK_MENU) {
+                continue;
+            }
+
+            const bool ctrl_down = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
+            const bool alt_down = (GetKeyState(VK_MENU) & 0x8000) != 0;
+
+            if (!ctrl_down && !alt_down) {
+                switch (v_keycode) {
+                    case VK_RETURN:
+                        temp = "\n";
+                        break;
+                    case VK_BACK:
+                        temp = "\b";
+                        break;
+                    case VK_HOME:
+                        temp = "\x1b[H";
+                        break;
+                    case VK_END:
+                        temp = "\x1b[F";
+                        break;
+                    case VK_LEFT:
+                        temp = "\x1b[D";
+                        break;
+                    case VK_RIGHT:
+                        temp = "\x1b[C";
+                        break;
+                    default:
+                        break;
+                }
+            }
+            if (temp.empty()) {
+                wchar_t wc[2] = {key_event.uChar.UnicodeChar, 0};
+                if (wc[0] == L'\0') continue;
+                std::wstring wide(wc, 1);
+                temp = U8Code::wide2String(wide);
+            }
+
+            read_bytes = temp.size();
+            if (KEY_ENTER(temp[0])) {
+                writeConsole(L"\r\n");
+                break;
+            } else if (KEY_BACKSPACE(temp[0])) {
+                if (!result.empty()) {
+                    size_t ori_length = result.size();
+                    size_t del_length = removeLastCharCount(result.substr(0, cur_text_pos));
+                    if (del_length == 0 || cur_text_pos < del_length) {
+                        continue;
+                    }
+                    char t[8]{};
+                    size_t d = 0;
+                    size_t s = cur_text_pos - del_length;
+                    do {
+                        t[d] = result[s + d];
+                    } while (++d < del_length);
+                    auto dis_len = wcwidth(*U8Code::string2Wide(t).c_str());
+                    dis_sum -= dis_len;
+                    if (cur_text_pos >= ori_length) {
+                        result = result.substr(0, ori_length - del_length);
+                    } else {
+                        result = result.substr(0, cur_text_pos - del_length) + result.substr(cur_text_pos);
+                    }
+                    cur_text_pos -= del_length;
+                    size_t ret = (cur_pos >= dis_len) ? cur_pos - dis_len : 0;
+                    cur_pos = ret;
+                    moveCursor(start_pos);
+                    auto cover = std::string(ori_length, ' ');
+                    writeConsoleUtf8(cover);
+                    moveCursor(start_pos);
+                    writeConsoleUtf8(result);
+                    moveCursor(start_pos.row, start_pos.column + static_cast<uint32_t>(cur_pos));
+                }
+            } else if (temp[0] != '\x1b') {
+                bool insert_mode = (cur_text_pos < result.size());
+
+                if (!insert_mode) {
+                    result += temp;
+                    writeConsoleUtf8(temp);
+                } else {
+                    result.insert(cur_text_pos, temp);
+                    auto insert_data = result.substr(cur_text_pos);
+                    writeConsoleUtf8(insert_data);
+                }
+
+                cur_text_pos += read_bytes;
+
+                if (read_bytes > 1) {
+                    size_t dis_size{};
+                    U8Code::splitUTF8(temp.data(), &dis_size);
+                    cur_pos += dis_size;
+                    dis_sum += dis_size;
+                } else {
+                    cur_pos += 1;
+                    dis_sum += 1;
+                }
+
+                if (insert_mode) {
+                    moveCursor(start_pos.row, start_pos.column + static_cast<uint32_t>(cur_pos));
+                }
+            } else if (strcmp(temp.c_str(), "\x1b[D") == 0) {
+                // Left
+                if (cur_text_pos == 0) continue;
+                size_t mov_length = removeLastCharCount(result.substr(0, cur_text_pos));
+                if (mov_length == 0 || cur_text_pos < mov_length) continue;
+
+                char t[8]{};
+                size_t d = 0;
+                size_t s = cur_text_pos - mov_length;
+                do {
+                    t[d] = result[s + d];
+                } while (++d < mov_length);
+
+                auto dis_len = wcwidth(*U8Code::string2Wide(t).c_str());
+
+                cur_text_pos -= mov_length;
+                cur_pos = (cur_pos >= dis_len) ? cur_pos - dis_len : 0;
+                moveLeftCursor(dis_len);
+            } else if (strcmp(temp.c_str(), "\x1b[C") == 0) {
+                // Right
+                if (cur_text_pos == result.size()) continue;
+                size_t mov_length = U8Code::splitFront(result.substr(cur_text_pos).c_str()).size();
+                if (mov_length == 0) continue;
+                char t[8]{};
+                size_t d = 0;
+                do {
+                    t[d] = result[cur_text_pos + d];
+                } while (++d < mov_length);
+                auto dis_len = wcwidth(*U8Code::string2Wide(t).c_str());
+                cur_text_pos += mov_length;
+                cur_pos += dis_len;
+                moveRightCursor(dis_len);
+            } else if (strcmp(temp.c_str(), "\x1b[H") == 0 || strcmp(temp.c_str(), "\x1b[1~") == 0) {
+                // Home
+                cur_text_pos = 0;
+                cur_pos = 0;
+                moveCursor(start_pos);
+            } else if (strcmp(temp.c_str(), "\x1b[F") == 0 || strcmp(temp.c_str(), "\x1b[4~") == 0) {
+                // End
+                cur_text_pos = result.size();
+                cur_pos = dis_sum;
+                moveCursor(start_pos.row, start_pos.column + static_cast<uint32_t>(cur_pos));
+            }
+        } while (true);
+
+        return result;
+    }
+
+
+    size_t TUI::Terminal::removeLastCharCount(const std::string &buf) {
+        if (buf.empty()) return 0;
+        auto esc_pos = buf.rfind('\x1b');
+        static auto is_csi = [](char c) -> bool {
+            const auto& U = static_cast<uint8_t>(c);
+            return U >= 0x40 && U <= 0x7e;
+        };
+        if (esc_pos != std::string::npos) {
+            size_t dis = buf.size() - esc_pos;
+            if (dis >= 3 && buf[esc_pos + 1] == '[') {
+                size_t i = 3;   // find end of csi char.
+                size_t t = 0;
+                do {
+                    t = esc_pos + i;
+                    if (is_csi(buf[t])) break;
+                } while (++i < dis && t < buf.size());
+                if (esc_pos + i == buf.size() - 1) return i;
+            }
+        }
+        size_t cnt = 0;
+        for (size_t i = buf.size() - 1; ; --i) {
+            cnt++;
+            if ((static_cast<uint8_t>(buf[i]) & 0xc0) != 0x80) {
+                break;
+            }
+            if (i == 0) break;
+        }
+        return cnt;
     }
 #endif
 

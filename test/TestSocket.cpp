@@ -141,7 +141,7 @@ TEST(SocketTypeEnumTest, Values) {
     EXPECT_EQ(static_cast<int>(SocketType::UDP),    1);
     EXPECT_EQ(static_cast<int>(SocketType::SCTP),   2);
     EXPECT_EQ(static_cast<int>(SocketType::ICMP),   3);
-    EXPECT_EQ(static_cast<int>(SocketType::ICMPV6), 4);
+    EXPECT_EQ(static_cast<int>(SocketType::ICMPv6), 4);
     EXPECT_EQ(static_cast<int>(SocketType::Custom), 5);
 }
 

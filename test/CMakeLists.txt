@@ -59,10 +59,6 @@ addModule(TestHostResolver MY_MODULE_WITHOUT_GTEST
         Test_HostResolver.cpp
 )
 
-addModule(TestCommand MY_MODULE_WITHOUT_GTEST
-        Test_Command.cpp
-)
-
 addModule(TestSubProcess MY_MODULE_WITHOUT_GTEST
         Test_SubProcess.cpp
 )
@@ -71,16 +67,16 @@ addModule(TestNone MY_MODULE_WITHOUT_GTEST
         Test_None.cpp
 )
 
-addModule(TestRenderer MY_MODULE_WITHOUT_GTEST
-        Test_Renderer.cpp
-)
-
 addModule(TestHex MY_MODULE_WITHOUT_GTEST
         Test_Hex.cpp
 )
 
 addModule(TestCurl MY_MODULE_WITHOUT_GTEST
         Test_Curl.cpp
+)
+
+addModule(TestMisc MY_MODULE_WITHOUT_GTEST
+        Test_Misc.cpp
 )
 
 

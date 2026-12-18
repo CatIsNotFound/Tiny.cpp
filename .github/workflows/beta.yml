@@ -29,14 +29,14 @@ jobs:
         shell: bash
         run: |
           sudo apt update
-          sudo apt install -y build-essential git cmake make ninja-build libgpm-dev gpm googletest libgtest-dev libgmock-dev
+          sudo apt install -y build-essential git cmake make ninja-build googletest libgtest-dev libgmock-dev
 
       - name: Compiling project
         shell: bash
         run: |
           mkdir -p ~/MyLibs/
           cmake -B build -DCMAKE_INSTALL_PREFIX=~/MyLibs/Tiny.cpp \
-                         -DCMAKE_BUILD_TYPE=Debug -DTINY_USE_GPM=ON \
+                         -DCMAKE_BUILD_TYPE=Debug \
                          -DTINY_GTEST_SRC=OFF
           if [ $? -ne 0 ]; then
               echo "* Failed to configure project!"

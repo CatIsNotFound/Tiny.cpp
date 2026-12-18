@@ -34,6 +34,7 @@ int main(int argc, char *argv[]) {
 #ifdef TINY_CPP_MY_OS_WINDOWS
     sub_process.exec(".\\assets\\keep_cmd.bat");
 #else
+    OS::Process::exec("chmod u+x ./assets/keep_bash", 5000);
     sub_process.exec("./assets/keep_bash");
 #endif
     TUI::Terminal::printLine("Sended command.");
