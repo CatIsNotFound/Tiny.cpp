@@ -300,7 +300,7 @@ bool isAdmin();
 ### 5.13 exec (顶层函数, 已废弃)
 
 ```cpp
-[[deprecated("请使用 `Tiny::OS::Process::exec()` 函数代替!")]]
+API_DEPRECATED("请使用 `Tiny::OS::Process::exec()` 函数代替!")
 int exec(const std::string& command, size_t timeout_ms = 0,
          std::string* output = nullptr, std::string* error = nullptr);
 ```

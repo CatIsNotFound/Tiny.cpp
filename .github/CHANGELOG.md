@@ -6,6 +6,54 @@
 
 ---
 
+## [0.3.1] - 2026-12-18
+
+正式发布后首个维护版本，专注于 v0.3.0 之后的 Bug 修复与文档全面同步。
+
+### 新增
+
+- **CI / 工作流**
+    - 新增 CI/CD 配置以支持其它远程托管平台。
+- **Net 模块**
+    - 新增 `SocketType::ICMPV6 = 4` 弃用别名，等价于 `ICMPv6`，为旧代码提供向后兼容。
+    - 新增 `Address::operator==` 与 `Address::operator!=` 比较运算符。
+
+### 变更
+
+- **OS 模块**
+    - **System**：顶层 `exec()` 弃用标记由 `[[deprecated]]` 改为跨编译器兼容的 `API_DEPRECATED` 宏。
+- **Parser 模块**
+    - **CommandParser**：`execCommandList() const` 接口由私有提升为公有。
+
+### 弃用
+
+- **Net 模块**
+    - `SocketType::ICMPV6 = 4` 标记为弃用别名，下一版本移除；请使用 `SocketType::ICMPv6` 代替。
+
+### 移除
+
+- 删除部分无用的历史测试文件。
+- Linux CI 工作流默认取消设置 GPM 第三方库。
+
+### 修复
+
+- **编译**
+    - 修复 Windows 端缺少头文件导致的编译问题。
+    - 修复 Windows 终端进入 Raw 模式下不能正常输入内容的问题。
+
+### 文档
+
+- `docs/zh` 与 `docs/en` 下全部文档与当前源码同步，补齐了此前遗漏的 API 签名。
+- **Events**：移除了 `[[nodiscard]]`（C++17 属性，不符合 C++11 兼容约束）。
+- **System**：顶层 `exec()` 弃用标记统一为源码实际使用的 `API_DEPRECATED` 宏。
+- **Net**：补齐 `SocketType::ICMPV6` 弃用别名与 `Address` 比较运算符。
+- **Events（英文版）**：补齐 `EventBus::Runner` 内部结构体章节。
+- **Parser（英文版）**：补齐 `CommandParser::execCommandList() const` 接口。
+- **TUI（英文版）**：补齐 `Utf8Char::operator=(const char*)` 与 `Utf8Char::operator=(char)` 赋值运算符。
+- **DateTime（英文版）**：修正 9.1 节误插入的 `currentTimestamps` 冗余条目，章节编号与中文版对齐。
+
+---
+
 ## [0.3.0] - 2026-11-29
 
 首个正式发布版本（截至 2026-12-08 累计变更）。
@@ -171,6 +219,54 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [0.3.1] - 2026-12-18
+
+First maintenance release after v0.3.0, focusing on post-release bug fixes and a full documentation sync.
+
+### Added
+
+- **CI / Workflows**
+    - Added CI/CD configuration to support additional remote hosting platforms.
+- **Net module**
+    - Added `SocketType::ICMPV6 = 4` deprecated backward-compatibility alias (equivalent to `ICMPv6`).
+    - Added `Address::operator==` and `Address::operator!=` comparison operators.
+
+### Changed
+
+- **OS module**
+    - **System**: The top-level `exec()` deprecation marker changed from `[[deprecated]]` to the cross-compiler `API_DEPRECATED` macro.
+- **Parser module**
+    - **CommandParser**: The `execCommandList() const` accessor has been promoted from private to public.
+
+### Deprecated
+
+- **Net module**
+    - `SocketType::ICMPV6 = 4` is marked as a deprecated alias and will be removed in the next version. Use `SocketType::ICMPv6` instead.
+
+### Removed
+
+- Removed several obsolete test files.
+- Disabled the GPM third-party library in the default Linux CI workflow.
+
+### Fixed
+
+- **Build**
+    - Fixed missing header file issues on Windows.
+    - Fixed Windows terminal not accepting input properly in Raw mode.
+
+### Docs
+
+- All documentation under `docs/zh` and `docs/en` has been fully synced with the current source, adding missing API signatures.
+- **Events**: Removed `[[nodiscard]]` annotations (C++17 attribute, incompatible with the project's C++11 target).
+- **System**: Unified the top-level `exec()` deprecation marker to the `API_DEPRECATED` macro actually used in source.
+- **Net**: Added the `SocketType::ICMPV6` deprecated alias and `Address` comparison operators.
+- **Events (EN)**: The English doc now includes the `EventBus::Runner` internal struct section.
+- **Parser (EN)**: The English doc now includes the `CommandParser::execCommandList() const` accessor.
+- **TUI (EN)**: The English doc now includes `Utf8Char::operator=(const char*)` and `Utf8Char::operator=(char)`.
+- **DateTime (EN)**: Removed a stray duplicate `currentTimestamps` entry from section 9.1 in the English doc and renumbered the subsections to match the Chinese doc.
 
 ---
 

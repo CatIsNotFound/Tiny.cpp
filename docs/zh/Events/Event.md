@@ -208,7 +208,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 ##### eventID
 
 ```cpp
-[[nodiscard]] uint32_t eventID() const;
+uint32_t eventID() const;
 ```
 - **功能**: 获取事件 ID
 - **返回值**: 事件标识符
@@ -216,7 +216,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 ##### eventName
 
 ```cpp
-[[nodiscard]] const std::string& eventName() const;
+const std::string& eventName() const;
 ```
 - **功能**: 获取事件名称
 - **返回值**: 事件名称的常量引用
@@ -224,7 +224,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 ##### eventDelayMS
 
 ```cpp
-[[nodiscard]] uint32_t eventDelayMS() const;
+uint32_t eventDelayMS() const;
 ```
 - **功能**: 获取执行延迟
 - **返回值**: 延迟毫秒数
@@ -232,7 +232,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 ##### eventRepeatCount
 
 ```cpp
-[[nodiscard]] uint32_t eventRepeatCount() const;
+uint32_t eventRepeatCount() const;
 ```
 - **功能**: 获取设置的重复次数
 - **返回值**: 重复次数（0 表示无限）
@@ -240,7 +240,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 ##### executionCount
 
 ```cpp
-[[nodiscard]] uint32_t executionCount() const;
+uint32_t executionCount() const;
 ```
 - **功能**: 获取事件已执行的次数
 - **返回值**: 执行次数
@@ -248,7 +248,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 ##### allowedFailedEnabled
 
 ```cpp
-[[nodiscard]] bool allowedFailedEnabled() const;
+bool allowedFailedEnabled() const;
 ```
 - **功能**: 检查是否允许失败的执行
 - **返回值**: `true` 表示允许失败
@@ -256,7 +256,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 ##### isRunning
 
 ```cpp
-[[nodiscard]] bool isRunning() const;
+bool isRunning() const;
 ```
 - **功能**: 检查事件是否正在运行
 - **返回值**: `true` 表示运行中
@@ -264,7 +264,7 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 ##### hasEvent
 
 ```cpp
-[[nodiscard]] bool hasEvent() const;
+bool hasEvent() const;
 ```
 - **功能**: 检查是否设置了事件回调
 - **返回值**: `true` 表示已设置回调

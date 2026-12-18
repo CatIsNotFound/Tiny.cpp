@@ -227,12 +227,15 @@ enum class SocketType : uint8_t {
     UDP,
     SCTP,
     ICMP,
-    ICMPV6,
+    ICMPv6,
+    /// @warning 此枚举值将在 v0.4.x 之后弃用。
+    /// @deprecated 下一版本移除。
+    ICMPV6 = 4,
     Custom
 };
 ```
 
-**描述**: Socket 协议类型。
+**描述**: Socket 协议类型。`ICMPV6 = 4` 是为向后兼容旧代码保留的弃用别名，等价于 `ICMPv6`。
 
 | 类型 | 描述 |
 |------|------|
@@ -240,7 +243,7 @@ enum class SocketType : uint8_t {
 | `UDP` | 用户数据报协议（不可靠、无连接） |
 | `SCTP` | 流控制传输协议 |
 | `ICMP` | Internet 控制消息协议 |
-| `ICMPV6` | IPv6 的 Internet 控制消息协议 |
+| `ICMPv6` | IPv6 的 Internet 控制消息协议 |
 | `Custom` | 自定义协议类型 |
 
 ### 4.4 SocketState 枚举

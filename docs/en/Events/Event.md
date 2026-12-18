@@ -205,12 +205,10 @@ void setEvent(const std::function<void(const std::atomic<bool>&)>& callback);
 
 #### Query Functions
 
-All query functions are marked `[[nodiscard]]`.
-
 ##### eventID
 
 ```cpp
-[[nodiscard]] uint32_t eventID() const;
+uint32_t eventID() const;
 ```
 - **Function**: Get event ID
 - **Return Value**: Event identifier
@@ -218,7 +216,7 @@ All query functions are marked `[[nodiscard]]`.
 ##### eventName
 
 ```cpp
-[[nodiscard]] const std::string& eventName() const;
+const std::string& eventName() const;
 ```
 - **Function**: Get event name
 - **Return Value**: Constant reference to event name
@@ -226,7 +224,7 @@ All query functions are marked `[[nodiscard]]`.
 ##### eventDelayMS
 
 ```cpp
-[[nodiscard]] uint32_t eventDelayMS() const;
+uint32_t eventDelayMS() const;
 ```
 - **Function**: Get execution delay
 - **Return Value**: Delay in milliseconds
@@ -234,7 +232,7 @@ All query functions are marked `[[nodiscard]]`.
 ##### eventRepeatCount
 
 ```cpp
-[[nodiscard]] uint32_t eventRepeatCount() const;
+uint32_t eventRepeatCount() const;
 ```
 - **Function**: Get set repeat count
 - **Return Value**: Repeat count (0 means infinite)
@@ -242,7 +240,7 @@ All query functions are marked `[[nodiscard]]`.
 ##### executionCount
 
 ```cpp
-[[nodiscard]] uint32_t executionCount() const;
+uint32_t executionCount() const;
 ```
 - **Function**: Get the number of times the event has been executed
 - **Return Value**: Execution count
@@ -250,7 +248,7 @@ All query functions are marked `[[nodiscard]]`.
 ##### allowedFailedEnabled
 
 ```cpp
-[[nodiscard]] bool allowedFailedEnabled() const;
+bool allowedFailedEnabled() const;
 ```
 - **Function**: Check if failed executions are allowed
 - **Return Value**: `true` means failed executions are allowed
@@ -258,7 +256,7 @@ All query functions are marked `[[nodiscard]]`.
 ##### isRunning
 
 ```cpp
-[[nodiscard]] bool isRunning() const;
+bool isRunning() const;
 ```
 - **Function**: Check if event is running
 - **Return Value**: `true` means running
@@ -266,7 +264,7 @@ All query functions are marked `[[nodiscard]]`.
 ##### hasEvent
 
 ```cpp
-[[nodiscard]] bool hasEvent() const;
+bool hasEvent() const;
 ```
 - **Function**: Check if event callback is set
 - **Return Value**: `true` means callback is set
@@ -586,6 +584,17 @@ void clear();
 ```
 
 - **Function**: Remove all registered subscribers and clear the event queue
+
+#### Runner internal struct
+
+```cpp
+struct Runner {
+    size_t         type_index;   // Event type hash
+    SubscriberID   id;          // Subscriber ID
+    AbstractEvent* sender;      // Event object pointer
+    size_t         priority;    // Priority (larger = earlier)
+};
+```
 
 ### 5.4 Event Bus Usage Example
 

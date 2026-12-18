@@ -206,6 +206,15 @@ ParseError exec(int* parsed_command_count = nullptr,
                 std::vector<std::string>* missing_command_list = nullptr);
 ```
 
+#### execCommandList
+
+```cpp
+const std::vector<Command>& execCommandList() const;
+```
+
+- **Function**: Get the parsed command list
+- **Return Value**: Reference to `std::vector<Command>` containing all parsed commands
+
 ### 6.4 Generate Help Information
 
 ```cpp

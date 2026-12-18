@@ -434,6 +434,7 @@ bool look_for(Header header) {
     renderer.present();
     Terminal::setCursorVisible(true);
     size_t st_pos_col = 10 + h_name.size() + range_tips[header].size();
+    TermBuffer::self().setCurrentTermStyle(TermBuffer::self().styleAt(5, st_pos_col));
     Terminal::moveCursor(5, st_pos_col);
     auto value = strip(Terminal::readLine());
     Terminal::setCursorVisible(false);

@@ -333,6 +333,9 @@ public:
     Utf8Char(const char* string, uint8_t size = 0);
     Utf8Char(char c);
 
+    Utf8Char& operator=(const char* str) noexcept;
+    Utf8Char& operator=(char c) noexcept;
+
     void set(char c);
     void set(const char* string, uint8_t size = 0);
     void clear();

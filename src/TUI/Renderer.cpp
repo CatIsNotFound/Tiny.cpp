@@ -373,6 +373,10 @@ namespace Tiny {
         renderEvent();
     }
 
+    void TUI::TermBuffer::setCurrentTermStyle(const TermStyle &style) {
+        parseStyle(style);
+    }
+
     const TUI::Utf8Char & TUI::TermBuffer::charAt(const Position &position) const {
         bool ok = cellOf(position);
         if (ok) {
@@ -441,6 +445,7 @@ namespace Tiny {
         _is_rendering.store(true);
         {
             std::unique_lock<std::mutex> lock(_buffers_mutex);
+            Terminal::reset();
             size_t row{};
             TermStyle cur_style{};
             for (auto& buf: _buffers) {
@@ -456,7 +461,6 @@ namespace Tiny {
                         Terminal::moveCursor(row, col);
                         Terminal::print(cell.utf8_char.data(), cell.utf8_char.size());
                     }
-                    // col += cell.offset;
                     col += cell.offset;
                 }
                 row += 1;

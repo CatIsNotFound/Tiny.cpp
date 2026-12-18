@@ -354,18 +354,7 @@ Duration milliseconds(Duration timestamps) noexcept;
 
 ## 9. Timestamp Formatting Functions
 
-### 9.1 currentTimestamps
-
-```cpp
-Duration currentTimestamps(bool monotonic_clock = false) noexcept;
-```
-
-- **Function**: Get current system timestamp in milliseconds
-- **Parameters**:
-  - `monotonic_clock` - When set to `true`, uses the steady/monotonic clock which cannot go backward (useful for measuring durations). Default is `false` (uses wall clock time).
-- **Return Value**: Milliseconds since Unix epoch
-
-### 9.2 formatStdTime
+### 9.1 formatStdTime
 
 ```cpp
 std::string formatStdTime(Duration timestamps, bool show_milliseconds = false);
@@ -378,7 +367,7 @@ std::string formatStdTime(Duration timestamps, bool show_milliseconds = false);
 - **Return Value**: Formatted time string
 - **Example**: `"2026-07-02 12:30:00"` or `"2026-07-02 12:30:00.123"`
 
-### 9.3 formatTime
+### 9.2 formatTime
 
 ```cpp
 std::string formatTime(const char* format, Duration timestamps);

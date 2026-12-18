@@ -276,6 +276,7 @@ namespace Tiny {
 
             void clear();
             void present();
+            void setCurrentTermStyle(const TermStyle& style);
 
             const Utf8Char& charAt(const Position& position) const;
             const Utf8Char& charAt(uint32_t row, uint32_t col) const;

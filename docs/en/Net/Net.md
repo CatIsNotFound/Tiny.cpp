@@ -219,10 +219,15 @@ enum class SocketType : uint8_t {
     UDP,
     SCTP,
     ICMP,
-    ICMPV6,
+    ICMPv6,
+    /// @warning This enum value will be deprecated after v0.4.x.
+    /// @deprecated It will be removed in next version.
+    ICMPV6 = 4,
     Custom
 };
 ```
+
+`ICMPV6 = 4` is a deprecated backward-compatibility alias for `ICMPv6` (same value).
 
 ### 4.4 SocketState Enum
 
@@ -316,7 +321,14 @@ Address(Address&& addr) noexcept;              // Move constructor
 Address& operator=(Address&& addr) noexcept;   // Move assignment
 ```
 
-### 5.4 Member Functions
+### 5.4 Comparison Operators
+
+```cpp
+bool operator==(const Address& addr) const;
+bool operator!=(const Address& addr) const;
+```
+
+### 5.5 Member Functions
 
 #### toString
 
