@@ -29,22 +29,19 @@
 
 p.s: 其中的 `0.x.x` 为版本号
 
-| 包名 | 操作系统 | 硬件架构 | 使用的编译器 |备注|
-|-----|----------|---------|-------------|----|
-|`Tiny_cpp_v0.x.x_MSVC_windows_x86_64.zip`|Windows|x86_64, AMD64| MSVC 编译器（用于 Microsoft Visual Studio 项目中） ||
-|`Tiny_cpp_v0.x.x_MSVC_windows_arm64.zip`|Windows|ARM64|MSVC 编译器（用于 Microsoft Visual Studio 项目中）||
-|`Tiny_cpp_v0.x.x_mingw64_windows_x86_64.zip`|Windows|x86_64, AMD64|MinGW-w64（GCC）编译器||
-|`Tiny_cpp_v0.x.x_clangarm64_windows_arm64.zip`|Windows|ARM64|MinGW-w64（Clang）编译器||
-|`Tiny_cpp_v.0.x.x_linux_x86_64.tar.gz`|Linux|x86_64, AMD64|GCC 编译器|此包需额外安装 `Gpm` 软件包|
-|`Tiny_cpp_v.0.x.x_linux_arm64.tar.gz`|Linux|ARM64|GCC 编译器|此包需额外安装 `Gpm` 软件包|
-|`Tiny_cpp_v.0.x.x_macos_x86_64.tar.gz`|macOS|Intel (x86_64)|Clang（Apple Clang）编译器||
-|`Tiny_cpp_v.0.x.x_macos_arm64.tar.gz`|macOS|ARM64（Apple silicon）|Clang（Apple Clang）编译器||
-|`Tiny_cpp_v.0.x.x_freebsd_x86_64.tar.gz`|FreeBSD|x86_64, AMD64|Clang 编译器||
-|`Tiny_cpp_v.0.x.x_freebsd_arm64.tar.gz`|FreeBSD|ARM64|Clang 编译器||
+| 包名 | 操作系统 | 硬件架构 | 使用的编译器 |
+|-----|----------|---------|-------------|
+|`Tiny_cpp_v0.x.x_MSVC_windows_x86_64.zip`|Windows|x86_64, AMD64| MSVC 编译器（用于 Microsoft Visual Studio 项目中） |
+|`Tiny_cpp_v0.x.x_MSVC_windows_arm64.zip`|Windows|ARM64|MSVC 编译器（用于 Microsoft Visual Studio 项目中）|
+|`Tiny_cpp_v0.x.x_mingw64_windows_x86_64.zip`|Windows|x86_64, AMD64|MinGW-w64（GCC）编译器|
+|`Tiny_cpp_v0.x.x_clangarm64_windows_arm64.zip`|Windows|ARM64|MinGW-w64（Clang）编译器|
+|`Tiny_cpp_v.0.x.x_linux_x86_64.tar.gz`|Linux|x86_64, AMD64|GCC 编译器|
+|`Tiny_cpp_v.0.x.x_linux_arm64.tar.gz`|Linux|ARM64|GCC 编译器|
+|`Tiny_cpp_v.0.x.x_macos_x86_64.tar.gz`|macOS|Intel (x86_64)|Clang（Apple Clang）编译器|
+|`Tiny_cpp_v.0.x.x_macos_arm64.tar.gz`|macOS|ARM64（Apple silicon）|Clang（Apple Clang）编译器|
+|`Tiny_cpp_v.0.x.x_freebsd_x86_64.tar.gz`|FreeBSD|x86_64, AMD64|Clang 编译器|
+|`Tiny_cpp_v.0.x.x_freebsd_arm64.tar.gz`|FreeBSD|ARM64|Clang 编译器|
 
-:::{important}
-若通过此方式下载 Linux 二进制版本，需要额外下载 GPM 及其开发库。具体详情见：{ref}`安装 gpm 库  <GPM_Installation>` 一节。
-:::
 
 没找到想要的二进制包或使用 XMake 管理项目？请通过下载本项目源代码以编译安装。
 
@@ -78,24 +75,28 @@ Tiny.cpp 库支持使用 CMake 和 XMake 构建项目。具体如下：
 
 Tiny.cpp 支持如下特定配置选项，具体如下：
 
-| 选项                         | CMake             | XMake          | 默认值 | 备注 |
-|------------------------------|-------------------|----------------|--------|------|
-| 构建测试模块                 | `TINY_BUILD_TEST` | `build_test`   | ON     |      |
-| 构建示例模块                 | `TINY_BUILD_DEMO` | `build_demo`   | ON     |      |
-| 构建本地文档                 | `TINY_DOCS`       | `include_docs` | ON     |      |
-| GTest 导入（仅当构建测试模块时有效）         | `TINY_GTEST_SRC`  | /              | OFF    | 若为 `ON`，则自动在本地搜索 GTest；否则 CMake 将自动下载 GTest 库 |
-| 导入 GPM 库（仅限 Linux 系统） | `TINY_USE_GPM`    | `use_gpm`      | OFF    |      |
+| 选项                         | CMake             | XMake          | 默认值 |
+|------------------------------|-------------------|----------------|--------|
+| 构建测试模块                 | `TINY_BUILD_TEST` | `build_test`   | ON     |
+| 构建示例模块                 | `TINY_BUILD_DEMO` | `build_demo`   | ON     |
+| 构建本地文档                 | `TINY_DOCS`       | `include_docs` | ON     |
+| GTest 导入（仅当构建测试模块时有效）         | `TINY_GTEST_SRC`  | /              | OFF    |
+| 导入 GPM 库（仅限 Linux 系统） | `TINY_USE_GPM`    | `use_gpm`      | OFF    |
 
-
+:::{note}
+使用 CMake 配置项目，若 `TINY_GTEST_SRC` 选项为 `ON`，将自动在本地系统中搜索 Google test 库；否则将自动通过 CMake 下载 GTest 库。
+:::
 
 #### 编译与安装
 
+:::{note}
 在执行命令前，请记得修改以下内容：
 
 - `/path/to/Tiny.cpp` 改为实际所在的目录
 - `/path/to/install` 改为自定义安装目录
 
 执行命令后，将在 `/path/to/install` 目录下得到编译后的二进制库。
+:::
 
 **CMake**
 

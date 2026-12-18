@@ -298,7 +298,7 @@ Net - 网络通信
 
 ``Net`` 模块提供 ``Socket`` 和 ``Address`` 两个核心类，封装了平台相关的 Socket 操作。
 
-下面演示一个 TCP Client，向 `example.com:80` 发送简单的 HTTP 请求并读取响应：
+下面演示一个 TCP Client，向 `127.0.0.1:80` 发送简单的 HTTP 请求并读取响应：
 
 .. code-block:: cpp
 
@@ -312,8 +312,8 @@ Net - 网络通信
         // 1. 创建一个 TCP Socket
         Net::Socket sock(Net::SocketType::TCP);
 
-        // 2. 连接到 example.com:80
-        if (!sock.connect("example.com", 80)) {
+        // 2. 连接到 127.0.0.1:80
+        if (!sock.connect("127.0.0.1", 80)) {
             TUI::Terminal::printError(
                 "连接失败: {}\r\n", Net::getSocketErrorName(sock.lastError())
             );
@@ -323,7 +323,7 @@ Net - 网络通信
         // 3. 发送 HTTP 请求
         std::string request =
             "GET / HTTP/1.1\r\n"
-            "Host: example.com\r\n"
+            "Host: 127.0.0.1\r\n"
             "Connection: close\r\n\r\n";
         sock.send(request);
 
