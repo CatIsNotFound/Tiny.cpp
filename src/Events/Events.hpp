@@ -169,7 +169,11 @@ namespace Tiny {
             template <typename T>
             void publish(SubscriberID id, std::unique_ptr<AbstractEvent> event, size_t priority = 0);
             template <typename T>
+            void publish(SubscriberID id, AbstractEvent* event, size_t priority = 0);
+            template <typename T>
             void publish(std::unique_ptr<AbstractEvent> event, size_t priority = 0);
+            template <typename T>
+            void publish(AbstractEvent* event, size_t priority = 0);
 
             void pollEvents();
             void clear();
@@ -215,6 +219,11 @@ namespace Tiny {
         }
 
         template<typename T>
+        void EventBus::publish(SubscriberID id, AbstractEvent *event, size_t priority) {
+            publish<T>(id, std::unique_ptr<AbstractEvent>(event), priority);
+        }
+
+        template<typename T>
         void EventBus::publish(std::unique_ptr<AbstractEvent> event, size_t priority) {
             auto hash = typeid(T).hash_code();
             _event_map[hash];
@@ -222,6 +231,11 @@ namespace Tiny {
                 _running_deque.push_back({hash, ev.first, event.get(), priority});
             }
             _temp_mem.emplace(std::move(event));
+        }
+
+        template<typename T>
+        void EventBus::publish(AbstractEvent *event, size_t priority) {
+            publish<T>(std::unique_ptr<AbstractEvent>(event), priority);
         }
     }
 }

@@ -57,7 +57,6 @@ struct EventBusFixture {
 };
 
 TEST(EventBusTest, Singleton) {
-    // self() must always return the same instance.
     EventBus& a = EventBus::self();
     EventBus& b = EventBus::self();
     EXPECT_EQ(&a, &b);
@@ -82,13 +81,11 @@ TEST(EventBusTest, PublishAndPollBasic) {
         received.fetch_add(1);
     });
 
-    fix.bus.publish<EBSimpleEvent>(new EBSimpleEvent(42));
+    fix.bus.publish<EBSimpleEvent>(std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(42)));
     EXPECT_EQ(received.load(), 0) << "publish only enqueues; pollEvents must fire it";
 
     fix.bus.pollEvents();
     EXPECT_EQ(received.load(), 1);
-
-    // Ensure id is still valid (not erased by polling).
     (void)id;
 }
 
@@ -105,10 +102,9 @@ TEST(EventBusTest, MultipleSubscribersSameType) {
         count.fetch_add(1);
     });
 
-    fix.bus.publish<EBSimpleEvent>(new EBSimpleEvent(1));
+    fix.bus.publish<EBSimpleEvent>(std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(1)));
     fix.bus.pollEvents();
     EXPECT_EQ(count.load(), 3);
-
     (void)id1; (void)id2; (void)id3;
 }
 
@@ -124,18 +120,15 @@ TEST(EventBusTest, PerSubscriberPublish) {
         not_me.fetch_add(1);
     });
 
-    // publish to specific subscriber id
-    fix.bus.publish<EBSimpleEvent>(id_target, new EBSimpleEvent(7));
+    fix.bus.publish<EBSimpleEvent>(id_target, std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(7)));
     fix.bus.pollEvents();
     EXPECT_EQ(only_one.load(), 1);
     EXPECT_EQ(not_me.load(), 0);
 
-    // publish to unknown subscriber id must be a no-op
-    fix.bus.publish<EBSimpleEvent>(99999, new EBSimpleEvent(9));
+    fix.bus.publish<EBSimpleEvent>(99999, std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(9)));
     fix.bus.pollEvents();
     EXPECT_EQ(only_one.load(), 1);
     EXPECT_EQ(not_me.load(), 0);
-
     (void)id_other;
 }
 
@@ -151,14 +144,12 @@ TEST(EventBusTest, TypeIsolation) {
         name_cnt.fetch_add(1);
     });
 
-    // publish SimpleEvent — only Simple subscribers fire
-    fix.bus.publish<EBSimpleEvent>(new EBSimpleEvent(1));
+    fix.bus.publish<EBSimpleEvent>(std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(1)));
     fix.bus.pollEvents();
     EXPECT_EQ(simple_cnt.load(), 1);
     EXPECT_EQ(name_cnt.load(), 0);
 
-    // publish NameEvent — only Name subscribers fire
-    fix.bus.publish<EBNameEvent>(new EBNameEvent("hi"));
+    fix.bus.publish<EBNameEvent>(std::unique_ptr<EBNameEvent>(new EBNameEvent("hi")));
     fix.bus.pollEvents();
     EXPECT_EQ(simple_cnt.load(), 1);
     EXPECT_EQ(name_cnt.load(), 1);
@@ -166,8 +157,7 @@ TEST(EventBusTest, TypeIsolation) {
 
 TEST(EventBusTest, NoSubscribersPublishIsNoop) {
     EventBusFixture fix;
-    // No subscribers registered for this type; publish must be safe.
-    fix.bus.publish<EBNoSubscribersEvent>(new EBNoSubscribersEvent());
+    fix.bus.publish<EBNoSubscribersEvent>(std::unique_ptr<EBNoSubscribersEvent>(new EBNoSubscribersEvent()));
     EXPECT_NO_THROW(fix.bus.pollEvents());
 }
 
@@ -178,9 +168,9 @@ TEST(EventBusTest, PollEventsIsIdempotentPerPublish) {
         count.fetch_add(1);
     });
 
-    fix.bus.publish<EBSimpleEvent>(new EBSimpleEvent(1));
+    fix.bus.publish<EBSimpleEvent>(std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(1)));
     fix.bus.pollEvents();
-    fix.bus.pollEvents();  // second poll must be a no-op
+    fix.bus.pollEvents();
     EXPECT_EQ(count.load(), 1);
 }
 
@@ -198,7 +188,7 @@ TEST(EventBusTest, UnsubscribePreventsCallback) {
     });
 
     fix.bus.unsubscribe<EBSimpleEvent>(id);
-    fix.bus.publish<EBSimpleEvent>(new EBSimpleEvent(1));
+    fix.bus.publish<EBSimpleEvent>(std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(1)));
     fix.bus.pollEvents();
     EXPECT_EQ(called.load(), 0);
 }
@@ -219,9 +209,8 @@ TEST(EventBusTest, PriorityOrdering) {
         order.push_back(2);
     });
 
-    // Manually publish two runners with different priorities.
-    fix.bus.publish<EBSimpleEvent>(id_low,  new EBSimpleEvent(1), /*priority=*/0);
-    fix.bus.publish<EBSimpleEvent>(id_high, new EBSimpleEvent(2), /*priority=*/100);
+    fix.bus.publish<EBSimpleEvent>(id_low,  std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(1)), 0);
+    fix.bus.publish<EBSimpleEvent>(id_high, std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(2)), 100);
     fix.bus.pollEvents();
 
     ASSERT_EQ(order.size(), 2u);
@@ -241,8 +230,8 @@ TEST(EventBusTest, ClearRemovesAllSubscribers) {
 
     fix.bus.clear();
 
-    fix.bus.publish<EBSimpleEvent>(new EBSimpleEvent(1));
-    fix.bus.publish<EBNameEvent>(new EBNameEvent("x"));
+    fix.bus.publish<EBSimpleEvent>(std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(1)));
+    fix.bus.publish<EBNameEvent>(std::unique_ptr<EBNameEvent>(new EBNameEvent("x")));
     fix.bus.pollEvents();
     EXPECT_EQ(count.load(), 0);
 }
@@ -255,7 +244,7 @@ TEST(EventBusTest, MultiplePublishBeforeSinglePoll) {
     });
 
     for (int i = 0; i < 5; ++i) {
-        fix.bus.publish<EBSimpleEvent>(new EBSimpleEvent(i));
+        fix.bus.publish<EBSimpleEvent>(std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(i)));
     }
     fix.bus.pollEvents();
     EXPECT_EQ(count.load(), 5);
@@ -273,9 +262,8 @@ TEST(EventBusTest, PerSubscriberPublishMixed) {
         b.fetch_add(1);
     });
 
-    // publish(a) + publish(all) — a receives twice, b receives once
-    fix.bus.publish<EBSimpleEvent>(idA, new EBSimpleEvent(1));
-    fix.bus.publish<EBSimpleEvent>(new EBSimpleEvent(2));  // all
+    fix.bus.publish<EBSimpleEvent>(idA, std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(1)));
+    fix.bus.publish<EBSimpleEvent>(std::unique_ptr<EBSimpleEvent>(new EBSimpleEvent(2)));
     fix.bus.pollEvents();
 
     EXPECT_EQ(a.load(), 2);
