@@ -34,6 +34,16 @@
 using namespace Tiny;
 using namespace EV;
 
+template<typename Pred>
+bool WaitFor(Pred pred, std::chrono::milliseconds timeout,
+             std::chrono::milliseconds pollInterval = std::chrono::milliseconds(10)) {
+    auto start = std::chrono::steady_clock::now();
+    while (!pred() && std::chrono::steady_clock::now() - start < timeout) {
+        std::this_thread::sleep_for(pollInterval);
+    }
+    return pred();
+}
+
 TEST(EventMapTest, BasicConstruction) {
     SubEventsMap map;
     EXPECT_EQ(map.size(), 0);
@@ -79,7 +89,7 @@ TEST(EventMapTest, ExecEventByObject) {
     ev.setDelayMS(5);
 
     EXPECT_TRUE(map.execEvent(ev));
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    WaitFor([&] { return !map.event(1).isRunning(); }, std::chrono::milliseconds(5000));
 
     EXPECT_EQ(counter.load(), 3);
     EXPECT_TRUE(map.exist(1));
@@ -112,7 +122,7 @@ TEST(EventMapTest, ExecEventByID) {
 
     EXPECT_TRUE(map.addEvent(ev));
     EXPECT_TRUE(map.execEvent(1));
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    WaitFor([&] { return !map.event(1).isRunning(); }, std::chrono::milliseconds(5000));
 
     EXPECT_EQ(counter.load(), 2);
 }
@@ -162,7 +172,7 @@ TEST(EventMapTest, RemoveAllFreeEvents) {
     map.addEvent(ev1);
     map.addEvent(ev2);
     map.execEvent(1);
-    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    WaitFor([&] { return map.event(1).isRunning(); }, std::chrono::milliseconds(5000));
 
     EXPECT_TRUE(map.event(1).isRunning());
     EXPECT_FALSE(map.event(2).isRunning());
@@ -193,10 +203,10 @@ TEST(EventMapTest, StopEvent) {
 
     map.addEvent(ev);
     map.execEvent(1);
-    std::this_thread::sleep_for(std::chrono::milliseconds(30));
+    WaitFor([&] { return map.event(1).isRunning(); }, std::chrono::milliseconds(5000));
 
     map.stopEvent(1);
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    map.waitEvent(1);
 
     EXPECT_LT(counter.load(), 100);
 }
@@ -210,12 +220,12 @@ TEST(EventMapTest, StopEventNotFound) {
 
 TEST(EventMapTest, WaitEvent) {
     SubEventsMap map;
-    int counter(0);
+    std::atomic<int> counter{0};
 
     SubEvent ev(1, "Waitable",
         []() { return true; },
         [&counter](const std::atomic<bool>&) {
-            counter++;
+            counter.fetch_add(1);
         }
     );
     ev.setRepeatCount(1);
@@ -223,10 +233,9 @@ TEST(EventMapTest, WaitEvent) {
 
     map.addEvent(ev);
     map.execEvent(1);
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    map.waitEvent(1);
+    map.waitEvent(1);  // blocks until event finishes
 
-    EXPECT_EQ(counter, 1);
+    EXPECT_EQ(counter.load(), 1);
     EXPECT_FALSE(map.event(1).isRunning());
 }
 
@@ -239,13 +248,13 @@ TEST(EventMapTest, WaitEventNotFound) {
 
 TEST(EventMapTest, StopAllAndWaitAllEvents) {
     SubEventsMap map;
-    std::atomic<int> counter1(0);
-    std::atomic<int> counter2(0);
+    std::atomic<int> counter1{0};
+    std::atomic<int> counter2{0};
 
     SubEvent ev1(1, "Event1",
         []() { return true; },
         [&counter1](const std::atomic<bool>&) {
-            counter1++;
+            counter1.fetch_add(1);
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     );
@@ -255,7 +264,7 @@ TEST(EventMapTest, StopAllAndWaitAllEvents) {
     SubEvent ev2(2, "Event2",
         []() { return true; },
         [&counter2](const std::atomic<bool>&) {
-            counter2++;
+            counter2.fetch_add(1);
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     );
@@ -266,7 +275,8 @@ TEST(EventMapTest, StopAllAndWaitAllEvents) {
     map.addEvent(ev2);
     map.execEvent(1);
     map.execEvent(2);
-    std::this_thread::sleep_for(std::chrono::milliseconds(30));
+    WaitFor([&] { return map.event(1).isRunning() && map.event(2).isRunning(); },
+            std::chrono::milliseconds(5000));
 
     map.stopAllEvents();
     map.waitAllEvents();
@@ -278,12 +288,12 @@ TEST(EventMapTest, StopAllAndWaitAllEvents) {
 
 TEST(EventMapTest, SetConditionByID) {
     SubEventsMap map;
-    std::atomic<int> counter(0);
-    std::atomic<bool> shouldRun(false);
+    std::atomic<int> counter{0};
+    std::atomic<bool> shouldRun{false};
 
     SubEvent ev(1, "Conditional",
         []() { return true; },
-        [&counter](const std::atomic<bool>&) { counter++; }
+        [&counter](const std::atomic<bool>&) { counter.fetch_add(1); }
     );
     ev.setRepeatCount(1);
     ev.setDelayMS(5);
@@ -291,13 +301,13 @@ TEST(EventMapTest, SetConditionByID) {
     map.addEvent(ev);
     map.setConditionByID(1, [&shouldRun]() { return shouldRun.load(); });
     map.execEvent(1);
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    WaitFor([&] { return !map.event(1).isRunning(); }, std::chrono::milliseconds(5000));
 
     EXPECT_EQ(counter.load(), 0);
 
     shouldRun.store(true);
     map.execEvent(1);
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    WaitFor([&] { return !map.event(1).isRunning(); }, std::chrono::milliseconds(5000));
 
     EXPECT_EQ(counter.load(), 1);
 }
@@ -311,16 +321,16 @@ TEST(EventMapTest, SetConditionByIDNotFound) {
 
 TEST(EventMapTest, SetEventByID) {
     SubEventsMap map;
-    std::atomic<int> counter(0);
+    std::atomic<int> counter{0};
 
     SubEvent ev(1, "SetCallback", []() { return true; }, [](const std::atomic<bool>&) {});
 
     map.addEvent(ev);
-    map.setEventByID(1, [&counter](const std::atomic<bool>&) { counter++; });
+    map.setEventByID(1, [&counter](const std::atomic<bool>&) { counter.fetch_add(1); });
     map.setRepeatByID(1, 1);
     map.setDelayByID(1, 5);
     map.execEvent(1);
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    WaitFor([&] { return !map.event(1).isRunning(); }, std::chrono::milliseconds(5000));
 
     EXPECT_EQ(counter.load(), 1);
 }
@@ -430,12 +440,12 @@ TEST(EventMapTest, Iterators) {
 }
 
 TEST(EventMapTest, DestructorWaitsEvents) {
-    std::atomic<int> counter(0);
+    std::atomic<int> counter{0};
     {
         SubEventsMap map;
         SubEvent ev(1, "DestructEvent",
             []() { return true; },
-            [&counter](const std::atomic<bool>&) { counter++; }
+            [&counter](const std::atomic<bool>&) { counter.fetch_add(1); }
         );
         ev.setRepeatCount(1);
         ev.setDelayMS(5);
@@ -443,9 +453,95 @@ TEST(EventMapTest, DestructorWaitsEvents) {
         if (map.addEvent(ev)) {
             map.execEvent(1);
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        map.waitAllEvents();  // wait for all events to finish before scope exit
     }
     EXPECT_EQ(counter.load(), 1);
+}
+
+// ============================================================================
+// Additional validation tests (diagnostic coverage)
+// ============================================================================
+
+TEST(EventMapTest, WaitEventWithoutRunningEventReturnsImmediately) {
+    // waitEvent on a non-running event must not block.
+    SubEventsMap map;
+    SubEvent ev(1, "FreeEvent",
+        []() { return true; },
+        [](const std::atomic<bool>&) {}
+    );
+    map.addEvent(ev);
+
+    auto t0 = std::chrono::steady_clock::now();
+    map.waitEvent(1);
+    auto elapsed = std::chrono::steady_clock::now() - t0;
+
+    EXPECT_LT(elapsed, std::chrono::milliseconds(10))
+        << "waitEvent on a stopped event must return immediately";
+}
+
+TEST(EventMapTest, WaitAllEventsWithoutRunningReturnsImmediately) {
+    SubEventsMap map;
+    SubEvent ev(1, "FreeEvent",
+        []() { return true; },
+        [](const std::atomic<bool>&) {}
+    );
+    map.addEvent(ev);
+
+    auto t0 = std::chrono::steady_clock::now();
+    map.waitAllEvents();
+    auto elapsed = std::chrono::steady_clock::now() - t0;
+
+    EXPECT_LT(elapsed, std::chrono::milliseconds(10));
+}
+
+TEST(EventMapTest, RemoveRunningEventWaitsThenRemoves) {
+    // removeEvent must wait for the event to finish before erasing.
+    SubEventsMap map;
+    std::atomic<int> counter{0};
+    SubEvent ev(1, "RemovableEvent",
+        []() { return true; },
+        [&counter](const std::atomic<bool>&) {
+            counter.fetch_add(1);
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+    );
+    ev.setRepeatCount(1);
+    ev.setDelayMS(10);
+
+    map.addEvent(ev);
+    map.execEvent(1);
+    WaitFor([&] { return map.event(1).isRunning(); }, std::chrono::milliseconds(5000));
+
+    map.removeEvent(1);
+    EXPECT_FALSE(map.exist(1));
+    EXPECT_EQ(counter.load(), 1);
+}
+
+TEST(EventMapTest, ConditionVariableWakeOnStop) {
+    // stopEvent followed immediately by waitEvent must return quickly
+    // (within 50ms) because the condition variable wakes up.
+    SubEventsMap map;
+    SubEvent ev(1, "CVTest",
+        []() { return true; },
+        [](const std::atomic<bool>&) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        }
+    );
+    ev.setRepeatCount(1000);
+    ev.setDelayMS(500);
+
+    map.addEvent(ev);
+    map.execEvent(1);
+    WaitFor([&] { return map.event(1).isRunning(); }, std::chrono::milliseconds(5000));
+
+    auto t0 = std::chrono::steady_clock::now();
+    map.stopEvent(1);
+    map.waitEvent(1);
+    auto elapsed = std::chrono::steady_clock::now() - t0;
+
+    EXPECT_FALSE(map.event(1).isRunning());
+    EXPECT_LT(elapsed, std::chrono::milliseconds(500))
+        << "waitEvent should be woken by stopEvent via condition variable";
 }
 
 int main(int argc, char **argv) {

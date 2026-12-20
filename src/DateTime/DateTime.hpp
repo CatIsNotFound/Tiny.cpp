@@ -186,7 +186,7 @@ namespace Tiny {
             uint32_t _year{1970};
             uint8_t _month{1};
             uint8_t _day{1};
-            uint8_t _hour{1};
+            uint8_t _hour{};
             uint8_t _minute{};
             uint8_t _second{};
             bool _valid{false};

@@ -50,7 +50,9 @@
 
 namespace Tiny {
     namespace EV {
+        class SubEventsMap;
         class SubEvent {
+            friend class SubEventsMap;
         public:
             SubEvent(uint32_t id, std::string name,
                 const std::function<bool()>& condition,
@@ -90,7 +92,7 @@ namespace Tiny {
             std::atomic<uint32_t> _delay{1000};
             std::atomic<uint32_t> _exec_count{1}, _now_cnt{}, _attempt_cnt{};
             std::mutex _mutex{}, _sh_mutex{};
-            std::condition_variable _con_var{}, _run_var{};
+            std::condition_variable _con_var{}, _run_var{}, _check_running_var{};
         };
 
         class SubEventsMap {
@@ -127,6 +129,7 @@ namespace Tiny {
             std::vector<size_t> eventIDList() const;
 
         private:
+            std::mutex _mutex{};
             std::unordered_map<size_t, SubEvent> _event_map{};
         };
 
@@ -175,7 +178,7 @@ namespace Tiny {
         private:
             std::unordered_map<size_t, SubscriberMap> _event_map;
             std::deque<Runner> _running_deque;
-            std::unordered_set<AbstractEvent*> _temp_mem;
+            std::unordered_set<std::unique_ptr<AbstractEvent>> _temp_mem;
             size_t _next_id{};
             std::thread::id _th_id{};
         };
@@ -208,9 +211,6 @@ namespace Tiny {
             if (_event_map[hash].find(id) != _event_map[hash].end()) {
                 _temp_mem.emplace(event);
                 _running_deque.push_back({hash, id, event, priority});
-                std::sort(_running_deque.begin(), _running_deque.end(), [](const Runner& a, const Runner& b) {
-                    return a.priority > b.priority;
-                });
             }
         }
 

@@ -614,6 +614,92 @@ TEST(DateTimeFormatTest, EscapeCharacter) {
     EXPECT_EQ(DateTime::formatString("\\y\\M\\d", dt), "yMd");
 }
 
+// ============================================================================
+// formatString edge-case validation tests
+// ============================================================================
+
+TEST(DateTimeFormatTest, EscapeTrailingBackslash) {
+    // Lone trailing backslash is output literally, then the loop breaks.
+    DateTime dt(2026, 6, 29, 14, 30, 45);
+    EXPECT_EQ(DateTime::formatString("yy\\", dt), "26\\");
+}
+
+TEST(DateTimeFormatTest, EscapeDoubleBackslash) {
+    // \\ produces a single literal backslash in the output.
+    DateTime dt(2026, 6, 29, 14, 30, 45);
+    EXPECT_EQ(DateTime::formatString("\\y\\y", dt), "yy");
+    EXPECT_EQ(DateTime::formatString("\\\\y", dt), "\\2026");
+}
+
+TEST(DateTimeFormatTest, EscapeNonFormatChar) {
+    // Escaping a non-special character just outputs the character.
+    DateTime dt(2026, 6, 29, 14, 30, 45);
+    EXPECT_EQ(DateTime::formatString("\\X", dt), "X");
+    EXPECT_EQ(DateTime::formatString("\\1\\2\\3", dt), "123");
+}
+
+TEST(DateTimeFormatTest, EscapeMixedWithFormats) {
+    // "Date" contains format chars 'a' (AM/PM) and 'H' is also a format char —
+    // so when we want literal "Date" we must escape the format characters.
+    DateTime dt(2026, 6, 29, 14, 30, 45);
+    EXPECT_EQ(DateTime::formatString("\\D\\a\\t\\e\\: yyyy-MM-dd", dt), "Date: 2026-06-29");
+    EXPECT_EQ(DateTime::formatString("\\T\\i\\m\\e\\: HH:mm:ss", dt), "Time: 14:30:45");
+}
+
+TEST(DateTimeFormatTest, PureLiteralFormat) {
+    // Pick a literal string with NONE of the format specifier characters
+    // (y, M, d, H, h, m, s, a, c, S) so every byte passes through unchanged.
+    DateTime dt(2026, 6, 29, 14, 30, 45);
+    EXPECT_EQ(DateTime::formatString("befg", dt), "befg");
+    EXPECT_EQ(DateTime::formatString("---===---", dt), "---===---");
+    EXPECT_EQ(DateTime::formatString("...", dt), "...");
+}
+
+TEST(DateTimeFormatTest, EmptyFormat) {
+    DateTime dt(2026, 6, 29, 14, 30, 45);
+    EXPECT_EQ(DateTime::formatString("", dt), "");
+}
+
+TEST(DateTimeFormatTest, AllShorthandSpecifiers) {
+    // Single-character format specifiers produce unpadded values.
+    DateTime dt(2026, 1, 2, 3, 4, 5);
+    EXPECT_EQ(DateTime::formatString("y M d H h m s", dt), "2026 1 2 3 3 4 5");
+}
+
+TEST(DateTimeFormatTest, WeekdayWithWeekdayInfo) {
+    DateTime dt(2026, 6, 29, 12, 0, 0, 0, 1);  // Monday
+    EXPECT_EQ(DateTime::formatString("c", dt), "1");
+    EXPECT_EQ(DateTime::formatString("cc", dt), "01");
+    EXPECT_EQ(DateTime::formatString("ccc", dt), "Mon");
+    EXPECT_EQ(DateTime::formatString("cccc", dt), "Monday");
+}
+
+TEST(DateTimeFormatTest, NoRepeatedSingleDigitReformat) {
+    // 2-digit specifiers pad with zeros, single-digit does not.
+    DateTime dt(2026, 1, 2, 3, 4, 5);
+    EXPECT_EQ(DateTime::formatString("yyyy-MM-dd HH:mm:ss", dt), "2026-01-02 03:04:05");
+    EXPECT_EQ(DateTime::formatString("y-M-d H:m:s", dt), "2026-1-2 3:4:5");
+}
+
+TEST(FormatTimeTest, EscapeEdgeCases) {
+    // formatTime skips the backslash itself and outputs the next char literally.
+    EXPECT_EQ(formatTime("\\d\\H\\m\\s", 3661000), "dHms");
+    // dd (day=00) then : then two \ (each skipped) then HH (hour=01)
+    EXPECT_EQ(formatTime("dd:\\\\HH", 3661000), "00:\\01");
+    // trailing backslash is silently consumed (no next char to output)
+    EXPECT_EQ(formatTime("trailing\\", 0), "trailing");
+}
+
+TEST(FormatStdTimeTest, Midnight) {
+    EXPECT_EQ(formatStdTime(0), "0:00:00");
+    EXPECT_EQ(formatStdTime(0, true), "0:00:00.000");
+}
+
+TEST(FormatStdTimeTest, MaxButOneDay) {
+    EXPECT_EQ(formatStdTime(86399999), "23:59:59");
+    EXPECT_EQ(formatStdTime(86399999, true), "23:59:59.999");
+}
+
 // =============================================================================
 // Time Unit Literal Tests
 // =============================================================================

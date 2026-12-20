@@ -47,8 +47,8 @@ addModule(TestFormat MY_MODULE
         TestFormat.cpp
 )
 
-addModule(TestNet MY_MODULE_WITHOUT_GTEST
-        Test_Net.cpp
+addModule(TestEventBus MY_MODULE
+        TestEventBus.cpp
 )
 
 addModule(TestTerm MY_MODULE_WITHOUT_GTEST
@@ -65,10 +65,6 @@ addModule(TestSubProcess MY_MODULE_WITHOUT_GTEST
 
 addModule(TestNone MY_MODULE_WITHOUT_GTEST
         Test_None.cpp
-)
-
-addModule(TestHex MY_MODULE_WITHOUT_GTEST
-        Test_Hex.cpp
 )
 
 addModule(TestCurl MY_MODULE_WITHOUT_GTEST

@@ -29,7 +29,6 @@
 #include <ctime>
 #include <cctype>
 
-#include "../OS/File.hpp"
 #ifdef TINY_CPP_MY_OS_WINDOWS
 #include <windows.h>
 #elif defined(TINY_CPP_MY_OS_UNIX)
@@ -406,7 +405,12 @@ std::string Tiny::DT::DateTime::formatString(const char* format, const DateTime 
     int cnt = 0;
     while (*format) {
         if (*format == '\\') {
-            format++;
+            if (*(format + 1)) {
+                format++;
+            } else {
+                oss << *format;
+                break;
+            }
         }
         else if (*format == 'y') {
             while (*(format + cnt) == 'y') ++cnt;
@@ -607,6 +611,11 @@ std::string Tiny::DT::formatTime(const char *format, Duration timestamps) {
     while (*format) {
         if (*format == '\\') {
             format++;
+            if (*format) {
+                oss << *format;
+                format++;
+            }
+            continue;
         }
         else if (*format == 'd') {
             while (*(format + cnt) == 'd') ++cnt;

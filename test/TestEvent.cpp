@@ -176,7 +176,7 @@ TEST(EventTest, BasicExecution) {
     ev.setDelayMS(50);
     
     ev.run();
-    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+    WaitFor([&] { return !ev.isRunning(); }, std::chrono::milliseconds(5000));
     EXPECT_EQ(counter.load(), 3);
     EXPECT_FALSE(ev.isRunning());
     EXPECT_EQ(ev.executionCount(), 3);
@@ -220,36 +220,40 @@ TEST(EventTest, StopExecution) {
     ev.setDelayMS(50);
     
     ev.run();
-    std::this_thread::sleep_for(std::chrono::milliseconds(150));
+    WaitFor([&] { return ev.isRunning(); }, std::chrono::milliseconds(5000));
     
     ev.stop();
-    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    WaitFor([&] { return !ev.isRunning(); }, std::chrono::milliseconds(5000));
     
     EXPECT_FALSE(ev.isRunning());
     EXPECT_LT(counter.load(), 100);
 }
 
 TEST(EventTest, DelayExecution) {
-    auto start = std::chrono::steady_clock::now();
-    std::atomic<bool> executed{false};
-    
+    // NOTE: SubEvent::delay is the interval *after* each callback invocation,
+    // not a pre-execution delay. So the first invocation fires quickly.
+    std::atomic<int> counter{0};
+
     SubEvent ev(1, "Delayed",
         []() { return true; },
-        [&executed](const std::atomic<bool>&) { executed.store(true); }
+        [&](const std::atomic<bool>&) { counter.fetch_add(1); }
     );
-    ev.setRepeatCount(1);
-    ev.setDelayMS(200);
-    
+    ev.setRepeatCount(3);
+    ev.setDelayMS(150);
+
+    auto run_time = std::chrono::steady_clock::now();
     ev.run();
-    
-    EXPECT_FALSE(executed.load());
-    
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    
-    EXPECT_TRUE(executed.load());
-    
-    auto elapsed = std::chrono::steady_clock::now() - start;
-    EXPECT_GE(elapsed, std::chrono::milliseconds(200));
+    // Wait for the event to fully finish (not just counter==3,
+    // because the event stops *after* the last callback returns).
+    WaitFor([&] { return !ev.isRunning(); }, std::chrono::milliseconds(5000));
+
+    EXPECT_EQ(counter.load(), 3);
+    EXPECT_FALSE(ev.isRunning());
+
+    // total time should be >= 2*150ms (two post-callback delays)
+    auto total_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - run_time).count();
+    EXPECT_GE(total_ms, 300) << "Expected 2 delay intervals of 150ms each";
 }
 
 TEST(EventTest, RepeatCount) {
@@ -313,7 +317,7 @@ TEST(EventTest, NoCallback) {
     
     ev.run();
 
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    WaitFor([&] { return !ev.isRunning(); }, std::chrono::milliseconds(5000));
     
     EXPECT_FALSE(ev.isRunning());
     EXPECT_EQ(ev.executionCount(), 0);
@@ -328,10 +332,10 @@ TEST(EventTest, NoCondition) {
     ev.setDelayMS(20);
     ev.run();
     
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    WaitFor([&] { return !ev.isRunning(); }, std::chrono::milliseconds(5000));
     
-    EXPECT_EQ(executed.load(), 0);
-    EXPECT_EQ(ev.executionCount(), 0);
+    EXPECT_EQ(executed.load(), 1);
+    EXPECT_EQ(ev.executionCount(), 1);
 }
 
 TEST(EventTest, ExecutionCount) {
@@ -366,6 +370,121 @@ TEST(EventTest, SetAllowedFailedEnabled) {
 
     ev.setAllowedFailedEnabled(true);
     EXPECT_TRUE(ev.allowedFailedEnabled());
+}
+
+// ============================================================================
+// Additional validation tests (diagnostic coverage)
+// ============================================================================
+
+TEST(EventTest, RunIdempotent) {
+    // run() must be a no-op when the event is already running.
+    std::atomic<int> counter{0};
+    SubEvent ev(1, "Idempotent",
+        []() { return true; },
+        [&counter](const std::atomic<bool>&) {
+            counter.fetch_add(1);
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        }
+    );
+    ev.setRepeatCount(1);
+    ev.setDelayMS(0);
+
+    ev.run();
+    WaitFor([&] { return ev.isRunning(); }, std::chrono::milliseconds(5000));
+
+    // A second run() call while running must not restart anything.
+    int before = counter.load();
+    ev.run();
+    WaitFor([&] { return !ev.isRunning(); }, std::chrono::milliseconds(5000));
+
+    EXPECT_EQ(counter.load(), before + 1)
+        << "Running event must be idempotent — no extra invocations";
+}
+
+TEST(EventTest, StopsWaitForExitsCleanly) {
+    // Verify that stop() unblocks the internal wait_for inside loop().
+    std::atomic<int> counter{0};
+    SubEvent ev(1, "StoppableWait",
+        []() { return true; },
+        [&counter](const std::atomic<bool>&) {
+            counter.fetch_add(1);
+        }
+    );
+    ev.setRepeatCount(1000);
+    ev.setDelayMS(500);  // long delay, so it will be sleeping
+
+    ev.run();
+    WaitFor([&] { return counter.load() >= 1; }, std::chrono::milliseconds(5000));
+
+    // Now it is waiting. stop() should break the wait quickly.
+    auto t0 = std::chrono::steady_clock::now();
+    ev.stop();
+    WaitFor([&] { return !ev.isRunning(); }, std::chrono::milliseconds(5000));
+    auto elapsed = std::chrono::steady_clock::now() - t0;
+
+    EXPECT_FALSE(ev.isRunning());
+    // Without a wake signal we would have to wait up to 500 ms;
+    // with the con_var.notify_all() inside stop() it should be much faster.
+    EXPECT_LT(elapsed, std::chrono::milliseconds(400))
+        << "stop() must interrupt sleeping delay via condition variable";
+}
+
+TEST(EventTest, ExceptionInCallbackDoesNotCrash) {
+    // A callback that throws std::exception must be caught inside loop()
+    // and the event must stop cleanly.
+    SubEvent ev(1, "Thrower",
+        []() { return true; },
+        [](const std::atomic<bool>&) {
+            throw std::runtime_error("intentional");
+        }
+    );
+    ev.setRepeatCount(10);
+    ev.setDelayMS(0);
+
+    ev.run();
+    WaitFor([&] { return !ev.isRunning(); }, std::chrono::milliseconds(5000));
+    EXPECT_FALSE(ev.isRunning());
+}
+
+TEST(EventTest, ExceptionInCallbackCausesOneAttempt) {
+    // With AllowedFailedEnabled=true (default), one failed attempt still counts.
+    std::atomic<int> attempts{0};
+    SubEvent ev(1, "ThrowOnce",
+        []() { return true; },
+        [&attempts](const std::atomic<bool>&) {
+            attempts.fetch_add(1);
+            throw std::runtime_error("boom");
+        }
+    );
+    ev.setRepeatCount(10);
+    ev.setDelayMS(0);
+
+    ev.run();
+    WaitFor([&] { return !ev.isRunning(); }, std::chrono::milliseconds(5000));
+    EXPECT_FALSE(ev.isRunning());
+    EXPECT_EQ(attempts.load(), 1);  // only called once before it stops
+}
+
+TEST(EventTest, DestructorJoinsThread) {
+    // Destroying a running event must wait for its thread to finish.
+    std::atomic<int> counter{0};
+    {
+        SubEvent ev(1, "Dying",
+            []() { return true; },
+            [&counter](const std::atomic<bool>&) {
+                counter.fetch_add(1);
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            }
+        );
+        ev.setRepeatCount(100);
+        ev.setDelayMS(10);
+        ev.run();
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        WaitFor([&] { return ev.isRunning(); }, std::chrono::milliseconds(5000));
+    }
+    // Scope exited; the destructor should have joined before we reach here.
+    // Just verify we didn't crash and the counter is reasonable.
+    EXPECT_GE(counter.load(), 1);
 }
 
 int main(int argc, char **argv) {

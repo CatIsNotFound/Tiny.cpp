@@ -1101,7 +1101,7 @@ namespace Tiny {
 
     bool OS::File::setup(const uint8_t IO) {
 #ifdef TINY_CPP_MY_OS_WINDOWS
-        if (IO == Unknown || IO == Append || _path.isDirectory()) {
+        if (IO == Unknown || _path.isDirectory()) {
             _handler = INVALID_HANDLE_VALUE;
             return false;
         }
@@ -1117,7 +1117,10 @@ namespace Tiny {
         }
         if (IO & Append) {
             open_mode |= FILE_APPEND_DATA;
-            if (open_mode & GENERIC_WRITE) open_mode &= ~GENERIC_WRITE;
+            if (!(IO & WriteOnly)) {
+                open_mode |= GENERIC_WRITE;
+                need_create = CREATE_ALWAYS;
+            } else if (open_mode & GENERIC_WRITE) open_mode &= ~GENERIC_WRITE;
         }
         if (IO & Truncate) {
             need_create = CREATE_ALWAYS;
@@ -1128,14 +1131,14 @@ namespace Tiny {
         if (handler == INVALID_HANDLE_VALUE) return false;
         _handler = handler;
 #elif defined(TINY_CPP_MY_OS_UNIX)
-        if (IO == Unknown || IO == Append || _path.isDirectory()) {
+        if (IO == Unknown || _path.isDirectory()) {
             _handler = -1;
             return false;
         }
         int flags = 0;
         if (IO & ReadOnly)  flags |= O_RDONLY;
         if (IO & WriteOnly) flags |= O_WRONLY | O_CREAT;
-        if (IO & Append)    flags |= O_APPEND;
+        if (IO & Append)    flags |= O_APPEND | (!(IO & WriteOnly) ? (O_WRONLY | O_CREAT) : 0);
         if (IO & Truncate)  flags |= O_TRUNC;
         auto handler = ::open(_path.path().c_str(), flags, 0777 - umask(0000));
         if (handler == -1) return false;

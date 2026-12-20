@@ -290,7 +290,7 @@ void run();
 3. Create background thread
 4. Loop execution in thread:
    - Check stop flag
-   - Check execution condition
+   - Check execution condition (if set)
    - Execute event callback
    - Wait for delay time
    - Check repeat count

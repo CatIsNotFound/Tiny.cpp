@@ -156,6 +156,7 @@ namespace Tiny {
 
     void EV::SubEvent::loop() {
         while (true) {
+            _check_running_var.notify_all();
             {
                 std::unique_lock<std::mutex> lock(_mutex);
                 _run_var.wait(lock, [this] {
@@ -176,7 +177,7 @@ namespace Tiny {
                     copied_cond = _condition;
                     copied_event = _event;
                 }
-                if (!copied_cond || !copied_event) {
+                if (!copied_event) {
                     _is_running.store(false);
                     break;
                 }
@@ -189,7 +190,7 @@ namespace Tiny {
                     }
                 }
                 try {
-                    if (copied_cond()) {
+                    if (!copied_cond || copied_cond()) {
                         copied_event(_is_running);
                         _now_cnt.fetch_add(1);
                     }
@@ -205,15 +206,13 @@ namespace Tiny {
 
     EV::SubEventsMap::SubEventsMap() = default;
 
-    EV::SubEventsMap::~SubEventsMap() {
-        waitAllEvents();
-    }
+    EV::SubEventsMap::~SubEventsMap() = default;
 
     bool EV::SubEventsMap::execEvent(const EV::SubEvent &event) {
         if (exist(event.eventID())) return false;
         _event_map.emplace(event.eventID(), event);
+        if (_event_map.at(event.eventID()).isRunning()) return false;
         _event_map.at(event.eventID()).run();
-        while (!_event_map.at(event.eventID()).isRunning()) {}
         return true;
     }
 
@@ -256,23 +255,27 @@ namespace Tiny {
 
     void EV::SubEventsMap::waitEvent(size_t event_id) {
         if (!exist(event_id)) return;
-        _event_map.at(event_id).stop();
-        while (_event_map.at(event_id).isRunning()) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        if (_event_map.at(event_id).isRunning()) {
+            std::unique_lock<std::mutex> lock(_event_map.at(event_id)._sh_mutex);
+            _event_map.at(event_id)._check_running_var.wait(lock, [this, event_id] {
+                return !_event_map.at(event_id).isRunning();
+            });
         }
     }
 
     void EV::SubEventsMap::stopAllEvents() {
         for (auto& ev : _event_map) {
-            if (!ev.second.isRunning()) ev.second.stop();
+            if (ev.second.isRunning()) ev.second.stop();
         }
     }
 
     void EV::SubEventsMap::waitAllEvents() {
         for (auto& ev : _event_map) {
-            while (ev.second.isRunning()) {
-                ev.second.stop();
-                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            if (ev.second.isRunning()) {
+                std::unique_lock<std::mutex> lock(ev.second._sh_mutex);
+                ev.second._check_running_var.wait(lock, [&ev] {
+                    return !ev.second.isRunning();
+                });
             }
         }
     }
@@ -342,27 +345,23 @@ namespace Tiny {
         return _instance;
     }
 
-    EV::EventBus::~EventBus() {
-        if (_temp_mem.empty()) return;
-        for (auto ptr : _temp_mem) {
-            delete ptr;
-            ptr = nullptr;
-        }
-    }
+    EV::EventBus::~EventBus() = default;
 
     void EV::EventBus::pollEvents() {
         if (std::this_thread::get_id() != _th_id) {
             throw std::runtime_error("Tiny::EV::EventBus::pollEvents(): Eventbus can not used by another thread!");
         }
+        if (_running_deque.empty()) return;
+        std::sort(_running_deque.begin(), _running_deque.end(), [](const Runner& a, const Runner& b) {
+            return a.priority > b.priority;
+        });
+
         for (auto& runner : _running_deque) {
             if (_event_map[runner.type_index].find(runner.id) != _event_map[runner.type_index].end()) {
                 if (_event_map[runner.type_index][runner.id]) _event_map[runner.type_index][runner.id](*runner.sender);
             }
         }
-        for (auto ptr : _temp_mem) {
-            delete ptr;
-            ptr = nullptr;
-        }
+        
         _running_deque.clear();
         _temp_mem.clear();
     }
