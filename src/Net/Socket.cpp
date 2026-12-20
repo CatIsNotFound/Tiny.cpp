@@ -269,7 +269,7 @@ namespace Tiny {
                     {static_cast<uint32_t>(Net::SocketOption::JoinGroup),              IPV6_JOIN_GROUP},
                     {static_cast<uint32_t>(Net::SocketOption::LeaveGroup),             IPV6_LEAVE_GROUP},
                     {static_cast<uint32_t>(Net::SocketOption::UnicastHops),            IPV6_UNICAST_HOPS},
-                    {static_cast<uint32_t>(Net::SocketOption::MuticastHops),           IPV6_MULTICAST_HOPS}
+                    {static_cast<uint32_t>(Net::SocketOption::MulticastHops),          IPV6_MULTICAST_HOPS}
                 };
                 _SOCKET_LEVEL_TMAP = {
                     {static_cast<uint32_t>(Net::SocketOption::AllowedBroadcast), Net::OptionValue::ValueType::Int},
@@ -314,7 +314,7 @@ namespace Tiny {
                     {static_cast<uint32_t>(Net::SocketOption::JoinGroup),             Net::OptionValue::ValueType::Custom},
                     {static_cast<uint32_t>(Net::SocketOption::LeaveGroup),            Net::OptionValue::ValueType::Custom},
                     {static_cast<uint32_t>(Net::SocketOption::UnicastHops),           Net::OptionValue::ValueType::Int},
-                    {static_cast<uint32_t>(Net::SocketOption::MuticastHops),          Net::OptionValue::ValueType::Int}
+                    {static_cast<uint32_t>(Net::SocketOption::MulticastHops),         Net::OptionValue::ValueType::Int}
                 };
                 _SOC_SIZE_OF_MAP = {
                     {static_cast<uint32_t>(Net::SocketOption::SendBufTimeout),   sizeof(timeval)},
@@ -1044,7 +1044,7 @@ namespace Tiny {
                 }
             },
             {
-                static_cast<uint32_t>(Net::SocketOption::MuticastHops),
+                static_cast<uint32_t>(Net::SocketOption::MulticastHops),
                 {
                     &Socket_Impl::setIPv6LevelOption,
                     &Socket_Impl::getIPv6LevelOption

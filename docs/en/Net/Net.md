@@ -290,11 +290,44 @@ enum class SocketOption : uint8_t {
     JoinGroup,
     LeaveGroup,
     UnicastHops,
-    MuticastHops,
+    MulticastHops,
     NonBlocking,
     NativeSocketError = 255
 };
 ```
+
+**Description**: Socket configuration options.
+
+| Option                    | Value Type | Support | Description |
+|---------------------------|------------|---------|-------------|
+| `AllowedBroadcast`        | int (bool) | Set/Get | Enable sending/receiving broadcast packets (IPv4 only) |
+| `DontRoute`               | int (bool) | Set/Get | Bypass routing table; send directly to network interface |
+| `KeepAlive`               | int (bool) | Set/Get | Enable TCP keep-alive probing |
+| `NoDelay`                 | int (bool) | Set/Get | Disable Nagle's algorithm to reduce latency (TCP only) |
+| `MaxSegmentSize`          | int | Set/Get | TCP maximum segment size (MSS). OS: Linux, macOS, Windows 10+ |
+| `KeepIdle`                | int | Set/Get | Seconds of inactivity before sending a keep-alive probe. OS: Linux, macOS, Windows 10+ |
+| `KeepInterval`            | int | Set/Get | Interval in seconds between keep-alive probes. OS: Linux, macOS, Windows 10+ |
+| `KeepCount`               | int | Set/Get | Maximum probes sent before declaring connection lost. OS: Linux, macOS, Windows 10+ |
+| `SendBufSize`             | int | Set/Get | Maximum send buffer size |
+| `RecvBufSize`             | int | Set/Get | Maximum receive buffer size |
+| `SendBufTimeout`          | platform-specific | Set/Get | Send buffer timeout (Windows: int milliseconds; others: timeval*) |
+| `RecvBufTimeout`          | platform-specific | Set/Get | Receive buffer timeout (Windows: int milliseconds; others: timeval*) |
+| `Linger`                  | linger* | Set/Get | Control how the socket closes gracefully |
+| `ReuseAddr`               | int (bool) | Set/Get | Allow reusing local addresses |
+| `TTL`                     | int | Set/Get | Time-to-live of IP packets |
+| `TOS`                     | int | Set/Get | IP type of service |
+| `MulticastTTL`            | int | Set/Get | Time-to-live of multicast packets |
+| `MulticastLoopback`       | int (bool) | Set/Get | Allow multicast data to loop back to the local machine |
+| `AddMembership`           | ip_mreq* | Set/Get | Add IP group membership (IPv4 only) |
+| `RemoveMembership`        | ip_mreq* | Set/Get | Remove IP group membership (IPv4 only) |
+| `MapIPv6Only`             | int (bool) | Set/Get | Disable IPv4-mapped IPv6 addresses |
+| `MulticastLoopbackIPv6`   | int (bool) | Set/Get | Allow multicast data to loop back to the local machine (IPv6 only) |
+| `JoinGroup`               | ipv6_mreq* | Set/Get | Join an IPv6 multicast group |
+| `LeaveGroup`              | ipv6_mreq* | Set/Get | Leave an IPv6 multicast group |
+| `UnicastHops`             | int | Set/Get | IP unicast hop limit (IPv6 only) |
+| `MulticastHops`           | int | Set/Get | IP multicast hop limit (IPv6 only) |
+| `NonBlocking`             | int (bool) | Set | Enable non-blocking mode |
+| `NativeSocketError`       | int | Get | Get the current native socket error code |
 
 ---
 

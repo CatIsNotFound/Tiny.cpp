@@ -306,7 +306,7 @@ enum class SocketOption : uint8_t {
     JoinGroup,
     LeaveGroup,
     UnicastHops,
-    MuticastHops,
+    MulticastHops,
     NonBlocking,
     NativeSocketError = 255
 };
@@ -314,36 +314,36 @@ enum class SocketOption : uint8_t {
 
 **描述**: Socket 配置选项。
 
-| 选项 | 值类型 | 支持 | 描述 |
-|------|--------|------|------|
-| `AllowedBroadcast` | int (bool) | 设置/获取 | 启用发送/接收广播（仅限 IPv4） |
-| `DontRoute` | int (bool) | 设置/获取 | 绕过路由表，直接发送到网络接口 |
-| `KeepAlive` | int (bool) | 设置/获取 | 启用 TCP 保活检测 |
-| `NoDelay` | int (bool) | 设置/获取 | 禁用 Nagle 算法以降低延迟（仅限 TCP） |
-| `MaxSegmentSize` | int | 设置/获取 | TCP 最大分段大小（MSS）。操作系统：Linux, MacOS, Windows 10+ |
-| `KeepIdle` | int | 设置/获取 | 连接空闲多久后发送保活探测（秒）。操作系统：Linux, MacOS, Windows 10+ |
-| `KeepInterval` | int | 设置/获取 | 保活探测发送间隔（秒）。操作系统：Linux, MacOS, Windows 10+ |
-| `KeepCount` | int | 设置/获取 | 在判定连接丢失前发送的最大探测数。操作系统：Linux, MacOS, Windows 10+ |
-| `SendBufSize` | int | 设置/获取 | 最大发送缓冲区大小 |
-| `RecvBufSize` | int | 设置/获取 | 最大接收缓冲区大小 |
-| `SendBufTimeout` | 平台相关 | 设置/获取 | 发送缓冲区超时（Windows: int 毫秒，其他: timeval*） |
-| `RecvBufTimeout` | 平台相关 | 设置/获取 | 接收缓冲区超时（Windows: int 毫秒，其他: timeval*） |
-| `Linger` | linger* | 设置/获取 | 控制 Socket 如何优雅关闭 |
-| `ReuseAddr` | int (bool) | 设置/获取 | 允许重用本地地址 |
-| `TTL` | int | 设置/获取 | IP 数据包的生存时间 |
-| `TOS` | int | 设置/获取 | IP 服务类型 |
-| `MulticastTTL` | int | 设置/获取 | 多播数据包的生存时间 |
-| `MulticastLoopback` | int (bool) | 设置/获取 | 允许多播数据环回到本地机器 |
-| `AddMembership` | ip_mreq* | 设置/获取 | 添加 IP 组成员身份（仅限 IPv4） |
-| `RemoveMembership` | ip_mreq* | 设置/获取 | 移除 IP 组成员身份（仅限 IPv4） |
-| `MapIPv6Only` | int (bool) | 设置/获取 | 禁用 IPv4 映射的 IPv6 地址 |
+| 选项                    | 值类型 | 支持 | 描述 |
+|-------------------------|--------|------|------|
+| `AllowedBroadcast`      | int (bool) | 设置/获取 | 启用发送/接收广播（仅限 IPv4） |
+| `DontRoute`             | int (bool) | 设置/获取 | 绕过路由表，直接发送到网络接口 |
+| `KeepAlive`             | int (bool) | 设置/获取 | 启用 TCP 保活检测 |
+| `NoDelay`               | int (bool) | 设置/获取 | 禁用 Nagle 算法以降低延迟（仅限 TCP） |
+| `MaxSegmentSize`        | int | 设置/获取 | TCP 最大分段大小（MSS）。操作系统：Linux, MacOS, Windows 10+ |
+| `KeepIdle`              | int | 设置/获取 | 连接空闲多久后发送保活探测（秒）。操作系统：Linux, MacOS, Windows 10+ |
+| `KeepInterval`          | int | 设置/获取 | 保活探测发送间隔（秒）。操作系统：Linux, MacOS, Windows 10+ |
+| `KeepCount`             | int | 设置/获取 | 在判定连接丢失前发送的最大探测数。操作系统：Linux, MacOS, Windows 10+ |
+| `SendBufSize`           | int | 设置/获取 | 最大发送缓冲区大小 |
+| `RecvBufSize`           | int | 设置/获取 | 最大接收缓冲区大小 |
+| `SendBufTimeout`        | 平台相关 | 设置/获取 | 发送缓冲区超时（Windows: int 毫秒，其他: timeval*） |
+| `RecvBufTimeout`        | 平台相关 | 设置/获取 | 接收缓冲区超时（Windows: int 毫秒，其他: timeval*） |
+| `Linger`                | linger* | 设置/获取 | 控制 Socket 如何优雅关闭 |
+| `ReuseAddr`             | int (bool) | 设置/获取 | 允许重用本地地址 |
+| `TTL`                   | int | 设置/获取 | IP 数据包的生存时间 |
+| `TOS`                   | int | 设置/获取 | IP 服务类型 |
+| `MulticastTTL`          | int | 设置/获取 | 多播数据包的生存时间 |
+| `MulticastLoopback`     | int (bool) | 设置/获取 | 允许多播数据环回到本地机器 |
+| `AddMembership`         | ip_mreq* | 设置/获取 | 添加 IP 组成员身份（仅限 IPv4） |
+| `RemoveMembership`      | ip_mreq* | 设置/获取 | 移除 IP 组成员身份（仅限 IPv4） |
+| `MapIPv6Only`           | int (bool) | 设置/获取 | 禁用 IPv4 映射的 IPv6 地址 |
 | `MulticastLoopbackIPv6` | int (bool) | 设置/获取 | 允许多播数据环回到本地机器（仅限 IPv6） |
-| `JoinGroup` | ipv6_mreq* | 设置/获取 | 加入 IPv6 多播组 |
-| `LeaveGroup` | ipv6_mreq* | 设置/获取 | 离开 IPv6 多播组 |
-| `UnicastHops` | int | 设置/获取 | IP 单播跳数限制（仅限 IPv6） |
-| `MuticastHops` | int | 设置/获取 | IP 多播跳数限制（仅限 IPv6） |
-| `NonBlocking` | int (bool) | 设置 | 启用非阻塞模式 |
-| `NativeSocketError` | int | 获取 | 获取当前原生 Socket 错误码 |
+| `JoinGroup`             | ipv6_mreq* | 设置/获取 | 加入 IPv6 多播组 |
+| `LeaveGroup`            | ipv6_mreq* | 设置/获取 | 离开 IPv6 多播组 |
+| `UnicastHops`           | int | 设置/获取 | IP 单播跳数限制（仅限 IPv6） |
+| `MulticastHops`         | int | 设置/获取 | IP 多播跳数限制（仅限 IPv6） |
+| `NonBlocking`           | int (bool) | 设置 | 启用非阻塞模式 |
+| `NativeSocketError`     | int | 获取 | 获取当前原生 Socket 错误码 |
 
 ---
 

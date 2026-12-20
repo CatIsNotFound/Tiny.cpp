@@ -167,9 +167,9 @@ namespace Tiny {
             void unsubscribe(SubscriberID id);
 
             template <typename T>
-            void publish(SubscriberID id, AbstractEvent *event, size_t priority = 0);
+            void publish(SubscriberID id, std::unique_ptr<AbstractEvent> event, size_t priority = 0);
             template <typename T>
-            void publish(AbstractEvent *event, size_t priority = 0);
+            void publish(std::unique_ptr<AbstractEvent> event, size_t priority = 0);
 
             void pollEvents();
             void clear();
@@ -205,26 +205,23 @@ namespace Tiny {
         }
 
         template<typename T>
-        void EventBus::publish(SubscriberID id, AbstractEvent *event, size_t priority) {
+        void EventBus::publish(SubscriberID id, std::unique_ptr<AbstractEvent> event, size_t priority) {
             auto hash = typeid(T).hash_code();
             _event_map[hash];
             if (_event_map[hash].find(id) != _event_map[hash].end()) {
-                _temp_mem.emplace(event);
-                _running_deque.push_back({hash, id, event, priority});
+                _running_deque.push_back({hash, id, event.get(), priority});
+                _temp_mem.emplace(std::move(event));
             }
         }
 
         template<typename T>
-        void EventBus::publish(AbstractEvent *event, size_t priority) {
+        void EventBus::publish(std::unique_ptr<AbstractEvent> event, size_t priority) {
             auto hash = typeid(T).hash_code();
             _event_map[hash];
-            _temp_mem.emplace(event);
             for (auto& ev : _event_map[hash]) {
-                _running_deque.push_back({hash, ev.first, event, priority});
-                std::sort(_running_deque.begin(), _running_deque.end(), [](const Runner& a, const Runner& b) {
-                    return a.priority > b.priority;
-                });
+                _running_deque.push_back({hash, ev.first, event.get(), priority});
             }
+            _temp_mem.emplace(std::move(event));
         }
     }
 }

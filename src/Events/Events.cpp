@@ -345,7 +345,11 @@ namespace Tiny {
         return _instance;
     }
 
-    EV::EventBus::~EventBus() = default;
+    EV::EventBus::~EventBus() {
+        _temp_mem.clear();
+        _running_deque.clear();
+        _event_map.clear();
+    }
 
     void EV::EventBus::pollEvents() {
         if (std::this_thread::get_id() != _th_id) {

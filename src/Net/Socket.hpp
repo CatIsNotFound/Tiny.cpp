@@ -457,7 +457,10 @@ namespace Tiny {
             /// - Supported: Set/Get
             ///
             /// - Supported OS: All
-            MuticastHops,
+            MulticastHops,
+            /// @deprecated Fixed the spell error.
+            /// @warning Don't use this enum value, it will be removed after next version.
+            MuticastHops  = 26,
             /// Allows the program to immediately return and continue execution
             /// if the conditions for a certain function are not met.
             ///
