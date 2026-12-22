@@ -76,7 +76,7 @@ addModule(TestMisc MY_MODULE_WITHOUT_GTEST
 )
 
 addModule(LocalWebServer MY_MODULE_WITHOUT_GTEST
-        Test_LocalWebserver.cpp
+        Test_LocalWebServer.cpp
 )
 
 #addModule(HexEdit MY_MODULE_WITHOUT_GTEST

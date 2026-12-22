@@ -379,6 +379,7 @@ public:
 #ifdef TINY_CPP_MY_OS_UNIX
         timeval ts;
         ts.tv_sec = 15;
+        ts.tv_usec = 0;
         _svr_socket.setOption(SocketOption::SendBufTimeout, OptionValue(&ts, sizeof(ts)));
         _svr_socket.setOption(SocketOption::RecvBufTimeout, OptionValue(&ts, sizeof(ts)));
 #else
@@ -401,6 +402,7 @@ public:
     }
 
     void close() {
+        _svr_socket.shutdown();
         _svr_socket.close();
     }
 

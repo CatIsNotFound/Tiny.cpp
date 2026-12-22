@@ -1464,10 +1464,12 @@ namespace Tiny {
         return *this;
     }
 
-
-
     TUI::Terminal & TUI::Terminal::operator<<(Terminal &) {
         return _terms;
+    }
+
+    std::string TUI::Terminal::endl() {
+        return "\r\n";
     }
 
     bool TUI::Terminal::printFormattedText(const std::string &str, bool use_output_term) {

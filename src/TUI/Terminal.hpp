@@ -444,6 +444,7 @@ namespace Tiny {
             template<typename T>
             Terminal& operator<<(const T& expr);
             Terminal& operator<<(Terminal&);
+            static std::string endl();
         private:
             template <typename T, typename... Args>
             static size_t parseSpec(std::string& dest, const char *byte, std::string *output, T value, Args&&... args);
