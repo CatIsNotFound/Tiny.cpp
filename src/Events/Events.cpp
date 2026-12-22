@@ -156,9 +156,9 @@ namespace Tiny {
 
     void EV::SubEvent::loop() {
         while (true) {
-            _check_running_var.notify_all();
             {
                 std::unique_lock<std::mutex> lock(_mutex);
+                _check_running_var.notify_all();
                 _run_var.wait(lock, [this] {
                     return _is_running.load() || _needs_destroy.load();
                 });
@@ -256,7 +256,7 @@ namespace Tiny {
     void EV::SubEventsMap::waitEvent(size_t event_id) {
         if (!exist(event_id)) return;
         if (_event_map.at(event_id).isRunning()) {
-            std::unique_lock<std::mutex> lock(_event_map.at(event_id)._sh_mutex);
+            std::unique_lock<std::mutex> lock(_event_map.at(event_id)._mutex);
             _event_map.at(event_id)._check_running_var.wait(lock, [this, event_id] {
                 return !_event_map.at(event_id).isRunning();
             });
@@ -272,7 +272,7 @@ namespace Tiny {
     void EV::SubEventsMap::waitAllEvents() {
         for (auto& ev : _event_map) {
             if (ev.second.isRunning()) {
-                std::unique_lock<std::mutex> lock(ev.second._sh_mutex);
+                std::unique_lock<std::mutex> lock(ev.second._mutex);
                 ev.second._check_running_var.wait(lock, [&ev] {
                     return !ev.second.isRunning();
                 });

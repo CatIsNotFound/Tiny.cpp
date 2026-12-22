@@ -41,11 +41,11 @@
 #include <cstdint>
 
 #if defined(__clang__) || defined(__GNUC__)
-#   define API_DEPRECATED(msg) __attribute__((deprecated(msg)))
+#define API_DEPRECATED(msg) __attribute__((deprecated(msg)))
 #elif defined(_MSC_VER)
-#   define API_DEPRECATED(msg) __declspec(deprecated(msg))
+#define API_DEPRECATED(msg) __declspec(deprecated(msg))
 #else
-#   define API_DEPRECATED(msg)
+#define API_DEPRECATED(msg)
 #endif
 
 namespace Tiny {

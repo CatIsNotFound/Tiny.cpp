@@ -38,11 +38,6 @@ else()
 endif()
 endif()
 
-if(MSVC)
-    add_compile_options(/utf-8)
-endif()
-
-
 set(SOURCE_FILES
         src/Tiny.hpp
         src/Tiny.cpp
@@ -159,20 +154,15 @@ install(FILES
 
 if (TINY_BUILD_TEST)
     if (TINY_GTEST_SRC)
-        if (EXISTS ${CMAKE_SOURCE_DIR}/test/libs/gtest/CMakeLists.txt)
-            add_subdirectory(${CMAKE_SOURCE_DIR}/test/libs/gtest)
-            message("-- Found Source directory: \"${CMAKE_SOURCE_DIR}/test/libs/gtest\".")
-        else ()
-            message("-- Downloading Google test from \"https://github.com/google/googletest/archive/refs/heads/main.zip\"...")
-            message("-- Press Ctrl+C to cancel.")
-            include(FetchContent)
-            FetchContent_Declare(
-                    googletest
-                    URL https://github.com/google/googletest/archive/refs/heads/main.zip
-            )
-            set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-            FetchContent_MakeAvailable(googletest)
-        endif ()
+        message("-- Downloading Google test from \"https://github.com/google/googletest/archive/refs/heads/main.zip\"...")
+        message("-- Press Ctrl+C to cancel.")
+        include(FetchContent)
+        FetchContent_Declare(
+                googletest
+                URL https://github.com/google/googletest/archive/refs/heads/main.zip
+        )
+        set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+        FetchContent_MakeAvailable(googletest)
     else ()
         message("-- Using specified path for Google test. ")
         find_package(GTest REQUIRED)

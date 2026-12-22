@@ -11,6 +11,7 @@ int main(int argc, char *argv[]) {
     });
     EV::SubEvent e_ev(2, "qwe", [] (const std::atomic<bool>&) {
         std::this_thread::sleep_for(std::chrono::milliseconds(5000));
+        TUI::Terminal::print("OK\n");
     });
     EV::SubEventsMap s_ev_map;
     s_ev_map.addEvent(s_ev);
