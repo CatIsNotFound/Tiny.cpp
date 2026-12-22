@@ -340,7 +340,7 @@ namespace Tiny {
             ///
             /// - ValueType:
             ///     - Windows: int (Stored as milliseconds)
-            ///     - Others: The pointer of `timeval` (from <unistd.h> header file)7 3
+            ///     - Others: The pointer of `timeval` (from <unistd.h> header file)
             ///
             /// - Supported: Set/Get
             ///

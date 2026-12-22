@@ -75,6 +75,14 @@ addModule(TestMisc MY_MODULE_WITHOUT_GTEST
         Test_Misc.cpp
 )
 
+addModule(LocalWebServer MY_MODULE_WITHOUT_GTEST
+        Test_LocalWebserver.cpp
+)
+
+#addModule(HexEdit MY_MODULE_WITHOUT_GTEST
+#        HexEdit/main.cpp
+#)
+
 
 foreach (MODULE IN ITEMS ${MY_MODULE})
     set_target_properties(${MODULE} PROPERTIES

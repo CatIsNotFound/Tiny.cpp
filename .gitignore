@@ -1,10 +1,8 @@
-.bin*
-.c*
-.D*
-.idea*
-.vs*
-.xmake*
-.p*
+!.gitignore
+!.gitmodules
+!.github
+!.forgejo
+.*
 a
 build*
 cmake-*
