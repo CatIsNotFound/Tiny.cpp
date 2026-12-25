@@ -339,11 +339,13 @@ jobs:
           - arch: x86_64
             msystem: MINGW64
             pkg_prefix: mingw-w64-x86_64
+            gtest_ver: mingw-w64-ucrt-x86_64
             tool_prefix: mingw64
             runner: windows-2022
           - arch: arm64
             msystem: CLANGARM64
             pkg_prefix: mingw-w64-clang-aarch64
+            gtest_ver: mingw-w64-clang-aarch64
             tool_prefix: clangarm64
             runner: windows-11-arm
 
@@ -362,7 +364,7 @@ jobs:
             ${{ matrix.pkg_prefix }}-ninja
             ${{ matrix.pkg_prefix }}-pkg-config
             ${{ matrix.pkg_prefix }}-catch
-            gtest
+            ${{ matrix.gtest_ver }}-gtest
             git
             make
 
