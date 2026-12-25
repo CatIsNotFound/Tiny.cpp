@@ -324,7 +324,7 @@ SubEventsMap();
 ```
 
 **Destructor Behavior**:
-- Automatically calls `waitAllEvents()` before destruction.
+- `~SubEventsMap()` is the default implementation and **no longer** calls `waitAllEvents()` automatically. Call `stopAllEvents()` / `waitAllEvents()` explicitly before destruction to safely wait for all sub-events.
 
 ### 4.3 Event Management
 
@@ -375,21 +375,21 @@ void stopEvent(size_t event_id);
 ```cpp
 void waitEvent(size_t event_id);
 ```
-- **Function**: Stop and wait for an event to finish
+- **Function**: Wait for the specified event to finish (if running, blocks on a condition variable until it exits; does not set the stop flag)
 
 #### stopAllEvents
 
 ```cpp
 void stopAllEvents();
 ```
-- **Function**: Stop all events in the map
+- **Function**: Stop all currently running events in the map (only running ones are stopped; idle events are unaffected)
 
 #### waitAllEvents
 
 ```cpp
 void waitAllEvents();
 ```
-- **Function**: Stop and wait for all events to finish
+- **Function**: Wait for all currently running events to finish (blocks on a condition variable; does not set the stop flag)
 
 ### 4.5 Setter Functions
 
@@ -550,9 +550,17 @@ void unsubscribe(SubscriberID id);
 
 #### publish
 
+`publish()` provides two pairs of overloads: one accepting `std::unique_ptr<AbstractEvent>` (recommended — the bus takes ownership of the event object) and one accepting a raw pointer `AbstractEvent*` (kept for backward compatibility; it internally delegates to `unique_ptr`, transferring ownership on call).
+
 ```cpp
 template <typename T>
+void publish(std::unique_ptr<AbstractEvent> event, size_t priority = 0);
+
+template <typename T>
 void publish(AbstractEvent *event, size_t priority = 0);
+
+template <typename T>
+void publish(SubscriberID id, std::unique_ptr<AbstractEvent> event, size_t priority = 0);
 
 template <typename T>
 void publish(SubscriberID id, AbstractEvent *event, size_t priority = 0);
@@ -561,12 +569,25 @@ void publish(SubscriberID id, AbstractEvent *event, size_t priority = 0);
 - **Function**: Publish an event to subscribers of type `T`
 - **Template Parameter**: `T` - The event type (used to look up subscribers)
 - **Parameters**:
-  - `event` - Pointer to the event object (the bus does not take ownership)
-  - `id` (overload 2) - Target only a specific subscriber by ID
+  - `event` - The event object. When passed as `unique_ptr`, the bus takes ownership and releases it after `pollEvents()` dispatches; when passed as a raw pointer, ownership is likewise transferred to the bus — do not release or touch the object afterwards.
+  - `id` (targeted overload) - Deliver only to a specific subscriber by ID
   - `priority` - Execution priority (higher values run first, sorted descending)
 - **Return Value**: None
 
-**Priority ordering**: All queued events are sorted by `priority` (descending) before being dispatched.
+**Priority ordering**: All queued events are sorted by `priority` (descending) at `pollEvents()` time, rather than on every publish.
+
+**Usage**:
+```cpp
+// Recommended: unique_ptr — the bus owns the event and frees it after dispatch
+EventBus::self().publish<MyEvent>(
+    std::make_unique<MyEvent>(42, "Hello EventBus"), 10  // high priority
+);
+
+// Legacy: raw-pointer overload (ownership transfers to the bus; do not delete)
+EventBus::self().publish<MyEvent>(new MyEvent(0, "legacy"), 0);
+
+EventBus::self().pollEvents();
+```
 
 #### pollEvents
 
@@ -824,6 +845,8 @@ Tiny::EV::SubEvent event(1, "Test", [](const std::atomic<bool>&) {
 
 ### 7.6 EventBus Ownership
 
-- `EventBus::publish` takes a raw pointer to the event; the bus does **not** own or free the event. Callers must ensure the event outlives `pollEvents()`.
-- `pollEvents()` must be called from your main (or any) thread to deliver queued events; `publish` alone only queues them.
-- Priority values are compared with `>` (higher first).
+- `EventBus::publish` accepts either `std::unique_ptr<AbstractEvent>` or a raw pointer. On call, the bus takes ownership of the event object and releases it uniformly after `pollEvents()` dispatches.
+- When using the raw-pointer overload, ownership transfers to the bus — do not manually `delete` the object afterwards, and do not keep accessing it.
+- `pollEvents()` must be called from the thread that initialized the bus to deliver queued events; `publish` alone only queues them.
+- `clear()` releases all pending queued event objects; do not access already-published event pointers afterwards.
+- Priority values are compared with `>` (higher first), and sorting is performed once at `pollEvents()` time.

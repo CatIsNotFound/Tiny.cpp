@@ -324,7 +324,7 @@ SubEventsMap();
 ```
 
 **析构函数行为**:
-- 析构前自动调用 `waitAllEvents()`。
+- `~SubEventsMap()` 为默认实现，不再自动调用 `waitAllEvents()`；析构前建议显式调用 `stopAllEvents()` / `waitAllEvents()` 以安全等待所有子事件结束。
 
 ### 4.3 事件管理
 
@@ -375,21 +375,21 @@ void stopEvent(size_t event_id);
 ```cpp
 void waitEvent(size_t event_id);
 ```
-- **功能**: 停止并等待指定事件结束
+- **功能**: 等待指定事件结束（若正在运行，通过条件变量等待其退出，不主动设置停止标志）
 
 #### stopAllEvents
 
 ```cpp
 void stopAllEvents();
 ```
-- **功能**: 停止映射中的所有事件
+- **功能**: 停止映射中所有正在运行的事件（仅停止运行中的，未运行的不受影响）
 
 #### waitAllEvents
 
 ```cpp
 void waitAllEvents();
 ```
-- **功能**: 停止并等待所有事件结束
+- **功能**: 等待所有正在运行的事件结束（通过条件变量等待，不主动设置停止标志）
 
 ### 4.5 设置函数
 
@@ -611,9 +611,14 @@ EventBus::self().unsubscribe<MyEvent>(id1);
 
 ### 7.6 发布事件
 
+`publish()` 提供两组重载：一组接收 `std::unique_ptr<AbstractEvent>`（推荐，由 EventBus 接管事件对象所有权），一组接收裸指针 `AbstractEvent*`（向后兼容，内部转为 `unique_ptr` 委托，调用后即移交所有权）。
+
 #### 发布给所有订阅者
 
 ```cpp
+template <typename T>
+void publish(std::unique_ptr<AbstractEvent> event, size_t priority = 0);
+
 template <typename T>
 void publish(AbstractEvent *event, size_t priority = 0);
 ```
@@ -621,12 +626,15 @@ void publish(AbstractEvent *event, size_t priority = 0);
 - **功能**: 发布事件给类型 `T` 的所有订阅者
 - **模板参数**: `T` - 事件类型
 - **参数**:
-  - `event` - 指向事件对象的裸指针
+  - `event` - 事件对象。传入 `unique_ptr` 时由 EventBus 接管所有权，将在 `pollEvents()` 分发后自动释放；传入裸指针时所有权同样移交 EventBus，调用后不应再手动释放该对象
   - `priority` - 优先级，值越大越先执行，默认 `0`
 
 #### 发布给指定订阅者
 
 ```cpp
+template <typename T>
+void publish(SubscriberID id, std::unique_ptr<AbstractEvent> event, size_t priority = 0);
+
 template <typename T>
 void publish(SubscriberID id, AbstractEvent *event, size_t priority = 0);
 ```
@@ -635,15 +643,21 @@ void publish(SubscriberID id, AbstractEvent *event, size_t priority = 0);
 - **模板参数**: `T` - 事件类型
 - **参数**:
   - `id` - 目标订阅者 ID
-  - `event` - 指向事件对象的裸指针
+  - `event` - 事件对象（所有权移交语义同上）
   - `priority` - 优先级，默认 `0`
 
-**说明**: `publish()` 将事件加入内部队列并按优先级排序，但不会立即分发。必须调用 `pollEvents()` 才会实际执行回调。
+**说明**: `publish()` 将事件加入内部队列，并不立即分发；优先级统一在 `pollEvents()` 时按降序排序执行。必须调用 `pollEvents()` 才会实际执行回调。
 
 **使用示例**:
 ```cpp
-MyEvent event(42, "Hello EventBus");
-EventBus::self().publish<MyEvent>(&event, 10);  // 高优先级
+// 推荐：使用 unique_ptr，由 EventBus 接管所有权
+EventBus::self().publish<MyEvent>(
+    std::make_unique<MyEvent>(42, "Hello EventBus"), 10  // 高优先级
+);
+
+// 兼容：裸指针重载（调用后所有权移交 EventBus，勿再手动 delete）
+EventBus::self().publish<MyEvent>(new MyEvent(0, "legacy"), 0);
+
 EventBus::self().pollEvents();
 ```
 
@@ -940,9 +954,10 @@ Tiny::EV::SubEvent event(1, "Test",
 
 ### 9.6 EventBus 事件生命周期
 
-- `publish()` 传入的是裸指针，调用方必须保证事件对象在 `pollEvents()` 执行期间存活
+- `publish()` 接收 `std::unique_ptr<AbstractEvent>` 或裸指针；传入后 EventBus 即接管事件对象所有权，并在 `pollEvents()` 分发完成后统一释放
+- 传入裸指针重载时，所有权随之移交 EventBus，调用后**不应**再手动 `delete` 该对象，也不应继续访问它
 - 不要在回调中修改传入的事件对象（`const AbstractEvent&` 引用不允许修改）
-- EventBus 内部会追踪已发布事件的指针用于内存管理
+- `clear()` 会清空队列中待分发的事件对象，调用后不要再访问已发布的事件指针
 
 ### 9.7 EventBus 类型匹配
 
@@ -954,7 +969,7 @@ Tiny::EV::SubEvent event(1, "Test",
 
 - 优先级 `size_t` 值越大越先执行
 - 相同优先级的订阅者执行顺序取决于内部队列顺序，不保证稳定
-- 优先级排序在每次 `publish()` 后重新执行（插入后排序）
+- 优先级排序在 `pollEvents()` 时统一执行（而非每次 `publish()` 后）
 
 ### 9.9 EventBus 单例
 

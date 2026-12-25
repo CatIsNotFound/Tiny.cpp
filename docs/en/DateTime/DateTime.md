@@ -285,8 +285,11 @@ std::string formatString(const char* format) const;
 | `a` | AM/PM | `a` -> "PM" |
 | `c` | Weekday | `cc` -> "04", `ccc` -> "Thur", `cccc` -> "Thursday" |
 | `S` | Millisecond | `SSS` -> "500" |
+| `\` | Escape character | `\y` -> "y" (the single character following a backslash is emitted literally instead of being interpreted as a format specifier) |
 
 Any other characters are copied literally.
+
+**Escape notes**: A backslash `\` escapes the single character that follows it, emitting that character literally rather than interpreting it as a format specifier; when the format string ends with a lone `\`, the backslash itself is emitted literally. `formatString` (member function) and `formatTime` (timestamp formatting) follow the same escape rules.
 
 ### 6.8 Static Methods
 

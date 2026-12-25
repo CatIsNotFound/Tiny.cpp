@@ -485,6 +485,7 @@ public:
     Terminal& operator<<(const wchar_t* expr);
     template<typename T> Terminal& operator<<(const T& expr);
     Terminal& operator<<(Terminal&);
+    static std::string endl();    // Returns a newline sequence (platform-independent)
 };
 ```
 

@@ -668,12 +668,17 @@ Terminal& operator<<(const wchar_t* expr);
 template<typename T>
 Terminal& operator<<(const T& expr);
 Terminal& operator<<(Terminal&);
+
+static std::string endl();   // 返回换行符序列（与平台无关的换行符）
 ```
 
 **使用示例**:
 ```cpp
 // 向 stdout 链式输出
 Terminal::self() << "Hello " << 42 << "\n";
+
+// 使用 endl 输出换行
+Terminal::print() << "一行文本" << Terminal::endl();
 
 // 混合样式
 using namespace Tiny::TUI::TStyle;

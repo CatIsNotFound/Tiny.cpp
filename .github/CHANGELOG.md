@@ -6,6 +6,61 @@
 
 ---
 
+## [0.3.2] - 2026-12-25
+
+专注于 Events / File / DateTime / Net 模块的运行时安全修复与测试体系增强的维护版本。
+
+### 新增
+
+- **Events 模块**
+    - **EventBus**：`publish()` 新增接受 `std::unique_ptr<AbstractEvent>` 的重载，以明确事件对象的所有权语义（原原始指针重载保留，内部转为 `unique_ptr` 委托）。
+- **Net 模块**
+    - **Socket**：新增 `SocketOption::MulticastHops`，用于修正此前的拼写错误。
+- **TUI 模块**
+    - **Terminal**：新增 `Terminal::endl()` 静态接口。
+- **测试**
+    - 新增 `test/TestEventBus.cpp`，覆盖 `EventBus` 的订阅、发布/轮询流程、优先级排序、线程安全与边界用例。
+    - 新增 `test/Test_LocalWebServer.cpp` 及配套 `test/assets/web` 静态资源，用于测试 Net 模块（含本地 Web 服务连接性）。
+
+### 变更
+
+- **Events 模块**
+    - **EventBus**：重构析构与 `pollEvents()` 的内存管理——`_temp_mem` 由 `unordered_set<AbstractEvent*>` 改为 `unordered_set<unique_ptr<AbstractEvent>>`；析构与轮询结束统一清理 `_running_deque`、`_temp_mem` 与 `_event_map`；优先级排序由每次发布时改为 `pollEvents()` 时统一执行。
+    - **SubEvent / SubEventsMap**：新增 `_check_running_var` 条件变量并与对应 mutex 配对，将等待事件完成的方式由忙等待/固定 sleep 改为条件变量轮询；`SubEventsMap::execEvent()` 启动前显式判定运行状态；`stopAllEvents()` 仅停止正在运行的事件；`SubEventsMap` 析构改为 `= default`。
+- **构建**
+    - **CMake**：测试用 GoogleTest 统一通过 `FetchContent` 获取，不再依赖 `test/libs/gtest` 子模块；移除 MSVC 专用的 `/utf-8` 编译选项。
+
+### 弃用
+
+- **Net 模块**
+    - `SocketOption::MuticastHops`（拼写错误的旧枚举值，`= 26`）标记为弃用，下一版本移除；请改用 `SocketOption::MulticastHops`。
+
+### 移除
+
+- 移除 `test/libs/gtest` 子模块（`.gitmodules` 同步清空）。
+- 删除老旧且不通过的 `test/Test_Hex.cpp`、`test/Test_Net.cpp` 测试文件，并同步调整 `test/CMakeLists.txt`。
+
+### 修复
+
+- **OS 模块**
+    - **File（Append 模式）**：修复 Windows 与 Unix 下仅指定 `Append` 模式（未显式 `WriteOnly`）时无法打开文件的问题——现在自动补全 `GENERIC_WRITE`（Windows）/ `O_WRONLY | O_CREAT`（Unix）并以追加方式打开。
+- **Events 模块**
+    - **EventBus**：修复析构时原始指针所有权模糊导致的双重释放/悬垂指针风险；修复 `clear()` 在 `pollEvents()` 消费队列前执行导致的悬垂指针引用；`SubEvent::execEvent()` 对空 condition 的判定改为安全分支。
+- **DateTime 模块**
+    - **转义处理**：修复 `formatTime()` 遇到反转义符 `\` 时的逻辑错误（未正确输出被转义字符）；修正 `formatString()` 在格式串末尾出现 `\` 时的越界读取；修正 `DateTime::_hour` 成员默认初始值（由 `1` 改为 `0`）。
+- **Net 模块**
+    - **Socket**：修正 `SocketOption::MulticastHops` 的拼写，同步更新 IPv6 选项映射表与取值表。
+- **构建**
+    - 修复 Linux / BSD 系统环境下无法通过 CMake 配置项目的问题。
+
+### 文档
+
+- **Net（中英文）**：补齐 `SocketOption` 枚举的完整说明表格（取值类型、支持的 Set/Get 模式与操作系统限制），中英文版本对齐。
+- **Events（中英文）**：与 EventBus / SubEvent 实现同步更新。
+- 移除 `DateTime` 对 `OS/File.hpp` 的多余依赖包含。
+
+---
+
 ## [0.3.1] - 2026-12-18
 
 正式发布后首个维护版本，专注于 v0.3.0 之后的 Bug 修复与文档全面同步。
@@ -219,6 +274,61 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [0.3.2] - 2026-12-25
+
+A maintenance release focused on runtime-safety fixes across the Events / File / DateTime / Net modules and a strengthened test suite.
+
+### Added
+
+- **Events module**
+    - **EventBus**: `publish()` now has an overload accepting `std::unique_ptr<AbstractEvent>` to make event-object ownership explicit (the legacy raw-pointer overload is retained and delegates to `unique_ptr` internally).
+- **Net module**
+    - **Socket**: Added `SocketOption::MulticastHops` to fix the prior typo.
+- **TUI module**
+    - **Terminal**: Added the `Terminal::endl()` static helper.
+- **Tests**
+    - Added `test/TestEventBus.cpp`, covering `EventBus` subscription, publish/poll flow, priority ordering, thread safety, and edge cases.
+    - Added `test/Test_LocalWebServer.cpp` with accompanying `test/assets/web` static assets for Net module testing (including local web-server connectivity).
+
+### Changed
+
+- **Events module**
+    - **EventBus**: Refactored destructor and `pollEvents()` memory management — `_temp_mem` changed from `unordered_set<AbstractEvent*>` to `unordered_set<unique_ptr<AbstractEvent>>`; destructor and end-of-poll now consistently clean up `_running_deque`, `_temp_mem`, and `_event_map`; priority sorting moved from per-publish time to a single sort in `pollEvents()`.
+    - **SubEvent / SubEventsMap**: Added the `_check_running_var` condition variable paired with its corresponding mutex, replacing busy-wait / fixed-sleep waiting with condition-variable waits; `SubEventsMap::execEvent()` now explicitly checks running state before starting; `stopAllEvents()` only stops currently running events; `SubEventsMap` destructor is now `= default`.
+- **Build**
+    - **CMake**: GoogleTest for tests is now always obtained via `FetchContent`; the `test/libs/gtest` submodule is no longer used. Removed the MSVC-specific `/utf-8` compile option.
+
+### Deprecated
+
+- **Net module**
+    - `SocketOption::MuticastHops` (the misspelled legacy value, `= 26`) is now deprecated and will be removed in the next version. Use `SocketOption::MulticastHops` instead.
+
+### Removed
+
+- Removed the `test/libs/gtest` submodule (`.gitmodules` cleared accordingly).
+- Removed the obsolete, failing `test/Test_Hex.cpp` and `test/Test_Net.cpp` test files, and adjusted `test/CMakeLists.txt` accordingly.
+
+### Fixed
+
+- **OS module**
+    - **File (Append mode)**: Fixed files not opening on Windows and Unix when only `Append` mode (without explicit `WriteOnly`) was specified — it now auto-completes `GENERIC_WRITE` (Windows) / `O_WRONLY | O_CREAT` (Unix) and opens in append mode.
+- **Events module**
+    - **EventBus**: Fixed double-free / dangling-pointer risks caused by ambiguous raw-pointer ownership in the destructor; fixed dangling-pointer references when `clear()` ran before `pollEvents()` consumed the queue; made `SubEvent::execEvent()`'s handling of an empty condition safe.
+- **DateTime module**
+    - **Escape handling**: Fixed `formatTime()` mishandling the reverse-escape character `\` (not emitting the escaped character correctly); fixed out-of-bounds reading in `formatString()` when `\` appeared at the end of the format string; corrected the default initial value of `DateTime::_hour` (from `1` to `0`).
+- **Net module**
+    - **Socket**: Fixed the `SocketOption::MulticastHops` spelling and updated the IPv6 option mapping and value-type tables accordingly.
+- **Build**
+    - Fixed CMake configuration failures on Linux / BSD environments.
+
+### Docs
+
+- **Net (EN & ZH)**: Added the full `SocketOption` enumeration reference table (value types, supported Set/Get modes, and OS restrictions), aligned across English and Chinese versions.
+- **Events (EN & ZH)**: Synced with the EventBus / SubEvent implementation changes.
+- Removed the redundant `OS/File.hpp` include from `DateTime`.
 
 ---
 
