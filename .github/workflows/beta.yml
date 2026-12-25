@@ -337,10 +337,10 @@ jobs:
       matrix:
         include:
           - arch: x86_64
-            msystem: MINGW64
-            pkg_prefix: mingw-w64-x86_64
+            msystem: UCRT64
+            pkg_prefix: mingw-w64-ucrt-x86_64
             gtest_ver: mingw-w64-ucrt-x86_64
-            tool_prefix: mingw64
+            tool_prefix: ucrt64
             runner: windows-2022
           - arch: arm64
             msystem: CLANGARM64
