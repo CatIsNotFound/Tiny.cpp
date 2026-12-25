@@ -362,7 +362,7 @@ jobs:
             ${{ matrix.pkg_prefix }}-ninja
             ${{ matrix.pkg_prefix }}-pkg-config
             ${{ matrix.pkg_prefix }}-catch
-            ${{ matrix.pkg_prefix }}-gtest
+            gtest
             git
             make
 
