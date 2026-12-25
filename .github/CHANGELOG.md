@@ -29,6 +29,7 @@
     - **SubEvent / SubEventsMap**：新增 `_check_running_var` 条件变量并与对应 mutex 配对，将等待事件完成的方式由忙等待/固定 sleep 改为条件变量轮询；`SubEventsMap::execEvent()` 启动前显式判定运行状态；`stopAllEvents()` 仅停止正在运行的事件；`SubEventsMap` 析构改为 `= default`。
 - **构建**
     - **CMake**：测试用 GoogleTest 统一通过 `FetchContent` 获取，不再依赖 `test/libs/gtest` 子模块；移除 MSVC 专用的 `/utf-8` 编译选项。
+    - **CI/CD**：原 `Tiny_cpp_vx.x.x_mingw64_windows_x86_64` 包已替换为 `Tiny_cpp_v0.x.x_ucrt64_windows_x86_64.zip` 以适应现代 C 语言通用标准。
 
 ### 弃用
 
@@ -300,6 +301,7 @@ A maintenance release focused on runtime-safety fixes across the Events / File /
     - **SubEvent / SubEventsMap**: Added the `_check_running_var` condition variable paired with its corresponding mutex, replacing busy-wait / fixed-sleep waiting with condition-variable waits; `SubEventsMap::execEvent()` now explicitly checks running state before starting; `stopAllEvents()` only stops currently running events; `SubEventsMap` destructor is now `= default`.
 - **Build**
     - **CMake**: GoogleTest for tests is now always obtained via `FetchContent`; the `test/libs/gtest` submodule is no longer used. Removed the MSVC-specific `/utf-8` compile option.
+    - **CI/CD**: The former `Tiny_cpp_vx.x.x_mingw64_windows_x86_64` package has been replaced by `Tiny_cpp_v0.x.x_ucrt64_windows_x86_64.zip` to align with the modern C runtime standard.
 
 ### Deprecated
 
