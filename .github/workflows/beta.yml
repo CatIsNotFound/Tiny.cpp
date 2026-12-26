@@ -100,10 +100,15 @@ jobs:
       - name: pull project
         uses: actions/checkout@v7
 
-      - name: Install requirements
+      - name: Compile and install Google test
         shell: bash
         run: |
-          brew install cmake ninja googletest
+          git clone https://github.com/google/googletest.git -b v.1.12.x
+          cd googletest
+          mkdir -p build ; cd build
+          cmake ..
+          cmake --build . --target install -j$(nproc)
+          
 
       - name: Compiling project
         shell: bash
@@ -383,50 +388,50 @@ jobs:
               exit 1
           fi
 
-      # - name: Set Windows timezone
-      #   shell: pwsh
-      #   run: |
-      #     $tzMap = @{
-      #         "Asia/Shanghai" = "China Standard Time"
-      #         "Asia/Tokyo" = "Tokyo Standard Time"
-      #         "Asia/Hong_Kong" = "China Standard Time"
-      #         "Asia/Singapore" = "Singapore Standard Time"
-      #         "Asia/Taipei" = "Taipei Standard Time"
-      #         "Asia/Seoul" = "Korea Standard Time"
-      #         "America/New_York" = "Eastern Standard Time"
-      #         "America/Chicago" = "Central Standard Time"
-      #         "America/Denver" = "Mountain Standard Time"
-      #         "America/Phoenix" = "Eastern Standard Time"
-      #         "America/Los_Angeles" = "Pacific Standard Time"
-      #         "Europe/London" = "GMT Standard Time"
-      #         "Europe/Paris" = "Romance Standard Time"
-      #         "Europe/Berlin" = "W. Europe Standard Time"
-      #         "UTC" = "UTC"
-      #     }
-      #     $ianaTz = curl -s ipconfig.io/json | ConvertFrom-Json | Select-Object -ExpandProperty time_zone
-      #     Write-Host "Detected IANA timezone: $ianaTz"
-      #     if ($tzMap.ContainsKey($ianaTz)) {
-      #         $winTz = $tzMap[$ianaTz]
-      #         tzutil /s $winTz
-      #         Write-Host "Windows timezone set to: $(tzutil /g)"
-      #     } else {
-      #         Write-Host "Warning: Timezone mapping not found for $ianaTz"
-      #         Write-Host "         Using Eastern Standard Time for instead."
-      #         tzutils /s "Eastern Standard Time"
-      #     }
+      - name: Set Windows timezone
+        shell: pwsh
+        run: |
+          $tzMap = @{
+              "Asia/Shanghai" = "China Standard Time"
+              "Asia/Tokyo" = "Tokyo Standard Time"
+              "Asia/Hong_Kong" = "China Standard Time"
+              "Asia/Singapore" = "Singapore Standard Time"
+              "Asia/Taipei" = "Taipei Standard Time"
+              "Asia/Seoul" = "Korea Standard Time"
+              "America/New_York" = "Eastern Standard Time"
+              "America/Chicago" = "Central Standard Time"
+              "America/Denver" = "Mountain Standard Time"
+              "America/Phoenix" = "Eastern Standard Time"
+              "America/Los_Angeles" = "Pacific Standard Time"
+              "Europe/London" = "GMT Standard Time"
+              "Europe/Paris" = "Romance Standard Time"
+              "Europe/Berlin" = "W. Europe Standard Time"
+              "UTC" = "UTC"
+          }
+          $ianaTz = curl -s ipconfig.io/json | ConvertFrom-Json | Select-Object -ExpandProperty time_zone
+          Write-Host "Detected IANA timezone: $ianaTz"
+          if ($tzMap.ContainsKey($ianaTz)) {
+              $winTz = $tzMap[$ianaTz]
+              tzutil /s $winTz
+              Write-Host "Windows timezone set to: $(tzutil /g)"
+          } else {
+              Write-Host "Warning: Timezone mapping not found for $ianaTz"
+              Write-Host "         Using Eastern Standard Time for instead."
+              tzutils /s "Eastern Standard Time"
+          }
 
-      # - name: Test for project
-      #   shell: msys2 {0}
-      #   run: |
-      #     cd build/bin/gtests
-      #     for EXE in $(ls -1); do
-      #         ./$EXE
-      #         if [ $? -ne 0 ]; then
-      #             echo "* Test failed: " $EXE
-      #             exit 1
-      #         fi
-      #         sleep 1
-      #     done
+      - name: Test for project
+        shell: msys2 {0}
+        run: |
+          cd build/bin/gtests
+          for EXE in $(ls -1); do
+              ./$EXE
+              if [ $? -ne 0 ]; then
+                  echo "* Test failed: " $EXE
+                  exit 1
+              fi
+              sleep 1
+          done
 
       - name: Get version
         id: version

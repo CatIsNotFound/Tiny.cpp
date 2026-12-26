@@ -281,7 +281,7 @@ TEST(ProcessExecTest, NonExistentCommand) {
 
 TEST(ProcessExecTest, DeprecatedWrapper) {
     std::string output;
-    int code = exec(kEchoCmd2, 0, &output);
+    int code = Process::exec(kEchoCmd2, 0, &output);
     EXPECT_EQ(code, 0);
     EXPECT_NE(output.find("deprecated-wrapper"), std::string::npos) << "output: " << output;
 }

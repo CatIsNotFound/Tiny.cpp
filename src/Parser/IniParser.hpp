@@ -39,7 +39,6 @@
 #endif
 
 namespace Tiny {
-    /// @warning In next version, to use IniParser class, you have to use `Tiny::Ini::IniParser` instead.
     namespace Ini {
         using Conf = std::pair<std::string, std::string>;
         using Group = std::vector<Conf>;
