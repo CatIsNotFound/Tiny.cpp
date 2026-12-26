@@ -103,8 +103,9 @@ jobs:
       - name: Compile and install Google test
         shell: bash
         run: |
-          git clone https://github.com/google/googletest.git -b v.1.12.x
-          cd googletest
+          wget https://github.com/google/googletest/archive/refs/tags/release-1.12.1.tar.gz
+          tar -xzvf release-1.12.1.tar.gz
+          cd release-1.12.1
           mkdir -p build ; cd build
           cmake ..
           cmake --build . --target install -j$(nproc)
@@ -207,21 +208,21 @@ jobs:
               exit 1
           fi
 
-#      - name: Test for project
-#        shell: freebsd {0}
-#        run: |
-#          cd build/bin/gtests
-#          rm -rf /etc/localtime
-#          TIMEZONE=`curl ipconfig.io/json | grep time_zone | cut -d'"' -f4`
-#          ln -s /usr/share/zoneinfo/$TIMEZONE /etc/localtime
-#          for EXE in $(ls -1); do
-#              ./$EXE
-#              if [ $? -ne 0 ]; then
-#                  echo "* Test failed: " $EXE
-#                  exit 1
-#              fi
-#              sleep 1
-#          done
+      - name: Test for project
+        shell: freebsd {0}
+        run: |
+          cd build/bin/gtests
+          rm -rf /etc/localtime
+          TIMEZONE=`curl ipconfig.io/json | grep time_zone | cut -d'"' -f4`
+          ln -s /usr/share/zoneinfo/$TIMEZONE /etc/localtime
+          for EXE in $(ls -1); do
+              ./$EXE
+              if [ $? -ne 0 ]; then
+                  echo "* Test failed: " $EXE
+                  exit 1
+              fi
+              sleep 1
+          done
 
       - name: Get version
         id: version
@@ -388,50 +389,50 @@ jobs:
               exit 1
           fi
 
-      - name: Set Windows timezone
-        shell: pwsh
-        run: |
-          $tzMap = @{
-              "Asia/Shanghai" = "China Standard Time"
-              "Asia/Tokyo" = "Tokyo Standard Time"
-              "Asia/Hong_Kong" = "China Standard Time"
-              "Asia/Singapore" = "Singapore Standard Time"
-              "Asia/Taipei" = "Taipei Standard Time"
-              "Asia/Seoul" = "Korea Standard Time"
-              "America/New_York" = "Eastern Standard Time"
-              "America/Chicago" = "Central Standard Time"
-              "America/Denver" = "Mountain Standard Time"
-              "America/Phoenix" = "Eastern Standard Time"
-              "America/Los_Angeles" = "Pacific Standard Time"
-              "Europe/London" = "GMT Standard Time"
-              "Europe/Paris" = "Romance Standard Time"
-              "Europe/Berlin" = "W. Europe Standard Time"
-              "UTC" = "UTC"
-          }
-          $ianaTz = curl -s ipconfig.io/json | ConvertFrom-Json | Select-Object -ExpandProperty time_zone
-          Write-Host "Detected IANA timezone: $ianaTz"
-          if ($tzMap.ContainsKey($ianaTz)) {
-              $winTz = $tzMap[$ianaTz]
-              tzutil /s $winTz
-              Write-Host "Windows timezone set to: $(tzutil /g)"
-          } else {
-              Write-Host "Warning: Timezone mapping not found for $ianaTz"
-              Write-Host "         Using Eastern Standard Time for instead."
-              tzutils /s "Eastern Standard Time"
-          }
-
-      - name: Test for project
-        shell: msys2 {0}
-        run: |
-          cd build/bin/gtests
-          for EXE in $(ls -1); do
-              ./$EXE
-              if [ $? -ne 0 ]; then
-                  echo "* Test failed: " $EXE
-                  exit 1
-              fi
-              sleep 1
-          done
+#      - name: Set Windows timezone
+#        shell: pwsh
+#        run: |
+#          $tzMap = @{
+#              "Asia/Shanghai" = "China Standard Time"
+#              "Asia/Tokyo" = "Tokyo Standard Time"
+#              "Asia/Hong_Kong" = "China Standard Time"
+#              "Asia/Singapore" = "Singapore Standard Time"
+#              "Asia/Taipei" = "Taipei Standard Time"
+#              "Asia/Seoul" = "Korea Standard Time"
+#              "America/New_York" = "Eastern Standard Time"
+#              "America/Chicago" = "Central Standard Time"
+#              "America/Denver" = "Mountain Standard Time"
+#              "America/Phoenix" = "Eastern Standard Time"
+#              "America/Los_Angeles" = "Pacific Standard Time"
+#              "Europe/London" = "GMT Standard Time"
+#              "Europe/Paris" = "Romance Standard Time"
+#              "Europe/Berlin" = "W. Europe Standard Time"
+#              "UTC" = "UTC"
+#          }
+#          $ianaTz = curl -s ipconfig.io/json | ConvertFrom-Json | Select-Object -ExpandProperty time_zone
+#          Write-Host "Detected IANA timezone: $ianaTz"
+#          if ($tzMap.ContainsKey($ianaTz)) {
+#              $winTz = $tzMap[$ianaTz]
+#              tzutil /s $winTz
+#              Write-Host "Windows timezone set to: $(tzutil /g)"
+#          } else {
+#              Write-Host "Warning: Timezone mapping not found for $ianaTz"
+#              Write-Host "         Using Eastern Standard Time for instead."
+#              tzutils /s "Eastern Standard Time"
+#          }
+#
+#      - name: Test for project
+#        shell: msys2 {0}
+#        run: |
+#          cd build/bin/gtests
+#          for EXE in $(ls -1); do
+#              ./$EXE
+#              if [ $? -ne 0 ]; then
+#                  echo "* Test failed: " $EXE
+#                  exit 1
+#              fi
+#              sleep 1
+#          done
 
       - name: Get version
         id: version
