@@ -148,13 +148,12 @@ TEST(SocketTypeEnumTest, Values) {
 TEST(SocketStateEnumTest, Values) {
     EXPECT_EQ(static_cast<int>(SocketState::Unused),       0);
     EXPECT_EQ(static_cast<int>(SocketState::Closed),       1);
-    EXPECT_EQ(static_cast<int>(SocketState::Bound),         2);
-    EXPECT_EQ(static_cast<int>(SocketState::ParsingAddress),3);
-    EXPECT_EQ(static_cast<int>(SocketState::Connecting),   4);
-    EXPECT_EQ(static_cast<int>(SocketState::Connected),    5);
-    EXPECT_EQ(static_cast<int>(SocketState::Listening),    6);
-    EXPECT_EQ(static_cast<int>(SocketState::Closing),      7);
-    EXPECT_EQ(static_cast<int>(SocketState::Shutdown),     8);
+    EXPECT_EQ(static_cast<int>(SocketState::Bound),        2);
+    EXPECT_EQ(static_cast<int>(SocketState::Connecting),   3);
+    EXPECT_EQ(static_cast<int>(SocketState::Connected),    4);
+    EXPECT_EQ(static_cast<int>(SocketState::Listening),    5);
+    EXPECT_EQ(static_cast<int>(SocketState::Closing),      6);
+    EXPECT_EQ(static_cast<int>(SocketState::Shutdown),     7);
 }
 
 TEST(SocketOptionEnumTest, Values) {

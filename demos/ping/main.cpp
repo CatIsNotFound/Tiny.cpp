@@ -102,7 +102,7 @@ public:
 
     bool setAddress(Address&& address) {
         if (address.isIPv6()) {
-            _socket.setSocketType(SocketType::ICMPV6);
+            _socket.setSocketType(SocketType::ICMPv6);
             _socket.setLocalAddress("::", 0, true);
         } else {
             _socket.setSocketType(SocketType::ICMP);
@@ -117,7 +117,7 @@ public:
         _socket.setPeerAddress(Address::parseFirstHostname(address));
         if (!_socket.peerAddress().isValid()) return false;
         if (_socket.peerAddress().isIPv6()) {
-            _socket.setSocketType(SocketType::ICMPV6);
+            _socket.setSocketType(SocketType::ICMPv6);
             _socket.setLocalAddress("::", 0, true);
         } else {
             _socket.setSocketType(SocketType::ICMP);
