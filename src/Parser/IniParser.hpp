@@ -88,24 +88,6 @@ namespace Tiny {
             std::string _cur_group{"ungrouped"};
         };
     }
-
-    /// @warning Please use `Tiny::Ini::Conf` instead
-    /// @deprecated It will be removed in next version.
-    using IniConf = Ini::Conf;
-    /// @warning Please use `Tiny::Ini::Group` instead
-    /// @deprecated It will be removed in next version.
-    using IniGroup = Ini::Group;
-    /// @warning Please use `Tiny::Ini::Map` instead
-    /// @deprecated It will be removed in next version.
-    using IniMap = Ini::Map;
-    /// @warning Please use `Tiny::Ini::ParseError` instead
-    /// @deprecated It will be removed in next version.
-    API_DEPRECATED("Please use `Tiny::Ini::ParseError` instead! It will be removed in next major version.")
-    typedef Ini::ParseError IniParserError;
-    /// @warning Please use `Tiny::Ini::Parser` instead
-    /// @deprecated It will be removed in next version.
-    API_DEPRECATED("Please use `Tiny::Ini::Parser` instead! It will be removed in next major version.")
-    typedef Ini::Parser IniParser;
 }
 
 

@@ -203,12 +203,6 @@ namespace Tiny {
 
         using SubProcess = Process::Child;
 
-        API_DEPRECATED("Please use `Tiny::OS::Process::exec()` function instead! It will be removed in next version.")
-        inline int  exec(const std::string& command, size_t timeout_ms = 0,
-                         std::string* output = nullptr, std::string* error = nullptr) {
-            return Process::exec(command, timeout_ms, output, error);
-        }
-
         class FileSystem {
         public:
             static bool chDir(const Path& path);

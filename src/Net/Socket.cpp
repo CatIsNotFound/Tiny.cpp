@@ -1927,60 +1927,6 @@ ListenFailed:
         return true;
     }
 
-    bool Net::Socket::recvFrom(std::string &message, size_t max_length, const Address &address, int *received_length) {
-        if (_handle == INVALID_SOCKET_VAL) {
-            _handle = Socket_Impl::create(_local_addr, _type, _msg_type, _proto_no);
-            if (_handle == INVALID_SOCKET_VAL) {
-                copeFailed();
-                return false;
-            }
-            if (!setAllOptions()) {
-                copeFailed();
-                return false;
-            }
-        }
-        if (max_length > 0) message.resize(max_length);
-        auto len = Socket_Impl::recvfrom(_handle, message, 0);
-        if (len < 0) {
-            copeFailed();
-            return false;
-        }
-        Socket_Impl::getsockname(_handle, _local_addr);
-        Socket_Impl::getpeername(_handle, _peer_addr);
-        _local_addr.validate();
-        _peer_addr.validate();
-        if (received_length) *received_length = len;
-        copeSuccess();
-        return true;
-    }
-
-    bool Net::Socket::recvFrom(NetDatas &data, size_t max_length, const Address &address, int *received_length) {
-        if (_handle == INVALID_SOCKET_VAL) {
-            _handle = Socket_Impl::create(_local_addr, _type, _msg_type, _proto_no);
-            if (_handle == INVALID_SOCKET_VAL) {
-                copeFailed();
-                return false;
-            }
-            if (!setAllOptions()) {
-                copeFailed();
-                return false;
-            }
-        }
-        if (max_length > 0) data.resize(max_length);
-        auto len = Socket_Impl::recvfrom(_handle, data, 0);
-        if (len < 0) {
-            copeFailed();
-            return false;
-        }
-        Socket_Impl::getsockname(_handle, _local_addr);
-        Socket_Impl::getpeername(_handle, _peer_addr);
-        _local_addr.validate();
-        _peer_addr.validate();
-        if (received_length) *received_length = len;
-        copeSuccess();
-        return true;
-    }
-
     void Net::Socket::setOption(SocketOption option, OptionValue value, bool *ok) {
         setOption(static_cast<uint32_t>(option), value, ok);
     }

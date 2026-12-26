@@ -352,14 +352,6 @@ namespace Tiny {
         return _commands.at(command_name);
     }
 
-    CommandParser::Command &CommandParser::get(const std::string &command_name) {
-        return _commands[command_name];
-    }
-
-    CommandParser::Command &CommandParser::operator[](const std::string &command_name) {
-        return _commands[command_name];
-    }
-
     CommandParser::ParseError CommandParser::parseUserCommand(int& err_pos, std::vector<std::string> &missing_command_list) {
         if (!_exec_cmd_list.empty()) _exec_cmd_list.clear();
         std::string filling_option;

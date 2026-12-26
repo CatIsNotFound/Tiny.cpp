@@ -225,9 +225,6 @@ namespace Tiny {
             SCTP,
             ICMP,
             ICMPv6,
-            /// @warning This enum value will be deprecated after v0.4.x.
-            /// @deprecated It will be removed in next version.
-            ICMPV6 = 4,
             Custom
         };
 
@@ -235,9 +232,6 @@ namespace Tiny {
             Unused,
             Closed,
             Bound,
-            /// @warning This enum value is never used for parsing network address.
-            /// @deprecated It will be removed in next version.
-            ParsingAddress,
             Connecting,
             Connected,
             Listening,
@@ -458,9 +452,6 @@ namespace Tiny {
             ///
             /// - Supported OS: All
             MulticastHops,
-            /// @deprecated Fixed the spell error.
-            /// @warning Don't use this enum value, it will be removed after next version.
-            MuticastHops  = 26,
             /// Allows the program to immediately return and continue execution
             /// if the conditions for a certain function are not met.
             ///
@@ -696,10 +687,6 @@ namespace Tiny {
 
             bool sendTo(const std::string &message, const Address& address, int* sended_length = nullptr);
             bool sendTo(const NetDatas &message, const Address& address, int* sended_length = nullptr);
-            API_DEPRECATED("Please use `Tiny::Net::Socket::recv()` function instead, it will be removed in next version!")
-            bool recvFrom(std::string& message, size_t max_length, const Address& address, int* received_length = nullptr);
-            API_DEPRECATED("Please use `Tiny::Net::Socket::recv()` function instead, it will be removed in next version!")
-            bool recvFrom(NetDatas& data, size_t max_length, const Address& address, int* received_length = nullptr);
 
             void setOption(SocketOption option, OptionValue value, bool *ok = nullptr);
             void setOption(uint32_t option_id, OptionValue value, bool *ok = nullptr);
