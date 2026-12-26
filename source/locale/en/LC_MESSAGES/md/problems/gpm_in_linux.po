@@ -1,0 +1,85 @@
+# English translation for Tiny.cpp.
+# Copyright (C) 2026 CatIsNotFound
+# This file is distributed under the same license as the Tiny.cpp package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tiny.cpp \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 16:23+0800\n"
+"PO-Revision-Date: 2026-12-26 16:30+0800\n"
+"Last-Translator: TRAE <noreply@trae.ai>\n"
+"Language-Team: English <en@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../../source/md/problems/gpm_in_linux.md:1
+msgid "针对 Linux TTY 终端下使用 GPM 库"
+msgstr "Using the GPM Library in Linux TTY Terminal"
+
+#: ../../source/md/problems/gpm_in_linux.md:2
+msgid "问题描述"
+msgstr "Problem Description"
+
+#: ../../source/md/problems/gpm_in_linux.md:4
+msgid "在 Linux 终端下，使用 TTY 模式（无桌面环境下）时，鼠标事件处理会遇到问题。默认情况下，`libgpm` 库未安装，导致无法获取鼠标事件。"
+msgstr "In Linux terminals, mouse event handling encounters issues when using TTY mode (without a desktop environment). By default, the `libgpm` library is not installed, so mouse events cannot be captured."
+
+#: ../../source/md/problems/gpm_in_linux.md:7
+msgid "安装 `libgpm` 库并启用 `gpm` 服务"
+msgstr "Install the `libgpm` library and enable the `gpm` service"
+
+#: ../../source/md/problems/gpm_in_linux.md:9
+msgid "在 Linux 控制台下，使用以下命令安装 `libgpm` 库，并启用 `gpm` 服务（如果未启用）："
+msgstr "In the Linux console, use the following commands to install `libgpm` and enable the `gpm` service (if not already enabled):"
+
+#: ../../source/md/problems/gpm_in_linux.md:11
+msgid "**Debian/Ubuntu**"
+msgstr "**Debian/Ubuntu**"
+
+#: ../../source/md/problems/gpm_in_linux.md:19
+msgid "**Fedora/RockyOS/Redhat**"
+msgstr "**Fedora/RockyOS/RedHat**"
+
+#: ../../source/md/problems/gpm_in_linux.md:26
+msgid "**Arch Linux**"
+msgstr "**Arch Linux**"
+
+#: ../../source/md/problems/gpm_in_linux.md:33
+msgid "编译链接 GPM 库"
+msgstr "Compile and Link the GPM Library"
+
+#: ../../source/md/problems/gpm_in_linux.md:35
+msgid "CMake 项目"
+msgstr "CMake Project"
+
+#: ../../source/md/problems/gpm_in_linux.md:37
+msgid "若你是通过 CMake 作为主要的项目管理工具，你只需要重新编译并安装 `Tiny.cpp` 库即可。具体如下："
+msgstr "If you use CMake as your primary project tool, you only need to rebuild and reinstall the `Tiny.cpp` library. Details below:"
+
+#: ../../source/md/problems/gpm_in_linux.md:45
+msgid "其中的 `/path/to/install/Tiny.cpp` 为安装路径，根据实际情况修改。"
+msgstr "Replace `/path/to/install/Tiny.cpp` with your actual install path."
+
+#: ../../source/md/problems/gpm_in_linux.md:46
+msgid "`DTINY_USE_GPM=ON` 表示启用 GPM 库。"
+msgstr "`DTINY_USE_GPM=ON` enables the GPM library."
+
+#: ../../source/md/problems/gpm_in_linux.md:48
+msgid "之后，你可以在项目中使用 `Tiny::TUI::Terminal` 模块来获取鼠标事件。"
+msgstr "After that, you can use the `Tiny::TUI::Terminal` module in your project to capture mouse events."
+
+#: ../../source/md/problems/gpm_in_linux.md:50
+msgid "通过源代码导入"
+msgstr "Import via Source Code"
+
+#: ../../source/md/problems/gpm_in_linux.md:52
+msgid "若你是通过复制源代码的方式直接使用 `TUI` 模块，你需要在项目中包含 `TUI/Terminal.hpp` 头文件之前，提前预定义 `TINY_CPP_USE_GPM` 宏。"
+msgstr "If you use the `TUI` module by copying source code, you need to predefine the `TINY_CPP_USE_GPM` macro before including the `TUI/Terminal.hpp` header."
+
+#: ../../source/md/problems/gpm_in_linux.md:59
+msgid "之后，通过 g++ 编译时，请额外附带选项 `-lgpm` 来链接 GPM 库以编译项目即可。"
+msgstr "Then, when compiling with g++, add the `-lgpm` option to link the GPM library."

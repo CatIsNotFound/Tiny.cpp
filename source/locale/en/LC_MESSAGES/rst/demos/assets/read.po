@@ -1,0 +1,148 @@
+# English translation for Tiny.cpp.
+# Copyright (C) 2026 CatIsNotFound
+# This file is distributed under the same license as the Tiny.cpp package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tiny.cpp \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 16:23+0800\n"
+"PO-Revision-Date: 2026-12-26 16:30+0800\n"
+"Last-Translator: TRAE <noreply@trae.ai>\n"
+"Language-Team: English <en@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../../source/rst/demos/assets/read.rst:2
+msgid "read"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:4
+msgid "read 命令用于输出或查看指定文件里的内容。与 UNIX 系统中的 ``cat`` 命令类似。"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:7
+msgid "用法帮助"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:9
+msgid "**语法**"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:15
+msgid "**选项**"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:18
+msgid "长选项"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:18
+msgid "值"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:18
+msgid "功能"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:20
+msgid "``--file``, ``-f``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:20
+msgid "``<PATH>``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:20
+msgid "指定文件路径"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:21
+msgid "``--line``, ``-n``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:21
+msgid "读取文件时显示行号"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:22
+msgid "``--offset``, ``-o`` ``-s``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:22
+#: ../../source/rst/demos/assets/read.rst:23
+#: ../../source/rst/demos/assets/read.rst:24
+#: ../../source/rst/demos/assets/read.rst:25
+msgid "``[n]``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:22
+msgid "跳过 ``n`` 行后开始输出"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:23
+msgid "``--limit``, ``-c`` ``-l``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:23
+msgid "只读取 ``n`` 行内容"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:24
+msgid "``--offset-bytes``, ``-O`` ``-S``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:24
+msgid "跳过 ``n`` 个字节后开始输出"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:25
+msgid "``--limit-bytes``, ``-C`` ``-L``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:25
+msgid "只读取 ``n`` 个字节的内容"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:26
+msgid "``--no-empty-line``, ``-N``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:26
+msgid "输出内容时不输出空行"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:27
+msgid "``--help``, ``-?`` ``-h``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:27
+msgid "显示帮助信息"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:28
+msgid "``--version``, ``-v``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:28
+msgid "显示版本信息"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:33
+msgid "示例用法"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:35
+msgid "以 ``sample.txt`` 文本文档为例。"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:54
+msgid "仅查看前 4 行文件内容，并输出行号"
+msgstr ""
+
+#: ../../source/rst/demos/assets/read.rst:68
+msgid "跳过前113个字节并输出200个字节的内容"
+msgstr ""

@@ -2,46 +2,6 @@
 
 本项目不仅可以通过 CMake、XMake 方式来配置项目，你仍可以直接复制 `src` 目录下的任一目录到你的项目之中。
 
-## 完整源码目录结构
-
-以 v0.3.0 版本为例：
-
-```
-src/
-├── DateTime/
-│   ├── DateTime.cpp
-│   └── DateTime.hpp
-├── Events/
-│   ├── Events.cpp
-│   └── Events.hpp
-├── Net/
-│   ├── Socket.cpp
-│   ├── Socket.hpp
-│   └── SocketAdv.hpp
-├── OS/
-│   ├── File.cpp
-│   ├── File.hpp
-│   ├── System.cpp
-│   └── System.hpp
-├── Parser/
-│   ├── CommandParser.cpp
-│   ├── CommandParser.hpp
-│   ├── IniParser.cpp
-│   └── IniParser.hpp
-├── TUI/
-│   ├── Format.hpp  
-│   ├── Renderer.cpp
-│   ├── Renderer.hpp
-│   ├── Terminal.cpp
-│   ├── Terminal.hpp
-│   └── win/
-│       ├── wcwidth.c
-│       └── wcwidth.h
-├── Tiny.cpp
-├── Tiny.hpp
-└── README.txt
-```
-
 ### 关于 Tiny.hpp
 
 `src/` 根目录下的 `Tiny.hpp` 是全模块聚合文件：

@@ -1,0 +1,157 @@
+# English translation for Tiny.cpp.
+# Copyright (C) 2026 CatIsNotFound
+# This file is distributed under the same license as the Tiny.cpp package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tiny.cpp \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 16:23+0800\n"
+"PO-Revision-Date: 2026-12-26 16:30+0800\n"
+"Last-Translator: TRAE <noreply@trae.ai>\n"
+"Language-Team: English <en@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../../source/md/quickstart/2_importGuide.md:1
+msgid "导入模块指南"
+msgstr "Module Import Guide"
+
+#: ../../source/md/quickstart/2_importGuide.md:3
+msgid "本项目不仅可以通过 CMake、XMake 方式来配置项目，你仍可以直接复制 `src` 目录下的任一目录到你的项目之中。"
+msgstr "This project can be configured via CMake or XMake. You can also directly copy any directory under `src/` into your own project."
+
+#: ../../source/md/quickstart/2_importGuide.md:5
+msgid "关于 Tiny.hpp"
+msgstr "About Tiny.hpp"
+
+#: ../../source/md/quickstart/2_importGuide.md:7
+msgid "`src/` 根目录下的 `Tiny.hpp` 是全模块聚合文件："
+msgstr "`Tiny.hpp` at the `src/` root is the all-modules aggregation file:"
+
+#: ../../source/md/quickstart/2_importGuide.md:9
+msgid "**`Tiny.hpp`**：通过 `#include` 将所有模块的头文件聚合在一起。如果你只使用 CMake/XMake 方式构建，可以直接 `#include <Tiny/Tiny.hpp>` 引入全部模块。"
+msgstr "**`Tiny.hpp`**: aggregates all module headers via `#include`. If you only build with CMake/XMake, you can `#include <Tiny/Tiny.hpp>` to pull in all modules."
+
+#: ../../source/md/quickstart/2_importGuide.md:12
+msgid "静态库链接列表"
+msgstr "Static Library Link List"
+
+#: ../../source/md/quickstart/2_importGuide.md:14
+msgid "对于部分模块，你仍需在编译时添加静态库的链接才能使用，详细信息见下表："
+msgstr "For some modules, you still need to link additional static libraries at build time. Details in the table below:"
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "模块（对应目录）"
+msgstr "Module (directory)"
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "Windows"
+msgstr ""
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "Unix (Linux/MacOS)"
+msgstr "Unix (Linux/macOS)"
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "`DateTime`"
+msgstr "`DateTime`"
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "无"
+msgstr "None"
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "`Events`"
+msgstr "`Events`"
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "`pthread`（FreeBSD 等 BSD 类系统下必需手动链接）"
+msgstr "`pthread` (must be manually linked on BSD systems like FreeBSD)"
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "`Net`"
+msgstr "`Net`"
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "`ws2_32`"
+msgstr "`ws2_32`"
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "`OS`"
+msgstr "`OS`"
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "`pdh` + `advapi32`"
+msgstr "`pdh` + `advapi32`"
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "`Parser`"
+msgstr "`Parser`"
+
+#: ../../source/md/quickstart/2_importGuide.md:0
+msgid "`TUI`"
+msgstr "`TUI`"
+
+#: ../../source/md/quickstart/2_importGuide.md:26
+msgid "**OS 模块在 Windows 下需要两个库**：`pdh.lib`（来自 `System.cpp`，用于性能计数器）和 `advapi32.lib`（来自 `File.cpp`，用于高级 Windows API）。"
+msgstr "**The OS module on Windows requires two libraries**: `pdh.lib` (from `System.cpp`, for performance counters) and `advapi32.lib` (from `File.cpp`, for advanced Windows APIs)."
+
+#: ../../source/md/quickstart/2_importGuide.md:30
+msgid "示例：如何编译手动导入的模块"
+msgstr "Example: Compiling Manually Imported Modules"
+
+#: ../../source/md/quickstart/2_importGuide.md:32
+msgid "假设你的项目导入了 `OS` 和 `TUI` 模块，目录结构如下："
+msgstr "Assume your project imports the `OS` and `TUI` modules with the following directory structure:"
+
+#: ../../source/md/quickstart/2_importGuide.md:53
+msgid "根据不同的编译器，你需要进行如下操作："
+msgstr "Depending on your compiler, follow these steps:"
+
+#: ../../source/md/quickstart/2_importGuide.md:55
+msgid "**GCC / Clang / MinGW**"
+msgstr "**GCC / Clang / MinGW**"
+
+#: ../../source/md/quickstart/2_importGuide.md:57
+msgid "以使用 `g++` 编译器为例，要编译示例中的项目，需要执行如下："
+msgstr "Using `g++` as an example, compile the project with:"
+
+#: ../../source/md/quickstart/2_importGuide.md:66
+msgid "Clang 编译器也是类似如上那样执行，但请记得将 `gcc` 替换为 `clang`，`g++` 替换为 `clang++` 后执行。"
+msgstr "For Clang, do the same as above but replace `gcc` with `clang` and `g++` with `clang++`."
+
+#: ../../source/md/quickstart/2_importGuide.md:68
+msgid "若使用 MinGW 进行编译，需要在使用 `g++` 编译时额外在尾部添加 `-lpdh -ladvapi32` 才能正确链接！"
+msgstr "If using MinGW, you must append `-lpdh -ladvapi32` at the end of the `g++` command to link correctly!"
+
+#: ../../source/md/quickstart/2_importGuide.md:72
+msgid "**MSVC**"
+msgstr "**MSVC**"
+
+#: ../../source/md/quickstart/2_importGuide.md:74
+msgid "首先，将导入的模块进行一一构建（仅需第一次构建时执行）"
+msgstr "First, build each imported module individually (only needed the first time):"
+
+#: ../../source/md/quickstart/2_importGuide.md:84
+msgid "后续每次构建项目，只需执行如下命令即可："
+msgstr "For subsequent builds of your project, just run:"
+
+#: ../../source/md/quickstart/2_importGuide.md:92
+msgid "其中，OS 模块在 Windows 下需要同时链接 `pdh.lib` 和 `advapi32.lib` 才能正确执行。"
+msgstr "On Windows, the OS module requires both `pdh.lib` and `advapi32.lib` to be linked for correct execution."
+
+#: ../../source/md/quickstart/2_importGuide.md:95
+msgid "进阶：使用 Tiny.cpp 聚合编译"
+msgstr "Advanced: Aggregated Build with Tiny.cpp"
+
+#: ../../source/md/quickstart/2_importGuide.md:97
+msgid "如果你复制了整个 `src/` 目录，最简单的方式是直接编译 `Tiny.cpp`："
+msgstr "If you copied the entire `src/` directory, the simplest way is to compile `Tiny.cpp` directly:"
+
+#: ../../source/md/quickstart/2_importGuide.md:112
+msgid "记得根据你实际使用的模块添加相应的链接库。"
+msgstr "Remember to add the appropriate libraries based on which modules you actually use."

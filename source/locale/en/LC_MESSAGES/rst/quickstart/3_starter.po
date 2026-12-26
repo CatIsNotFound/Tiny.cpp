@@ -1,0 +1,361 @@
+# English translation for Tiny.cpp.
+# Copyright (C) 2026 CatIsNotFound
+# This file is distributed under the same license as the Tiny.cpp package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tiny.cpp \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 16:23+0800\n"
+"PO-Revision-Date: 2026-12-26 16:30+0800\n"
+"Last-Translator: TRAE <noreply@trae.ai>\n"
+"Language-Team: English <en@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../../source/rst/quickstart/3_starter.rst:2
+msgid "快速了解 Tiny.cpp"
+msgstr "Quick Start with Tiny.cpp"
+
+#: ../../source/rst/quickstart/3_starter.rst:4
+msgid "恭喜！你已经完成了 :doc:`快速安装 <../../md/quickstart/1_installation>` 与 :doc:`导入模块指南 <../../md/quickstart/2_importGuide>` 所描述的步骤，库已经被正确地安装或导入到你的项目之中。"
+msgstr "Congratulations! You have completed the steps described in :doc:`Installation <../../md/quickstart/1_installation>` and :doc:`Module Import Guide <../../md/quickstart/2_importGuide>`. The library has been successfully installed or imported into your project."
+
+#: ../../source/rst/quickstart/3_starter.rst:6
+msgid "在这一节中，你将了解 Tiny.cpp 的核心设计约定，并通过 6 个短小的可独立运行的代码示例快速掌握各个模块最常用的 API。"
+msgstr "In this section, you will learn about Tiny.cpp's core design conventions and quickly master the most commonly used APIs through 6 short, standalone code examples."
+
+#: ../../source/rst/quickstart/3_starter.rst:11
+msgid "核心设计约定"
+msgstr "Core Design Conventions"
+
+#: ../../source/rst/quickstart/3_starter.rst:13
+msgid "在开始阅读示例之前，请先了解 Tiny.cpp 的三条核心设计约定——这将帮助你在浏览各模块头文件时快速建立起整体认知。"
+msgstr "Before diving into the examples, please read about Tiny.cpp's three core design conventions — this will help you quickly build a mental model when browsing module headers."
+
+#: ../../source/rst/quickstart/3_starter.rst:17
+msgid "命名空间规则"
+msgstr "Namespace Rules"
+
+#: ../../source/rst/quickstart/3_starter.rst:19
+msgid "Tiny.cpp 的所有代码都包裹在 ``Tiny`` 命名空间之下，并按功能划分为 6 个二级命名空间，每个命名空间名都很短："
+msgstr "All Tiny.cpp code is wrapped in the ``Tiny`` namespace and divided into 6 sub-namespaces by function, each with a short name:"
+
+#: ../../source/rst/quickstart/3_starter.rst:25
+msgid "模块"
+msgstr "Module"
+
+#: ../../source/rst/quickstart/3_starter.rst:26
+msgid "命名空间"
+msgstr "Namespace"
+
+#: ../../source/rst/quickstart/3_starter.rst:27
+msgid "对应的头文件"
+msgstr "Header File"
+
+#: ../../source/rst/quickstart/3_starter.rst:28
+msgid "OS"
+msgstr "OS"
+
+#: ../../source/rst/quickstart/3_starter.rst:29
+msgid "``Tiny::OS``"
+msgstr "``Tiny::OS``"
+
+#: ../../source/rst/quickstart/3_starter.rst:30
+msgid "``<Tiny/OS/File.hpp>`` ``<Tiny/OS/System.hpp>``"
+msgstr "``<Tiny/OS/File.hpp>`` ``<Tiny/OS/System.hpp>``"
+
+#: ../../source/rst/quickstart/3_starter.rst:31
+msgid "Net"
+msgstr "Net"
+
+#: ../../source/rst/quickstart/3_starter.rst:32
+msgid "``Tiny::Net``"
+msgstr "``Tiny::Net``"
+
+#: ../../source/rst/quickstart/3_starter.rst:33
+msgid "``<Tiny/Net/Socket.hpp>``"
+msgstr "``<Tiny/Net/Socket.hpp>``"
+
+#: ../../source/rst/quickstart/3_starter.rst:34
+msgid "TUI"
+msgstr "TUI"
+
+#: ../../source/rst/quickstart/3_starter.rst:35
+msgid "``Tiny::TUI``"
+msgstr "``Tiny::TUI``"
+
+#: ../../source/rst/quickstart/3_starter.rst:36
+msgid "``<Tiny/TUI/Terminal.hpp>``"
+msgstr "``<Tiny/TUI/Terminal.hpp>``"
+
+#: ../../source/rst/quickstart/3_starter.rst:37
+msgid "DateTime"
+msgstr "DateTime"
+
+#: ../../source/rst/quickstart/3_starter.rst:38
+msgid "``Tiny::DT``"
+msgstr "``Tiny::DT``"
+
+#: ../../source/rst/quickstart/3_starter.rst:39
+msgid "``<Tiny/DateTime/DateTime.hpp>``"
+msgstr "``<Tiny/DateTime/DateTime.hpp>``"
+
+#: ../../source/rst/quickstart/3_starter.rst:40
+msgid "Events"
+msgstr "Events"
+
+#: ../../source/rst/quickstart/3_starter.rst:41
+msgid "``Tiny::EV``"
+msgstr "``Tiny::EV``"
+
+#: ../../source/rst/quickstart/3_starter.rst:42
+msgid "``<Tiny/Events/Events.hpp>``"
+msgstr "``<Tiny/Events/Events.hpp>``"
+
+#: ../../source/rst/quickstart/3_starter.rst:43
+msgid "Parser"
+msgstr "Parser"
+
+#: ../../source/rst/quickstart/3_starter.rst:44
+msgid "(根命名空间)"
+msgstr "(root namespace)"
+
+#: ../../source/rst/quickstart/3_starter.rst:45
+msgid "``<Tiny/Parser/CommandParser.hpp>``"
+msgstr "``<Tiny/Parser/CommandParser.hpp>``"
+
+#: ../../source/rst/quickstart/3_starter.rst:49
+msgid "其中 ``DateTime`` 模块的命名空间名是 ``DT``，而不是 ``DateTime``，请特别注意。 ``Parser`` 模块下的 ``CommandParser`` 和 ``IniParser`` 两个类直接位于 ``Tiny`` 根命名空间下。"
+msgstr "Note: the ``DateTime`` module's namespace is ``DT``, not ``DateTime``. The ``CommandParser`` and ``IniParser`` classes under the ``Parser`` module live directly in the ``Tiny`` root namespace."
+
+#: ../../source/rst/quickstart/3_starter.rst:54
+msgid "平台自动检测"
+msgstr "Automatic Platform Detection"
+
+#: ../../source/rst/quickstart/3_starter.rst:56
+msgid "Tiny.cpp 内部通过预处理宏自动判断当前操作系统："
+msgstr "Tiny.cpp automatically detects the current OS via preprocessor macros:"
+
+#: ../../source/rst/quickstart/3_starter.rst:66
+msgid "你**不需要**手动定义这些宏——只要包含了 Tiny.cpp 的头文件，宏就会被自动设置好，后续的跨平台代码将由库内部自行处理。"
+msgstr "You do **not** need to manually define these macros — as long as you include Tiny.cpp's headers, the macros are set automatically, and cross-platform code is handled internally by the library."
+
+#: ../../source/rst/quickstart/3_starter.rst:70
+msgid "两种包含方式"
+msgstr "Two Ways to Include Headers"
+
+#: ../../source/rst/quickstart/3_starter.rst:72
+msgid "根据你导入库的方式不同，包含头文件的方式也略有差异："
+msgstr "Depending on how you imported the library, the include style differs slightly:"
+
+#: ../../source/rst/quickstart/3_starter.rst:74
+msgid "**方式一：使用 CMake / XMake 静态库链接**"
+msgstr "**Option 1: Using CMake / XMake static library linkage**"
+
+#: ../../source/rst/quickstart/3_starter.rst:76
+msgid "一行引入全部模块："
+msgstr "Include all modules in one line:"
+
+#: ../../source/rst/quickstart/3_starter.rst:82
+msgid "**方式二：手动复制模块目录到项目中**"
+msgstr "**Option 2: Manually copy module directories into your project**"
+
+#: ../../source/rst/quickstart/3_starter.rst:84
+msgid "按需引入需要的头文件："
+msgstr "Include only the headers you need:"
+
+#: ../../source/rst/quickstart/3_starter.rst:95
+msgid "模块速用示例"
+msgstr "Module Quick-Start Examples"
+
+#: ../../source/rst/quickstart/3_starter.rst:97
+msgid "以下 6 个示例展示了 Tiny.cpp 中最常用的 API 套路。每个示例都简短、可独立运行，你可以把它们直接粘到 ``main.cpp`` 里编译执行来验证环境。"
+msgstr "The following 6 examples demonstrate the most common API patterns in Tiny.cpp. Each example is short and standalone — you can paste it directly into ``main.cpp`` and compile to verify your environment."
+
+#: ../../source/rst/quickstart/3_starter.rst:101
+msgid "下列示例默认你使用 CMake / XMake 方式链接库，因此 ``#include`` 语法采用 ``<Tiny/...>`` 形式。 如果你手动复制源码到项目中，请改为相应的相对路径写法。"
+msgstr "The examples below assume you are using CMake / XMake linkage, so ``#include`` uses the ``<Tiny/...>`` form. If you manually copied source code into your project, switch to the corresponding relative-path style."
+
+#: ../../source/rst/quickstart/3_starter.rst:106
+msgid "OS - 文件与路径"
+msgstr "OS — Files and Paths"
+
+#: ../../source/rst/quickstart/3_starter.rst:108
+msgid "``OS`` 模块提供两个核心类："
+msgstr "The ``OS`` module provides two core classes:"
+
+#: ../../source/rst/quickstart/3_starter.rst:110
+msgid "``OS::Path``：封装路径字符串，提供文件元数据（大小、权限、修改时间、类型等）"
+msgstr "``OS::Path``: wraps a path string, provides file metadata (size, permissions, modification time, type, etc.)"
+
+#: ../../source/rst/quickstart/3_starter.rst:111
+msgid "``OS::File``：RAII 风格的文件读写类，自动管理文件句柄"
+msgstr "``OS::File``: RAII-style file read/write class, automatically manages file handles"
+
+#: ../../source/rst/quickstart/3_starter.rst:113
+msgid "读取一个文件的内容并打印它的元数据："
+msgstr "Read a file's contents and print its metadata:"
+
+#: ../../source/rst/quickstart/3_starter.rst:145
+msgid "``OS::Path`` 还支持路径拼接与遍历："
+msgstr "``OS::Path`` also supports path concatenation and traversal:"
+
+#: ../../source/rst/quickstart/3_starter.rst:164
+msgid "目录遍历的进阶用法（递归列出多层目录、回调过滤）见 :doc:`/rst/demos/assets/list` 示例文档。"
+msgstr "For advanced directory traversal (recursive multi-level listing, callback filtering), see the :doc:`/rst/demos/assets/list` example."
+
+#: ../../source/rst/quickstart/3_starter.rst:168
+msgid "DateTime - 时间戳与格式化"
+msgstr "DateTime — Timestamps and Formatting"
+
+#: ../../source/rst/quickstart/3_starter.rst:170
+msgid "``DateTime`` 模块命名空间为 ``Tiny::DT``，核心类是 ``DT::DateTime``。"
+msgstr "The ``DateTime`` module's namespace is ``Tiny::DT``, and its core class is ``DT::DateTime``."
+
+#: ../../source/rst/quickstart/3_starter.rst:200
+msgid "TUI - 终端输出"
+msgstr "TUI — Terminal Output"
+
+#: ../../source/rst/quickstart/3_starter.rst:202
+msgid "``TUI`` 模块提供 ``Terminal`` 类作为控制台输出的统一接口，支持："
+msgstr "The ``TUI`` module provides the ``Terminal`` class as a unified console output interface, supporting:"
+
+#: ../../source/rst/quickstart/3_starter.rst:204
+msgid "彩色文字（前景/背景色）"
+msgstr "Colored text (foreground/background)"
+
+#: ../../source/rst/quickstart/3_starter.rst:205
+msgid "格式化输出（自定义 ``{:width.precision}`` 风格）"
+msgstr "Formatted output (custom ``{:width.precision}`` style)"
+
+#: ../../source/rst/quickstart/3_starter.rst:206
+msgid "链式 ``<<`` 运算符"
+msgstr "Chained ``<<`` operator"
+
+#: ../../source/rst/quickstart/3_starter.rst:247
+msgid "``Terminal`` 类提供了两套静态方法："
+msgstr "The ``Terminal`` class provides two sets of static methods:"
+
+#: ../../source/rst/quickstart/3_starter.rst:249
+msgid "``Terminal::print()`` / ``Terminal::printLine()`` → 输出到 **stdout**"
+msgstr "``Terminal::print()`` / ``Terminal::printLine()`` → output to **stdout**"
+
+#: ../../source/rst/quickstart/3_starter.rst:250
+msgid "``Terminal::perror()`` 方法返回的对象使用 ``<<`` 链式调用时 → 输出到 **stderr**"
+msgstr "``Terminal::perror()`` returns an object whose ``<<`` chained calls output to **stderr**"
+
+#: ../../source/rst/quickstart/3_starter.rst:254
+msgid "Events - 事件总线"
+msgstr "Events — Event Bus"
+
+#: ../../source/rst/quickstart/3_starter.rst:256
+msgid "``Events`` 模块提供两套事件机制："
+msgstr "The ``Events`` module provides two event mechanisms:"
+
+#: ../../source/rst/quickstart/3_starter.rst:258
+msgid "``EV::EventBus``：发布-订阅模式（单例，线程安全）"
+msgstr "``EV::EventBus``: publish-subscribe pattern (singleton, thread-safe)"
+
+#: ../../source/rst/quickstart/3_starter.rst:259
+msgid "``EV::SubEvent``：定时器 / 条件触发的周期事件"
+msgstr "``EV::SubEvent``: timer / condition-triggered periodic events"
+
+#: ../../source/rst/quickstart/3_starter.rst:261
+msgid "下面演示一个简单的发布-订阅流程："
+msgstr "Here is a simple publish-subscribe flow:"
+
+#: ../../source/rst/quickstart/3_starter.rst:297
+msgid "Net - 网络通信"
+msgstr "Net — Network Communication"
+
+#: ../../source/rst/quickstart/3_starter.rst:299
+msgid "``Net`` 模块提供 ``Socket`` 和 ``Address`` 两个核心类，封装了平台相关的 Socket 操作。"
+msgstr "The ``Net`` module provides ``Socket`` and ``Address`` as two core classes, wrapping platform-specific socket operations."
+
+#: ../../source/rst/quickstart/3_starter.rst:301
+msgid "下面演示一个 TCP Client，向 `127.0.0.1:80` 发送简单的 HTTP 请求并读取响应："
+msgstr "Below is a TCP client that sends a simple HTTP request to `127.0.0.1:80` and reads the response:"
+
+#: ../../source/rst/quickstart/3_starter.rst:346
+msgid "``Socket`` 类**不可拷贝**，只支持移动语义。析构时会自动关闭底层句柄，无需手动管理资源。"
+msgstr "The ``Socket`` class is **non-copyable** and only supports move semantics. The underlying handle is automatically closed on destruction — no manual resource management needed."
+
+#: ../../source/rst/quickstart/3_starter.rst:350
+msgid "CommandParser - 命令行参数解析"
+msgstr "CommandParser — Command-line Argument Parsing"
+
+#: ../../source/rst/quickstart/3_starter.rst:352
+msgid "``CommandParser`` 类让你在几十行内写出一个结构清晰的命令行工具。下面以一个简化版的 ``ping`` 命令为例："
+msgstr "The ``CommandParser`` class lets you write a well-structured CLI tool in just a few dozen lines. Below is a simplified ``ping`` command as an example:"
+
+#: ../../source/rst/quickstart/3_starter.rst:410
+msgid "运行效果："
+msgstr "Sample output:"
+
+#: ../../source/rst/quickstart/3_starter.rst:429
+msgid "运行 Demos 验证环境"
+msgstr "Run Demos to Verify Your Environment"
+
+#: ../../source/rst/quickstart/3_starter.rst:431
+msgid "如果你是通过源码编译 Tiny.cpp 的（参考 :doc:`快速安装 <../../md/quickstart/1_installation>`），编译脚本已经把源码仓库里自带的 8 个示例程序也一起构建了。这些 Demos 是理解 Tiny.cpp API 最直观的方式——它们几乎覆盖了所有模块的常见用法。"
+msgstr "If you built Tiny.cpp from source (see :doc:`Installation <../../md/quickstart/1_installation>`), the build script also compiled the 8 example programs bundled with the repository. These demos are the most intuitive way to understand Tiny.cpp's API — they cover nearly every module's common usage."
+
+#: ../../source/rst/quickstart/3_starter.rst:433
+msgid "所有示例程序的说明见 :doc:`/rst/demos/1_intro`。"
+msgstr "Documentation for all example programs is in :doc:`/rst/demos/1_intro`."
+
+#: ../../source/rst/quickstart/3_starter.rst:435
+msgid "**使用 CMake 构建 Demos**"
+msgstr "**Building Demos with CMake**"
+
+#: ../../source/rst/quickstart/3_starter.rst:444
+msgid "构建产物会放在 ``build/bin/demos/`` 目录下。"
+msgstr "Build artifacts are placed under ``build/bin/demos/``."
+
+#: ../../source/rst/quickstart/3_starter.rst:446
+msgid "**使用 XMake 构建 Demos**"
+msgstr "**Building Demos with XMake**"
+
+#: ../../source/rst/quickstart/3_starter.rst:458
+msgid "下一步：深入各模块文档"
+msgstr "Next Step: Dive into Module Docs"
+
+#: ../../source/rst/quickstart/3_starter.rst:460
+msgid "在熟悉了基础用法之后，你可能想进一步了解各模块的完整 API。"
+msgstr "Once you are comfortable with the basics, you may want to explore each module's full API."
+
+#: ../../source/rst/quickstart/3_starter.rst:462
+msgid "本项目源码仓库（`https://github.com/CatIsNotFound/Tiny.cpp`）中已包含各模块的 Markdown 文档，位于仓库内 ``docs/zh/`` 目录下："
+msgstr "The project source repository (`https://github.com/CatIsNotFound/Tiny.cpp`) already contains Markdown docs for each module under ``docs/zh/``:"
+
+#: ../../source/rst/quickstart/3_starter.rst:464
+msgid "**OS 模块** → ``docs/zh/OS/File.md`` 与 ``docs/zh/OS/System.md``"
+msgstr "**OS module** → ``docs/zh/OS/File.md`` and ``docs/zh/OS/System.md``"
+
+#: ../../source/rst/quickstart/3_starter.rst:465
+msgid "**Net 模块** → ``docs/zh/Net/Net.md``"
+msgstr "**Net module** → ``docs/zh/Net/Net.md``"
+
+#: ../../source/rst/quickstart/3_starter.rst:466
+msgid "**Events 模块** → ``docs/zh/Events/Event.md``"
+msgstr "**Events module** → ``docs/zh/Events/Event.md``"
+
+#: ../../source/rst/quickstart/3_starter.rst:467
+msgid "**Parser 模块** → ``docs/zh/Parser/CommandParser.md`` 与 ``docs/zh/Parser/IniParser.md``"
+msgstr "**Parser module** → ``docs/zh/Parser/CommandParser.md`` and ``docs/zh/Parser/IniParser.md``"
+
+#: ../../source/rst/quickstart/3_starter.rst:468
+msgid "**TUI 模块** → ``docs/zh/TUI/TUI.md``"
+msgstr "**TUI module** → ``docs/zh/TUI/TUI.md``"
+
+#: ../../source/rst/quickstart/3_starter.rst:469
+msgid "**DateTime 模块** → ``docs/zh/DateTime/DateTime.md``"
+msgstr "**DateTime module** → ``docs/zh/DateTime/DateTime.md``"
+
+#: ../../source/rst/quickstart/3_starter.rst:471
+msgid "完整的 API 参考文档正在持续建设中，敬请关注本仓库后续更新。"
+msgstr "The full API reference is under active development — please follow the repository for updates."

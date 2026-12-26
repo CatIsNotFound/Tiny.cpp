@@ -1,0 +1,203 @@
+# English translation for Tiny.cpp.
+# Copyright (C) 2026 CatIsNotFound
+# This file is distributed under the same license as the Tiny.cpp package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tiny.cpp \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 16:23+0800\n"
+"PO-Revision-Date: 2026-12-26 16:30+0800\n"
+"Last-Translator: TRAE <noreply@trae.ai>\n"
+"Language-Team: English <en@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../../source/rst/demos/assets/list.rst:2
+msgid "List"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:4
+msgid "List 命令用于列出指定目录下的所有条目（如：目录、文件、软链接等）。与 UNIX 系统中的 ``ls`` 命令类似。"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:7
+msgid "用法帮助"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:9
+msgid "**语法**"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:15
+msgid "**选项**"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:18
+msgid "长选项"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:18
+msgid "值"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:18
+msgid "功能"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:20
+msgid "``--version`` , ``-v``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:20
+#: ../../source/rst/demos/assets/list.rst:21
+#: ../../source/rst/demos/assets/list.rst:22
+#: ../../source/rst/demos/assets/list.rst:23
+#: ../../source/rst/demos/assets/list.rst:24
+#: ../../source/rst/demos/assets/list.rst:25
+#: ../../source/rst/demos/assets/list.rst:26
+msgid "/"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:20
+msgid "显示版本信息"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:21
+msgid "``--list``    , ``-l``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:21
+msgid "显示文件详细信息，一行一文件"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:22
+msgid "``--help``    , ``-?``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:22
+msgid "显示帮助信息"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:23
+msgid "``--color``   , ``-c``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:23
+msgid "根据文件类型显示不同的颜色"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:24
+msgid "``--humanity``, ``-h``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:24
+msgid "增加可读性，仅用于显示详细信息时"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:25
+msgid "``--inline``  , ``-1``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:25
+msgid "一行仅显示单个文件"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:26
+msgid "``--all``     , ``-a``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:26
+msgid "显示所有文件（包括文件名以 ``.`` 为头的隐藏文件）"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:27
+msgid "``--path``    , ``-p``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:27
+msgid "<Path>"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:27
+msgid "指定要显示的 ``<Path>``"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:32
+msgid "示例用法"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:34
+msgid "以如下的目录树为例，假设当前目录 ``(*)`` 位于 ``demos``："
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:61
+msgid "查看当前目录下的所有条目。"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:82
+msgid "以详细信息的视图，查看 `bin` 目录。"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:103
+msgid "在此示例中，将详细介绍每一列分别展示的内容："
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:105
+msgid "``Mode``: 由 10 个字符组成。其中第一个字符表示文件类型，随后的所有字符表示文件权限。"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:106
+msgid "文件类型表示如下："
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:107
+msgid "``d``: 目录"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:108
+msgid "``l``: 软链接（快捷方式）"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:109
+msgid "``-``: 普通文件（如：二进制、图片、视频、音频、网页等文件）"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:110
+msgid "``D``: 块设备"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:111
+msgid "``S``: 套接字"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:112
+msgid "``?``: 未知文件"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:113
+msgid "文件权限"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:114
+msgid "格式：从第 2 个字符起，每 3 个字符表示一种权限，其分别表示 *当前用户*、 *组*、 *其他用户* 三种用户的权限。"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:115
+msgid "表示方法：``r`` 表示可读， ``w`` 表示可写， ``x`` 表示可执行， ``-`` 表示无权限。"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:116
+msgid "``Update Time``: 用于显示该文件的最后更新时间。默认不加 ``-h`` 选项将以毫秒级时间戳表示"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:117
+msgid "``File Size``: 用于显示该文件的大小 **（单个目录无法展示实际的占用大小）**"
+msgstr ""
+
+#: ../../source/rst/demos/assets/list.rst:118
+msgid "``Name``: 显示文件名"
+msgstr ""

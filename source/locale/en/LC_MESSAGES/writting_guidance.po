@@ -1,0 +1,681 @@
+# English translation for Tiny.cpp.
+# Copyright (C) 2026 CatIsNotFound
+# This file is distributed under the same license as the Tiny.cpp package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tiny.cpp \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 16:23+0800\n"
+"PO-Revision-Date: 2026-12-26 16:30+0800\n"
+"Last-Translator: TRAE <noreply@trae.ai>\n"
+"Language-Team: English <en@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../../source/writting_guidance.rst:2
+msgid "编写文档指南"
+msgstr "Documentation Writing Guide"
+
+#: ../../source/writting_guidance.rst:4
+msgid "本节讲述了如何编写文档的说明，若存在编写 docs 文档但不知如何编写的问题，建议强烈阅读本节内容。"
+msgstr "This section explains how to write documentation. If you are writing docs but are unsure how to proceed, we strongly recommend reading this section."
+
+#: ../../source/writting_guidance.rst:8
+msgid "本节内容仅为编写文档的说明，若希望了解如何使用 Sphinx 生成文档，请阅读 `Sphinx 官方文档 <https://www.sphinx-doc.org/en/master/>`_ 。"
+msgstr "This section only covers documentation writing. To learn how to use Sphinx to build docs, please read the `Sphinx official documentation <https://www.sphinx-doc.org/en/master/>`_."
+
+#: ../../source/writting_guidance.rst:12
+msgid "关于文档"
+msgstr "About the Documentation"
+
+#: ../../source/writting_guidance.rst:14
+msgid "欢迎各方大佬和使用者批评和指正文档的错误，若对于某节内容的表述存在问题或不当，可以通过以下方式以改进文档："
+msgstr "We welcome criticism and corrections from all users. If you find issues or inappropriate wording in any section, you can improve the documentation through the following methods:"
+
+#: ../../source/writting_guidance.rst:16
+msgid "Fork Tiny.cpp 的 docs 分支以修改文档里的内容，最后进行 Pull Request 合并操作。简化操作流程如下： ``Fork -> 修改 -> 请求合并`` ."
+msgstr "Fork the Tiny.cpp docs branch, modify the documentation, then submit a Pull Request. The simplified workflow is: ``Fork -> Edit -> Request merge``."
+
+#: ../../source/writting_guidance.rst:18
+msgid "直接在 Github 上编辑页面最后请求合并。"
+msgstr "Edit the page directly on Github and submit a merge request."
+
+#: ../../source/writting_guidance.rst:21
+msgid "前提：需要遵循 `格式说明 <#id4>`_ 一节来修改或编辑文档。"
+msgstr "Prerequisite: please follow the `Format Specification <#id4>`_ section when modifying or editing the documentation."
+
+#: ../../source/writting_guidance.rst:26
+msgid "格式说明"
+msgstr "Format Specification"
+
+#: ../../source/writting_guidance.rst:28
+msgid "由于 `reStructuredText` 格式与 `Markdown` 格式均有所不同，这里将简要展示两种格式的编写方式以供参考。"
+msgstr "Since `reStructuredText` and `Markdown` formats differ, we briefly show how to write in both for reference."
+
+#: ../../source/writting_guidance.rst:30
+msgid "**请多留意特别醒目的部分及其粗体字内容，以便于因不必要的格式问题而被驳回。**"
+msgstr "**Please pay close attention to highlighted sections and bold text to avoid being rejected due to unnecessary formatting issues.**"
+
+#: ../../source/writting_guidance.rst:34
+msgid "段落"
+msgstr "Paragraphs"
+
+#: ../../source/writting_guidance.rst:36
+msgid "两种格式的段落均由一个或多个连续的文本行组成， **段落之间必须有一个空行**。"
+msgstr "In both formats, a paragraph consists of one or more consecutive lines of text. **There must be a blank line between paragraphs.**"
+
+#: ../../source/writting_guidance.rst:47
+#: ../../source/writting_guidance.rst:84
+#: ../../source/writting_guidance.rst:168
+#: ../../source/writting_guidance.rst:393
+#: ../../source/writting_guidance.rst:426
+#: ../../source/writting_guidance.rst:543
+#: ../../source/writting_guidance.rst:598
+msgid "**预览**"
+msgstr "**Preview**"
+
+#: ../../source/writting_guidance.rst:49
+msgid "这是一个段落。"
+msgstr "This is a paragraph."
+
+#: ../../source/writting_guidance.rst:51
+msgid "这是另一个段落。"
+msgstr "This is another paragraph."
+
+#: ../../source/writting_guidance.rst:53
+msgid "假如你是这么写段落， 那么另一个段落将不会换行。"
+msgstr "If you write paragraphs like this, the next paragraph will not start on a new line."
+
+#: ../../source/writting_guidance.rst:57
+msgid "水平线"
+msgstr "Horizontal Rules"
+
+#: ../../source/writting_guidance.rst:59
+msgid "reStructuredText 仅需要使用 **超过 4 个及以上** 的 ``-`` 或 ``^`` 即可。"
+msgstr "In reStructuredText, simply use **4 or more** ``-`` or ``^`` characters."
+
+#: ../../source/writting_guidance.rst:67
+msgid "Markdown **支持 3 个及以上** 的 ``-`` ， ``_`` （下划线）， ``*`` ， **符号之间也能插入空格。**"
+msgstr "Markdown **supports 3 or more** ``-``, ``_`` (underscore), ``*``. **Spaces can also be inserted between symbols.**"
+
+#: ../../source/writting_guidance.rst:89
+msgid "列表"
+msgstr "Lists"
+
+#: ../../source/writting_guidance.rst:91
+msgid "此节只讲无序列表与有序列表的使用方式及两种格式之间的使用差别。"
+msgstr "This section only covers unordered and ordered lists, and the differences between the two formats."
+
+#: ../../source/writting_guidance.rst:95
+msgid "两者之间虽然语法相同，但结构有所不同。建议仔细对比两种格式在写法上的区别。"
+msgstr "Although the syntax is similar, the structure differs. We recommend carefully comparing the two formats."
+
+#: ../../source/writting_guidance.rst:98
+#: ../../source/writting_guidance.rst:232
+#: ../../source/writting_guidance.rst:361
+#: ../../source/writting_guidance.rst:404
+#: ../../source/writting_guidance.rst:447
+#: ../../source/writting_guidance.rst:577
+msgid "**reStructuredText**"
+msgstr "**reStructuredText**"
+
+#: ../../source/writting_guidance.rst:100
+msgid "**无序列表：** 使用项目符号做前缀，每一条项目跟在后面。项目符号可以使用 ``*``, ``+`` 或 ``-`` 。"
+msgstr "**Unordered lists:** use bullet symbols as prefixes, with each item following. Bullets can be ``*``, ``+``, or ``-``."
+
+#: ../../source/writting_guidance.rst:102
+msgid "**有序列表：** 可以使用数字、字母或罗马数字为前缀， **编号不会自动推导下一编号。** 但 **使用 ``#`` 符号可以让之后的编号自动推导。**"
+msgstr "**Ordered lists:** can use numbers, letters, or Roman numerals as prefixes. **Numbering does not auto-increment.** However, **using ``#`` allows subsequent numbering to auto-increment.**"
+
+#: ../../source/writting_guidance.rst:136
+#: ../../source/writting_guidance.rst:263
+#: ../../source/writting_guidance.rst:381
+#: ../../source/writting_guidance.rst:415
+#: ../../source/writting_guidance.rst:503
+#: ../../source/writting_guidance.rst:590
+msgid "**Markdown**"
+msgstr "**Markdown**"
+
+#: ../../source/writting_guidance.rst:138
+msgid "与 reStructuredText 语法不同的地方在于："
+msgstr "Differences from reStructuredText syntax:"
+
+#: ../../source/writting_guidance.rst:140
+msgid "使用有序列表时， **只能使用数字！**"
+msgstr "When using ordered lists, **only numbers are allowed!**"
+
+#: ../../source/writting_guidance.rst:141
+msgid "Markdown 可以频繁使用 ``1.`` 以自动推导下一编号，无需自行手动编号。"
+msgstr "Markdown can repeatedly use ``1.`` to auto-increment the next number, no manual numbering needed."
+
+#: ../../source/writting_guidance.rst:142
+msgid "Markdown 可以从 ``0.`` 开始编号， **但仅支持在第一层（无任何缩进的情况下）编号。**"
+msgstr "Markdown can start numbering from ``0.``, **but only at the top level (no indentation).**"
+
+#: ../../source/writting_guidance.rst:170
+msgid "无序列表:"
+msgstr "Unordered list:"
+
+#: ../../source/writting_guidance.rst:172
+#: ../../source/writting_guidance.rst:187
+#: ../../source/writting_guidance.rst:202
+msgid "FOO1"
+msgstr "FOO1"
+
+#: ../../source/writting_guidance.rst:174
+#: ../../source/writting_guidance.rst:181
+#: ../../source/writting_guidance.rst:189
+#: ../../source/writting_guidance.rst:195
+#: ../../source/writting_guidance.rst:204
+#: ../../source/writting_guidance.rst:218
+msgid "bar1"
+msgstr "bar1"
+
+#: ../../source/writting_guidance.rst:176
+#: ../../source/writting_guidance.rst:208
+msgid "foobar1"
+msgstr "foobar1"
+
+#: ../../source/writting_guidance.rst:177
+#: ../../source/writting_guidance.rst:212
+msgid "foobar2"
+msgstr "foobar2"
+
+#: ../../source/writting_guidance.rst:178
+#: ../../source/writting_guidance.rst:182
+#: ../../source/writting_guidance.rst:190
+#: ../../source/writting_guidance.rst:196
+#: ../../source/writting_guidance.rst:214
+#: ../../source/writting_guidance.rst:222
+msgid "bar2"
+msgstr "bar2"
+
+#: ../../source/writting_guidance.rst:179
+#: ../../source/writting_guidance.rst:193
+#: ../../source/writting_guidance.rst:216
+msgid "FOO2"
+msgstr "FOO2"
+
+#: ../../source/writting_guidance.rst:183
+#: ../../source/writting_guidance.rst:197
+#: ../../source/writting_guidance.rst:227
+msgid "FOO3"
+msgstr "FOO3"
+
+#: ../../source/writting_guidance.rst:185
+msgid "有序列表："
+msgstr "Ordered list:"
+
+#: ../../source/writting_guidance.rst:191
+#: ../../source/writting_guidance.rst:223
+msgid "bar3"
+msgstr "bar3"
+
+#: ../../source/writting_guidance.rst:192
+#: ../../source/writting_guidance.rst:225
+msgid "bar4"
+msgstr "bar4"
+
+#: ../../source/writting_guidance.rst:200
+msgid "尽管随意使用上述提到的所有项目符号，渲染时依旧不会受到影响！如下："
+msgstr "Feel free to use any of the bullet symbols mentioned above — rendering will not be affected! As shown below:"
+
+#: ../../source/writting_guidance.rst:206
+msgid "Here are some steps..."
+msgstr "Here are some steps..."
+
+#: ../../source/writting_guidance.rst:210
+msgid "Here is a text..."
+msgstr "Here is a text..."
+
+#: ../../source/writting_guidance.rst:220
+msgid "**WHAT A FU*K!!!**"
+msgstr "**WHAT A FU*K!!!**"
+
+#: ../../source/writting_guidance.rst:226
+msgid "bar5"
+msgstr "bar5"
+
+#: ../../source/writting_guidance.rst:230
+msgid "标题"
+msgstr "Headings"
+
+#: ../../source/writting_guidance.rst:234
+msgid "标题由文字下方（可再加一行上方）的装饰符构成，符号从高到低的顺序分别为：``=``、``-``、``~``、``^``、``\\"``、``'`` 。"
+msgstr ""
+
+#: ../../source/writting_guidance.rst:238
+msgid "为了更好地展示标题的层级关系，建议在编写文档时 **使用不同的符号来表示不同的标题等级** ，同时注意："
+msgstr "To better show heading hierarchy, we recommend **using different symbols for different heading levels**, and note:"
+
+#: ../../source/writting_guidance.rst:240
+msgid "**装饰符的个数尽量保持一致！**"
+msgstr "**Keep the number of decorative characters consistent!**"
+
+#: ../../source/writting_guidance.rst:241
+msgid "**装饰符的个数不能少于标题内容的字符个数！**"
+msgstr "**The number of decorative characters must be at least the length of the heading text!**"
+
+#: ../../source/writting_guidance.rst:265
+msgid "Markdown 则根据 ``#`` 的数量来确定标题的等级，数量越多，标题等级越低，**至多使用六个**。"
+msgstr "Markdown uses the number of ``#`` characters to determine heading level. More ``#`` means lower level. **Use at most six.**"
+
+#: ../../source/writting_guidance.rst:283
+msgid "行内标记"
+msgstr "Inline Markup"
+
+#: ../../source/writting_guidance.rst:285
+msgid "请按照如下表格进行分别对照："
+msgstr "Refer to the following table for the comparison:"
+
+#: ../../source/writting_guidance.rst:287
+msgid "常用标记"
+msgstr "Common Markup"
+
+#: ../../source/writting_guidance.rst:290
+#: ../../source/writting_guidance.rst:312
+#: ../../source/writting_guidance.rst:345
+msgid "名称"
+msgstr "Name"
+
+#: ../../source/writting_guidance.rst:291
+#: ../../source/writting_guidance.rst:313
+#: ../../source/writting_guidance.rst:346
+msgid "reStructuredText"
+msgstr "reStructuredText"
+
+#: ../../source/writting_guidance.rst:292
+#: ../../source/writting_guidance.rst:314
+#: ../../source/writting_guidance.rst:347
+msgid "Markdown"
+msgstr "Markdown"
+
+#: ../../source/writting_guidance.rst:293
+msgid "*斜体*"
+msgstr "*italic*"
+
+#: ../../source/writting_guidance.rst:294
+#: ../../source/writting_guidance.rst:295
+msgid "``*Text*``"
+msgstr "``*Text*``"
+
+#: ../../source/writting_guidance.rst:296
+msgid "**粗体**"
+msgstr "**bold**"
+
+#: ../../source/writting_guidance.rst:297
+#: ../../source/writting_guidance.rst:298
+msgid "``**Text**``"
+msgstr "``**Text**``"
+
+#: ../../source/writting_guidance.rst:299
+msgid "``字面量 / 代码``"
+msgstr "``literal / code``"
+
+#: ../../source/writting_guidance.rst:300
+msgid "````Text````"
+msgstr "````Text````"
+
+#: ../../source/writting_guidance.rst:301
+msgid "```Text```"
+msgstr "```Text```"
+
+#: ../../source/writting_guidance.rst:303
+msgid "下表为 reStructuredText 与 Markdown 格式的额外标记对照。"
+msgstr "The table below compares additional markup between reStructuredText and Markdown."
+
+#: ../../source/writting_guidance.rst:307
+msgid "由于 reStructuredText 与 Markdown 格式的标记不同，若希望在两种格式中都能渲染相应的效果， **请使用两种格式都支持的标记。**"
+msgstr "Since reStructuredText and Markdown markup differs, if you want the effect to render in both formats, **use markup supported by both.**"
+
+#: ../../source/writting_guidance.rst:309
+msgid "额外标记"
+msgstr "Additional Markup"
+
+#: ../../source/writting_guidance.rst:315
+msgid "预览"
+msgstr "Preview"
+
+#: ../../source/writting_guidance.rst:316
+msgid "上标"
+msgstr "Superscript"
+
+#: ../../source/writting_guidance.rst:317
+msgid "``:sup:`Text```"
+msgstr "``:sup:`Text```"
+
+#: ../../source/writting_guidance.rst:318
+msgid "``<sup>Text</sup>``"
+msgstr "``<sup>Text</sup>``"
+
+#: ../../source/writting_guidance.rst:319
+msgid "Text :sup:`sup`"
+msgstr "Text :sup:`sup`"
+
+#: ../../source/writting_guidance.rst:320
+msgid "下标"
+msgstr "Subscript"
+
+#: ../../source/writting_guidance.rst:321
+msgid "``:sub:`Text```"
+msgstr "``:sub:`Text```"
+
+#: ../../source/writting_guidance.rst:322
+msgid "``<sub>Text</sub>``"
+msgstr "``<sub>Text</sub>``"
+
+#: ../../source/writting_guidance.rst:323
+msgid "Text :sub:`sub`"
+msgstr "Text :sub:`sub`"
+
+#: ../../source/writting_guidance.rst:324
+msgid "键盘"
+msgstr "Keyboard"
+
+#: ../../source/writting_guidance.rst:325
+msgid "``:kbd:`Text```"
+msgstr "``:kbd:`Text```"
+
+#: ../../source/writting_guidance.rst:326
+msgid "``<kbd>Text</kbd>``"
+msgstr "``<kbd>Text</kbd>``"
+
+#: ../../source/writting_guidance.rst:327
+msgid "Text :kbd:`key`"
+msgstr "Text :kbd:`key`"
+
+#: ../../source/writting_guidance.rst:328
+msgid "数学公式"
+msgstr "Math"
+
+#: ../../source/writting_guidance.rst:329
+msgid "``:math:`Text```"
+msgstr "``:math:`Text```"
+
+#: ../../source/writting_guidance.rst:330
+msgid "``<span class=\\"math\\">Text</span>``"
+msgstr ""
+
+#: ../../source/writting_guidance.rst:331
+msgid "Text :math:`math`"
+msgstr "Text :math:`math`"
+
+#: ../../source/writting_guidance.rst:335
+msgid "下表为不允许使用的行内标记。仅罗列部分本不支持的格式。"
+msgstr "The table below shows inline markup that is not allowed. Only some unsupported formats are listed."
+
+#: ../../source/writting_guidance.rst:337
+msgid "对于 Markdown 格式，使用 HTML 标签可以渲染相应的效果。"
+msgstr "For Markdown, using HTML tags can render the corresponding effect."
+
+#: ../../source/writting_guidance.rst:339
+msgid "对于 reStructuredText 格式， **即使使用 HTML 标签，也无法渲染相应的效果。**"
+msgstr "For reStructuredText, **even using HTML tags will not render the corresponding effect.**"
+
+#: ../../source/writting_guidance.rst:342
+msgid "不支持的标记"
+msgstr "Unsupported Markup"
+
+#: ../../source/writting_guidance.rst:348
+msgid "下划线"
+msgstr "Underline"
+
+#: ../../source/writting_guidance.rst:349
+#: ../../source/writting_guidance.rst:352
+#: ../../source/writting_guidance.rst:355
+msgid "不支持"
+msgstr "Not supported"
+
+#: ../../source/writting_guidance.rst:350
+msgid "``<u>Text</u>``"
+msgstr "``<u>Text</u>``"
+
+#: ../../source/writting_guidance.rst:351
+msgid "删除线"
+msgstr "Strikethrough"
+
+#: ../../source/writting_guidance.rst:353
+msgid "``<del>Text</del>``"
+msgstr "``<del>Text</del>``"
+
+#: ../../source/writting_guidance.rst:354
+msgid "文字颜色"
+msgstr "Text color"
+
+#: ../../source/writting_guidance.rst:356
+msgid "``<span style=\\"color: red;\\">Text</span>``"
+msgstr ""
+
+#: ../../source/writting_guidance.rst:359
+msgid "醒目块（警告块）"
+msgstr "Admonitions (Warning Blocks)"
+
+#: ../../source/writting_guidance.rst:363
+msgid "reStructuredText 提供了一些类型，如"
+msgstr "reStructuredText provides several types, such as"
+
+#: ../../source/writting_guidance.rst:365
+msgid "attention"
+msgstr "attention"
+
+#: ../../source/writting_guidance.rst:366
+msgid "caution"
+msgstr "caution"
+
+#: ../../source/writting_guidance.rst:367
+msgid "danger"
+msgstr "danger"
+
+#: ../../source/writting_guidance.rst:368
+msgid "error"
+msgstr "error"
+
+#: ../../source/writting_guidance.rst:369
+msgid "hint"
+msgstr "hint"
+
+#: ../../source/writting_guidance.rst:370
+msgid "important"
+msgstr "important"
+
+#: ../../source/writting_guidance.rst:371
+msgid "note"
+msgstr "note"
+
+#: ../../source/writting_guidance.rst:372
+msgid "tip"
+msgstr "tip"
+
+#: ../../source/writting_guidance.rst:373
+msgid "warning"
+msgstr "warning"
+
+#: ../../source/writting_guidance.rst:383
+msgid "Markdown 本身没有警告的功能，因此为了更好地在 Read the docs 页面中渲染，请使用如下示例格式："
+msgstr "Markdown itself has no warning functionality, so to render properly on Read the Docs, use the following format:"
+
+#: ../../source/writting_guidance.rst:391
+msgid "其中的 ``warning`` 可以替换为其它 reStructuredText 支持的警告类型。"
+msgstr "``warning`` can be replaced with any other reStructuredText admonition type."
+
+#: ../../source/writting_guidance.rst:396
+msgid "DO NOT WRITE MEANINGLESS WARNING!!!"
+msgstr "DO NOT WRITE MEANINGLESS WARNING!!!"
+
+#: ../../source/writting_guidance.rst:400
+msgid "代码块"
+msgstr "Code Blocks"
+
+#: ../../source/writting_guidance.rst:402
+msgid "可指定编程语言以支持语法高亮的作用，同时也便于开发者复制代码以调试程序。"
+msgstr "You can specify the programming language for syntax highlighting, making it easier for developers to copy code for debugging."
+
+#: ../../source/writting_guidance.rst:437
+msgid "超链接"
+msgstr "Hyperlinks"
+
+#: ../../source/writting_guidance.rst:441
+msgid "引用超链接时，请遵循以下规则："
+msgstr "When referencing hyperlinks, follow these rules:"
+
+#: ../../source/writting_guidance.rst:443
+msgid "不随意引用非法链接或来历不明的链接；"
+msgstr "Do not reference illegal or suspicious links;"
+
+#: ../../source/writting_guidance.rst:444
+msgid "不引用与本文或本节毫无关系的链接；"
+msgstr "Do not reference links unrelated to the document or section;"
+
+#: ../../source/writting_guidance.rst:445
+msgid "不引用不安全的链接以及执行潜藏的恶意脚本。"
+msgstr "Do not reference insecure links or execute potentially malicious scripts."
+
+#: ../../source/writting_guidance.rst:449
+msgid "reStructuredText 里的超链接支持引用外部 URL 链接、本站点里的任意文档、本章节里的任意位置。"
+msgstr "reStructuredText hyperlinks support external URLs, any document in this site, and any position in this section."
+
+#: ../../source/writting_guidance.rst:451
+msgid "外部链接："
+msgstr "External links:"
+
+#: ../../source/writting_guidance.rst:453
+msgid "可直接写入 URL 以作为链接。"
+msgstr "You can directly write a URL as a link."
+
+#: ../../source/writting_guidance.rst:454
+msgid "若要使用自定义文本（alter）来替代外部链接，使用 ```alter text <URL>`_``。注意结尾的 ``_`` 不要漏！"
+msgstr "To use custom text (alter) instead of the URL, use ```alter text <URL>`_``. Don't forget the trailing ``_``!"
+
+#: ../../source/writting_guidance.rst:456
+msgid "内部链接："
+msgstr "Internal links:"
+
+#: ../../source/writting_guidance.rst:458
+msgid "基本的结构为：``:<doc | ref>:`<...>```"
+msgstr "The basic structure is: ``:<doc | ref>:`<...>```"
+
+#: ../../source/writting_guidance.rst:459
+msgid "引用其它文档，使用 ``:doc:`` 标记；引用任意文档里某个章节的位置，使用 ``:ref:`` 标记。"
+msgstr "Use ``:doc:`` to reference other documents; use ``:ref:`` to reference a section position in any document."
+
+#: ../../source/writting_guidance.rst:460
+#: ../../source/writting_guidance.rst:516
+msgid "定义内部标签"
+msgstr "Defining Internal Labels"
+
+#: ../../source/writting_guidance.rst:461
+#: ../../source/writting_guidance.rst:517
+msgid "在任意文档里的某一章节的任意位置插入一行内容，其中的 ``<LABEL>`` 可替换为任何名字。具体写法如下："
+msgstr "Insert a line at any position in any document section. ``<LABEL>`` can be any name. The syntax is:"
+
+#: ../../source/writting_guidance.rst:462
+msgid "``.. _<LABEL>:``"
+msgstr "``.. _<LABEL>:``"
+
+#: ../../source/writting_guidance.rst:495
+msgid "使用 ``:ref:`` 标记引用时， **请确保整个文档里已经定义了标签名以跳转相应的位置。**"
+msgstr "When using ``:ref:`` to reference, **make sure the label name is already defined somewhere in the document.**"
+
+#: ../../source/writting_guidance.rst:497
+msgid "在上述的例子里，若点击了指定标签名为 ``hyperlink`` 的超链接，将会跳转到 ``引用外部链接`` 的子标题。"
+msgstr "In the example above, clicking the hyperlink with label ``hyperlink`` will jump to the ``External links`` subsection."
+
+#: ../../source/writting_guidance.rst:499
+msgid "其中，示例中的标签名 ``hyperlink`` 可以更改为其它任何名字。"
+msgstr "The label name ``hyperlink`` in the example can be changed to any other name."
+
+#: ../../source/writting_guidance.rst:505
+msgid "Markdown 同样也支持 reStructuredText 格式的特性，但在写法上与标准的 Markdown 存在差异。以下是总结："
+msgstr "Markdown also supports reStructuredText features, but the syntax differs from standard Markdown. Summary below:"
+
+#: ../../source/writting_guidance.rst:507
+msgid "外部链接"
+msgstr "External links"
+
+#: ../../source/writting_guidance.rst:509
+msgid "在本站点下同样支持直接插入 URL 作为链接， **但其它使用同样模板的站点不一定支持！**"
+msgstr "This site supports directly inserting URLs as links, **but other sites using the same template may not!**"
+
+#: ../../source/writting_guidance.rst:510
+msgid "可直接使用标准的 Markdown 格式 ``[alter text](<URL>)`` 来表示外部链接。"
+msgstr "You can use the standard Markdown format ``[alter text](<URL>)`` for external links."
+
+#: ../../source/writting_guidance.rst:512
+msgid "内部链接"
+msgstr "Internal links"
+
+#: ../../source/writting_guidance.rst:514
+msgid "基本的结构为：``{<doc | ref}`<...>```"
+msgstr "The basic structure is: ``{<doc | ref}`<...>```"
+
+#: ../../source/writting_guidance.rst:515
+msgid "引用其它文档，使用 ``{doc}`` 标记；引用任意文档里某个章节的位置，使用 ``{ref}`` 标记。"
+msgstr "Use ``{doc}`` to reference other documents; use ``{ref}`` to reference a section position."
+
+#: ../../source/writting_guidance.rst:518
+msgid "``(<LABEL>)=``"
+msgstr "``(<LABEL>)=``"
+
+#: ../../source/writting_guidance.rst:548
+msgid "引用外部链接"
+msgstr "External link reference"
+
+#: ../../source/writting_guidance.rst:550
+msgid "https://example.com"
+msgstr "https://example.com"
+
+#: ../../source/writting_guidance.rst:552
+msgid "`example <https://example.com>`_"
+msgstr "`example <https://example.com>`_"
+
+#: ../../source/writting_guidance.rst:555
+msgid "引用本文档"
+msgstr "Reference this document"
+
+#: ../../source/writting_guidance.rst:557
+msgid ":doc:`index`"
+msgstr ":doc:`index`"
+
+#: ../../source/writting_guidance.rst:559
+msgid ":doc:`回到首页 <index>`"
+msgstr ":doc:`Back to home <index>`"
+
+#: ../../source/writting_guidance.rst:564
+msgid "引用章节内容"
+msgstr "Section reference"
+
+#: ../../source/writting_guidance.rst:566
+msgid ":ref:`hyperlink`"
+msgstr ":ref:`hyperlink`"
+
+#: ../../source/writting_guidance.rst:568
+msgid ":ref:`点击将跳转到【引用章节内容】一节 <reference>`"
+msgstr ":ref:`Click to jump to the [Section reference] section <reference>`"
+
+#: ../../source/writting_guidance.rst:571
+msgid "图片"
+msgstr "Images"
+
+#: ../../source/writting_guidance.rst:575
+msgid "在引用图片链接时，请遵循与 :ref:`超链接 <writtingGuidance_Hyperlink>` 同等的规则。"
+msgstr "When referencing image links, follow the same rules as for :ref:`hyperlinks <writtingGuidance_Hyperlink>`."
+
+#: ../../source/writting_guidance.rst:600
+msgid "600x400 image"
+msgstr "600x400 image"
+
+#: ../../source/writting_guidance.rst:608
+msgid "参考引用"
+msgstr "References"
+
+#: ../../source/writting_guidance.rst:610
+msgid "`Learn ReStructedText <https://learn-rst.readthedocs.io/>`_"
+msgstr "`Learn ReStructuredText <https://learn-rst.readthedocs.io/>`_"
+
+#: ../../source/writting_guidance.rst:611
+msgid "`ReStructedText Tutorial <https://rst-tutorial.readthedocs.io/>`_"
+msgstr "`ReStructuredText Tutorial <https://rst-tutorial.readthedocs.io/>`_"

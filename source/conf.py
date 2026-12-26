@@ -20,6 +20,9 @@ exclude_patterns = []
 
 locale_dirs = ["locale/"]
 gettext_compact = False
+
+# 多语言支持：通过命令行 -D language='en' 切换
+# 默认中文，构建英文版本时用: sphinx-build -b html source build -D language='en'
 language = 'zh_CN'
 
 html_show_sourcelink = False

@@ -1,0 +1,630 @@
+# English translation for Tiny.cpp.
+# Copyright (C) 2026 CatIsNotFound
+# This file is distributed under the same license as the Tiny.cpp package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tiny.cpp \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 16:23+0800\n"
+"PO-Revision-Date: 2026-12-26 16:30+0800\n"
+"Last-Translator: TRAE <noreply@trae.ai>\n"
+"Language-Team: English <en@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../../source/md/quickstart/1_installation.md:1
+msgid "快速安装"
+msgstr "Quick Installation"
+
+#: ../../source/md/quickstart/1_installation.md:3
+msgid "在这一节中，你将可以了解到 Tiny.cpp 的安装方法以及如何编译并安装库。"
+msgstr "In this section, you will learn about the installation methods of Tiny.cpp and how to compile and install the library."
+
+#: ../../source/md/quickstart/1_installation.md:5
+msgid "安装要求"
+msgstr "Installation Requirements"
+
+#: ../../source/md/quickstart/1_installation.md:7
+msgid "请确保你已经安装了相关的开发套件，检查编译器是否为 64 位。"
+msgstr "Please ensure you have installed the required development kits, and check if the compiler is 64-bit."
+
+#: ../../source/md/quickstart/1_installation.md:9
+msgid "下表为编译器兼容性支持，以作为参考："
+msgstr "The following table lists compiler compatibility support, reference it for your reference."
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "编译器"
+msgstr "Compiler"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "最低版本"
+msgstr "Minimum Version"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "支持状态"
+msgstr "Support Status"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "GCC"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "7.0"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "完全支持"
+msgstr "Fully supported"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "Clang"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "5.0"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "MSVC"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "2017"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "MinGW-w64"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "12.0"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:18
+msgid "下载预编译库"
+msgstr "Download Pre-built Libraries"
+
+#: ../../source/md/quickstart/1_installation.md:20
+msgid "目前支持如下链接，请点击如下任一图标即可跳转至 Release 最新页面。"
+msgstr "The following links are currently supported. Click any badge to jump to the latest Release page."
+
+#: ../../source/md/quickstart/1_installation.md:22
+msgid "[![Github](https://img.shields.io/badge/Github-black.svg?logo=github)](https://github.com/CatIsNotFound/Tiny.cpp/releases/latest) [![Codeberg](https://img.shields.io/badge/Codeberg-blue.svg?logo=codeberg&logoColor=white)](https://codeberg.org/CatIsNotFound/Tiny.cpp/releases/latest) [![Gitee](https://img.shields.io/badge/Gitee-red.svg?logo=gitee)](https://Gitee.com/CatIsNotFound/Tiny.cpp/releases/latest)"
+msgstr "[![Github](https://img.shields.io/badge/Github-black.svg?logo=github)](https://github.com/CatIsNotFound/Tiny.cpp/releases/latest) [![Codeberg](https://img.shields.io/badge/Codeberg-blue.svg?logo=codeberg&logoColor=white)](https://codeberg.org/CatIsNotFound/Tiny.cpp/releases/latest) [![Gitee](https://img.shields.io/badge/Gitee-red.svg?logo=gitee)](https://Gitee.com/CatIsNotFound/Tiny.cpp/releases/latest)"
+
+#: ../../source/md/quickstart/1_installation.md:22
+#: ../../source/md/quickstart/1_installation.md:74
+msgid "Github"
+msgstr "Github"
+
+#: ../../source/md/quickstart/1_installation.md:22
+#: ../../source/md/quickstart/1_installation.md:74
+msgid "Codeberg"
+msgstr "Codeberg"
+
+#: ../../source/md/quickstart/1_installation.md:22
+#: ../../source/md/quickstart/1_installation.md:74
+msgid "Gitee"
+msgstr "Gitee"
+
+#: ../../source/md/quickstart/1_installation.md:26
+msgid "**关于下载压缩包**"
+msgstr "**About the downloaded archives**"
+
+#: ../../source/md/quickstart/1_installation.md:28
+msgid "所有提供的二进制包均使用 CMake 进行配置编译。请根据当前的操作系统环境安装对应的压缩包即可，以下是各个包的描述："
+msgstr "All provided binary packages are configured and built using CMake. Install the archive matching your current OS. Below is a description of each package:"
+
+#: ../../source/md/quickstart/1_installation.md:30
+msgid "p.s: 其中的 `0.x.x` 为版本号"
+msgstr "p.s: `0.x.x` is the version number"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "包名"
+msgstr "Package Name"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "操作系统"
+msgstr "OS"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "硬件架构"
+msgstr "Architecture"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "使用的编译器"
+msgstr "Compiler Used"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "`Tiny_cpp_v0.x.x_MSVC_windows_x86_64.zip`"
+msgstr "`Tiny_cpp_v0.x.x_MSVC_windows_x86_64.zip`"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "Windows"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "x86_64, AMD64"
+msgstr "x86_64, AMD64"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "MSVC 编译器（用于 Microsoft Visual Studio 项目中）"
+msgstr "MSVC compiler (for use in Microsoft Visual Studio projects)"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "`Tiny_cpp_v0.x.x_MSVC_windows_arm64.zip`"
+msgstr "`Tiny_cpp_v0.x.x_MSVC_windows_arm64.zip`"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "ARM64"
+msgstr "ARM64"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "`Tiny_cpp_v0.x.x_ucrt64_windows_x86_64.zip`"
+msgstr "`Tiny_cpp_v0.x.x_ucrt64_windows_x86_64.zip`"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "MinGW-w64（GCC）编译器"
+msgstr "MinGW-w64 (GCC) compiler"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "`Tiny_cpp_v0.x.x_clangarm64_windows_arm64.zip`"
+msgstr "`Tiny_cpp_v0.x.x_clangarm64_windows_arm64.zip`"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "MinGW-w64（Clang）编译器"
+msgstr "MinGW-w64 (Clang) compiler"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "`Tiny_cpp_v.0.x.x_linux_x86_64.tar.gz`"
+msgstr "`Tiny_cpp_v.0.x.x_linux_x86_64.tar.gz`"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "Linux"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "GCC 编译器"
+msgstr "GCC compiler"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "`Tiny_cpp_v.0.x.x_linux_arm64.tar.gz`"
+msgstr "`Tiny_cpp_v.0.x.x_linux_arm64.tar.gz`"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "`Tiny_cpp_v.0.x.x_macos_x86_64.tar.gz`"
+msgstr "`Tiny_cpp_v.0.x.x_macos_x86_64.tar.gz`"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "macOS"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "Intel (x86_64)"
+msgstr "Intel (x86_64)"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "Clang（Apple Clang）编译器"
+msgstr "Clang (Apple Clang) compiler"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "`Tiny_cpp_v.0.x.x_macos_arm64.tar.gz`"
+msgstr "`Tiny_cpp_v.0.x.x_macos_arm64.tar.gz`"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "ARM64（Apple silicon）"
+msgstr "ARM64 (Apple silicon)"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "`Tiny_cpp_v.0.x.x_freebsd_x86_64.tar.gz`"
+msgstr "`Tiny_cpp_v.0.x.x_freebsd_x86_64.tar.gz`"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "FreeBSD"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "Clang 编译器"
+msgstr "Clang compiler"
+
+#: ../../source/md/quickstart/1_installation.md:0
+msgid "`Tiny_cpp_v.0.x.x_freebsd_arm64.tar.gz`"
+msgstr "`Tiny_cpp_v.0.x.x_freebsd_arm64.tar.gz`"
+
+#: ../../source/md/quickstart/1_installation.md:46
+msgid "从 0.3.2 版本开始，在 Windows mingw-w64 开发套件下，基于 MSVCRT 运行时库（过时的运行库）已更换为 UCRT64 运行时库以适应现代 C 语言通用标准。"
+msgstr "Since version 0.3.2, the Windows MinGW-w64 toolchain has switched from the MSVCRT runtime (outdated) to the UCRT64 runtime to align with modern C standards."
+
+#: ../../source/md/quickstart/1_installation.md:48
+msgid "为了确保 Tiny.cpp 库在 Windows 下正常运行，请检查当前 MinGW-w64 的开发套件版本是否为 12.0.0 及以上。"
+msgstr "To ensure Tiny.cpp works correctly on Windows, verify that your MinGW-w64 toolchain version is 12.0.0 or above."
+
+#: ../../source/md/quickstart/1_installation.md:50
+msgid "了解更多，请参阅如下文档："
+msgstr "To learn more, see the following documents:"
+
+#: ../../source/md/quickstart/1_installation.md:51
+msgid "[MinGW-w64 UCRT 与 MSVCRT 对比 - MinGW-w64 文档说明](https://github.com/mingw-w64/mingw-w64/blob/master/mingw-w64-doc/howto-build/ucrt-vs-msvcrt.txt)。"
+msgstr "[MinGW-w64 UCRT vs MSVCRT - MinGW-w64 documentation](https://github.com/mingw-w64/mingw-w64/blob/master/mingw-w64-doc/howto-build/ucrt-vs-msvcrt.txt)."
+
+#: ../../source/md/quickstart/1_installation.md:52
+msgid "[将代码升级到通用 CRT - Microsoft Learn](https://learn.microsoft.com/en-us/cpp/porting/upgrade-your-code-to-the-universal-crt?view=msvc-180)。"
+msgstr "[Upgrade your code to the Universal CRT - Microsoft Learn](https://learn.microsoft.com/en-us/cpp/porting/upgrade-your-code-to-the-universal-crt?view=msvc-180)."
+
+#: ../../source/md/quickstart/1_installation.md:55
+msgid "没找到想要的二进制包或使用 XMake 管理项目？请通过下载本项目源代码以编译安装。"
+msgstr "Can't find the binary package you need, or use XMake to manage projects? Download the project source code and build it yourself."
+
+#: ../../source/md/quickstart/1_installation.md:58
+msgid "编译并安装"
+msgstr "Build and Install"
+
+#: ../../source/md/quickstart/1_installation.md:63
+msgid "请确保优先安装了以下软件："
+msgstr "Please ensure you have installed the following software first:"
+
+#: ../../source/md/quickstart/1_installation.md:65
+msgid "[CMake](https://cmake.org/) (跨平台构建工具)"
+msgstr "[CMake](https://cmake.org/) (cross-platform build tool)"
+
+#: ../../source/md/quickstart/1_installation.md:66
+msgid "[XMake](https://xmake.io/) (可选，与 CMake 类似)"
+msgstr "[XMake](https://xmake.io/) (optional, similar to CMake)"
+
+#: ../../source/md/quickstart/1_installation.md:67
+msgid "[Git](https://git-scm.com/) (版本控制系统)"
+msgstr "[Git](https://git-scm.com/) (version control system)"
+
+#: ../../source/md/quickstart/1_installation.md:68
+msgid "开发工具（根据不同的操作系统安装对应的开发工具）"
+msgstr "Development tools (install the matching toolchain for your OS)"
+
+#: ../../source/md/quickstart/1_installation.md:72
+msgid "你可通过如下渠道以克隆本项目。"
+msgstr "You can clone this project through the following channels."
+
+#: ../../source/md/quickstart/1_installation.md:74
+msgid "[![Github](https://img.shields.io/badge/Github-black.svg?logo=github)](https://github.com/CatIsNotFound/Tiny.cpp) [![Codeberg](https://img.shields.io/badge/Codeberg-blue.svg?logo=codeberg&logoColor=white)](https://codeberg.org/CatIsNotFound/Tiny.cpp) [![Gitee](https://img.shields.io/badge/Gitee-red.svg?logo=gitee)](https://gitee.com/CatIsNotFound/Tiny.cpp) [![Gitea](https://img.shields.io/badge/Gitea-green.svg?logo=gitea&logoColor=white)](https://gitea.com/CatIsNotFound/Tiny.cpp)"
+msgstr "[![Github](https://img.shields.io/badge/Github-black.svg?logo=github)](https://github.com/CatIsNotFound/Tiny.cpp) [![Codeberg](https://img.shields.io/badge/Codeberg-blue.svg?logo=codeberg&logoColor=white)](https://codeberg.org/CatIsNotFound/Tiny.cpp) [![Gitee](https://img.shields.io/badge/Gitee-red.svg?logo=gitee)](https://gitee.com/CatIsNotFound/Tiny.cpp) [![Gitea](https://img.shields.io/badge/Gitea-green.svg?logo=gitea&logoColor=white)](https://gitea.com/CatIsNotFound/Tiny.cpp)"
+
+#: ../../source/md/quickstart/1_installation.md:74
+msgid "Gitea"
+msgstr "Gitea"
+
+#: ../../source/md/quickstart/1_installation.md:82
+msgid "如果想使用最新（非稳定）版本，请克隆本库时指定 `beta` 分支。命令大致如下："
+msgstr "If you want the latest (unstable) version, specify the `beta` branch when cloning. The command looks like:"
+
+#: ../../source/md/quickstart/1_installation.md:91
+msgid "编译库"
+msgstr "Build the Library"
+
+#: ../../source/md/quickstart/1_installation.md:93
+msgid "Tiny.cpp 库支持使用 CMake 和 XMake 构建项目。具体如下："
+msgstr "Tiny.cpp supports both CMake and XMake for building. Details below:"
+
+#: ../../source/md/quickstart/1_installation.md:95
+msgid "配置项目"
+msgstr "Configure the Project"
+
+#: ../../source/md/quickstart/1_installation.md:97
+msgid "Tiny.cpp 支持如下特定配置选项，具体如下："
+msgstr "Tiny.cpp supports the following configuration options:"
+
+#: ../../source/md/quickstart/1_installation.md:99
+msgid "构建选项"
+msgstr "Build Options"
+
+#: ../../source/md/quickstart/1_installation.md:80
+#: ../../source/md/quickstart/1_installation.md:115
+#: ../../source/md/quickstart/1_installation.md:125
+msgid "选项"
+msgstr "Option"
+
+#: ../../source/md/quickstart/1_installation.md:80
+#: ../../source/md/quickstart/1_installation.md:115
+#: ../../source/md/quickstart/1_installation.md:125
+msgid "CMake"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:80
+#: ../../source/md/quickstart/1_installation.md:115
+#: ../../source/md/quickstart/1_installation.md:125
+msgid "XMake"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:80
+#: ../../source/md/quickstart/1_installation.md:115
+#: ../../source/md/quickstart/1_installation.md:125
+msgid "默认值"
+msgstr "Default"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "备注"
+msgstr "Notes"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "构建本地文档"
+msgstr "Build local documentation"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`TINY_DOCS`"
+msgstr "`TINY_DOCS`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`include_docs`"
+msgstr "`include_docs`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "ON"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "构建测试模块"
+msgstr "Build test module"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`TINY_BUILD_TEST`"
+msgstr "`TINY_BUILD_TEST`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`build_test`"
+msgstr "`build_test`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "构建示例模块"
+msgstr "Build demo module"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`TINY_BUILD_DEMO`"
+msgstr "`TINY_BUILD_DEMO`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`build_demo`"
+msgstr "`build_demo`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "构建全部模块"
+msgstr "Build all modules"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`TINY_BUILD_ALL`"
+msgstr "`TINY_BUILD_ALL`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`build_all`"
+msgstr "`build_all`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "从 `v0.4.0` 版本开始支持"
+msgstr "Supported since `v0.4.0`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "构建 DateTime 模块"
+msgstr "Build DateTime module"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`TINY_BUILD_DT`"
+msgstr "`TINY_BUILD_DT`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`build_dt`"
+msgstr "`build_dt`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+#: ../../source/md/quickstart/1_installation.md:115
+#: ../../source/md/quickstart/1_installation.md:125
+msgid "OFF"
+msgstr "OFF"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "构建 Events 模块"
+msgstr "Build Events module"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`TINY_BUILD_EV`"
+msgstr "`TINY_BUILD_EV`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`build_ev`"
+msgstr "`build_ev`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "构建 Net 模块"
+msgstr "Build Net module"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`TINY_BUILD_NET`"
+msgstr "`TINY_BUILD_NET`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`build_net`"
+msgstr "`build_net`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "构建 OS 模块"
+msgstr "Build OS module"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`TINY_BUILD_OS`"
+msgstr "`TINY_BUILD_OS`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`build_os`"
+msgstr "`build_os`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "构建 ini 配置文件模块"
+msgstr "Build IniParser module"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`TINY_BUILD_INI`"
+msgstr "`TINY_BUILD_INI`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`build_ini`"
+msgstr "`build_ini`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "构建命令解析器模块"
+msgstr "Build CommandParser module"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`TINY_BUILD_CMD`"
+msgstr "`TINY_BUILD_CMD`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`build_cmd`"
+msgstr "`build_cmd`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "构建 TUI 模块"
+msgstr "Build TUI module"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`TINY_BUILD_TUI`"
+msgstr "`TINY_BUILD_TUI`"
+
+#: ../../source/md/quickstart/1_installation.md:80
+msgid "`build_tui`"
+msgstr "`build_tui`"
+
+#: ../../source/md/quickstart/1_installation.md:116
+msgid "当启用了 `TINY_BUILD_ALL` 或 `build_all` 选项时，将构建所有模块（除测试模块与示例模块以外）。"
+msgstr "When `TINY_BUILD_ALL` or `build_all` is enabled, all modules are built (except the test and demo modules)."
+
+#: ../../source/md/quickstart/1_installation.md:119
+msgid "测试模块"
+msgstr "Test Module"
+
+#: ../../source/md/quickstart/1_installation.md:115
+msgid "GTest 导入（仅当构建测试模块时有效）"
+msgstr "GTest import (only effective when building the test module)"
+
+#: ../../source/md/quickstart/1_installation.md:115
+msgid "`TINY_GTEST_SRC`"
+msgstr "`TINY_GTEST_SRC`"
+
+#: ../../source/md/quickstart/1_installation.md:115
+msgid "/"
+msgstr ""
+
+#: ../../source/md/quickstart/1_installation.md:126
+msgid "使用 CMake 配置项目，若 `TINY_GTEST_SRC` 选项为 `ON`，将自动在本地系统中搜索 Google test 库；否则将自动通过 CMake 下载 GTest 库。"
+msgstr "When configuring with CMake, if `TINY_GTEST_SRC` is `ON`, CMake will search the local system for GoogleTest; otherwise it will download GTest automatically."
+
+#: ../../source/md/quickstart/1_installation.md:129
+msgid "其它选项"
+msgstr "Other Options"
+
+#: ../../source/md/quickstart/1_installation.md:125
+msgid "导入 GPM 库（仅限 Linux 系统）"
+msgstr "Import GPM library (Linux only)"
+
+#: ../../source/md/quickstart/1_installation.md:125
+msgid "`TINY_USE_GPM`"
+msgstr "`TINY_USE_GPM`"
+
+#: ../../source/md/quickstart/1_installation.md:125
+msgid "`use_gpm`"
+msgstr "`use_gpm`"
+
+#: ../../source/md/quickstart/1_installation.md:136
+msgid "`TINY_USE_GPM` 选项仅在启用构建 TUI 模块时有效。"
+msgstr "The `TINY_USE_GPM` option is only effective when the TUI module build is enabled."
+
+#: ../../source/md/quickstart/1_installation.md:139
+msgid "编译与安装"
+msgstr "Compile and Install"
+
+#: ../../source/md/quickstart/1_installation.md:142
+msgid "在执行命令前，请记得修改以下内容："
+msgstr "Before running the commands, remember to modify the following:"
+
+#: ../../source/md/quickstart/1_installation.md:144
+msgid "`/path/to/Tiny.cpp` 改为实际所在的目录"
+msgstr "Replace `/path/to/Tiny.cpp` with the actual directory"
+
+#: ../../source/md/quickstart/1_installation.md:145
+msgid "`/path/to/install` 改为自定义安装目录"
+msgstr "Replace `/path/to/install` with your custom install directory"
+
+#: ../../source/md/quickstart/1_installation.md:147
+msgid "执行命令后，将在 `/path/to/install` 目录下得到编译后的二进制库。"
+msgstr "After running the commands, the compiled binary libraries will be placed under `/path/to/install`."
+
+#: ../../source/md/quickstart/1_installation.md:150
+#: ../../source/md/quickstart/1_installation.md:173
+#: ../../source/md/quickstart/1_installation.md:251
+msgid "**CMake**"
+msgstr "**CMake**"
+
+#: ../../source/md/quickstart/1_installation.md:160
+#: ../../source/md/quickstart/1_installation.md:207
+#: ../../source/md/quickstart/1_installation.md:261
+msgid "**XMake**"
+msgstr "**XMake**"
+
+#: ../../source/md/quickstart/1_installation.md:169
+msgid "构建第一个程序"
+msgstr "Build Your First Program"
+
+#: ../../source/md/quickstart/1_installation.md:171
+msgid "新建项目并导入库"
+msgstr "Create a New Project and Import the Library"
+
+#: ../../source/md/quickstart/1_installation.md:175
+msgid "若使用 CMake 作为主要的项目管理工具，建议直接采用 CMake 的方式导入库。"
+msgstr "If you use CMake as your primary project tool, we recommend importing the library via CMake directly."
+
+#: ../../source/md/quickstart/1_installation.md:178
+msgid "**CMake 下使用 `Tiny` 作为项目库名称，而不是 `Tiny.cpp`！**"
+msgstr "**Under CMake, use `Tiny` as the target name, not `Tiny.cpp`!**"
+
+#: ../../source/md/quickstart/1_installation.md:181
+msgid "新建新的项目（假如项目名为 `HelloWorld`），并在项目里新建 `CMakeLists.txt` 和 `main.cpp` 文件。"
+msgstr "Create a new project (e.g. named `HelloWorld`) and add `CMakeLists.txt` and `main.cpp` files."
+
+#: ../../source/md/quickstart/1_installation.md:183
+msgid "编辑 `CMakeLists.txt` 文件，并添加如下内容："
+msgstr "Edit `CMakeLists.txt` and add the following content:"
+
+#: ../../source/md/quickstart/1_installation.md:186
+msgid "这里的 `/path/to/Tiny.cpp` 替换为实际安装位置；`HelloWorld` 也替换为定义的项目名称。"
+msgstr "Replace `/path/to/Tiny.cpp` with the actual install location; replace `HelloWorld` with your project name."
+
+#: ../../source/md/quickstart/1_installation.md:209
+msgid "XMake 允许将构建好的包作为本地仓库，以便于后续运用于项目中："
+msgstr "XMake allows you to register the built package as a local repository for later use in projects:"
+
+#: ../../source/md/quickstart/1_installation.md:216
+msgid "记得将 `/path/to/install` 替换为实际安装包的绝对路径。"
+msgstr "Remember to replace `/path/to/install` with the absolute path of the installed package."
+
+#: ../../source/md/quickstart/1_installation.md:219
+msgid "新建新的项目（假如项目名为 `HelloWorld`），并在项目里新建 `xmake.lua` 和 `main.cpp` 文件。"
+msgstr "Create a new project (e.g. named `HelloWorld`) and add `xmake.lua` and `main.cpp` files."
+
+#: ../../source/md/quickstart/1_installation.md:221
+msgid "编辑 `xmake.lua` 文件，并添加如下内容："
+msgstr "Edit `xmake.lua` and add the following content:"
+
+#: ../../source/md/quickstart/1_installation.md:234
+msgid "编写与构建测试程序"
+msgstr "Write and Build the Test Program"
+
+#: ../../source/md/quickstart/1_installation.md:236
+msgid "编辑 `main.cpp` 文件："
+msgstr "Edit `main.cpp`:"
+
+#: ../../source/md/quickstart/1_installation.md:249
+msgid "编译程序并运行"
+msgstr "Compile and Run the Program"
+
+#: ../../source/md/quickstart/1_installation.md:269
+msgid "执行上述指令后，将在终端中输出如下内容："
+msgstr "After running the above commands, the terminal will output the following:"

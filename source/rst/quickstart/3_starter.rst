@@ -85,9 +85,9 @@ Tiny.cpp 内部通过预处理宏自动判断当前操作系统：
 
 .. code-block:: cpp
 
-    #include "Tiny.hpp"                        // 聚合全部模块
-    #include "OS/File.hpp"                     // 仅引入 OS 模块
-    #include "TUI/Terminal.hpp"                // 仅引入 TUI 模块
+    #include "Tiny.hpp"         
+    #include "OS/File.hpp"      
+    #include "TUI/Terminal.hpp" 
 
 
 
@@ -120,25 +120,25 @@ OS - 文件与路径
     int main() {
         using namespace Tiny;
 
-        // 构造一个 Path 对象
+        // Construct a Path object
         OS::Path path("README.md");
 
-        // 查看文件是否存在、类型、大小
+        // Check if the file exists, its type and size
         if (path.isValid()) {
             auto size = path.fileSize();
             TUI::Terminal::printFormat(
-                "文件 [{}] 大小为 {} 字节\r\n",
+                "{}: {}\r\n",
                 path.shortFileName(), size
             );
         }
 
-        // 读取整个文件内容
+        // Read the entire file content
         OS::File file(path, OS::ReadOnly);
         if (file.isOpen()) {
             std::string content = file.readAllText();
             TUI::Terminal::print(content);
         }
-        // File 析构时自动关闭文件句柄
+        // File's destructor automatically closes the handle
         return 0;
     }
 
@@ -146,16 +146,16 @@ OS - 文件与路径
 
 .. code-block:: cpp
 
-    // 路径拼接（返回新 Path 对象）
+    // Path concatenation (returns a new Path object)
     OS::Path p = OS::Path("/home/user") / "documents" / "report.md";
 
-    // 列出目录下所有条目（第一层）
+    // List all entries in the directory (first level)
     auto items = OS::FileSystem::listPath("/home/user");
     for (const auto& item : items) {
         if (item.isDirectory()) {
-            TUI::Terminal::printFormat("[DIR ] {}\r\n", item.shortFileName());
+            TUI::Terminal::printFormat("[{:^7s}] {}\r\n", "DIR", item.shortFileName());
         } else {
-            TUI::Terminal::printFormat("[FILE] {}\r\n", item.shortFileName());
+            TUI::Terminal::printFormat("[{:^7s}] {}\r\n", "FILE", item.shortFileName());
         }
     }
 
@@ -177,20 +177,20 @@ DateTime - 时间戳与格式化
     int main() {
         using namespace Tiny;
 
-        // 取当前时间
-        DT::DateTime now = DT::DateTime::now();
+        // Get current time
+        auto now = DT::DateTime::now();
 
-        // 格式化为字符串（自定义格式）
-        TUI::Terminal::printFormat("当前时间: {}\r\n", now.formatString("%Y-%m-%d %H:%M:%S"));
+        // Format to string (custom format)
+        TUI::Terminal::printFormat("Now: {}\r\n", now.formatString("%Y-%m-%d %H:%M:%S"));
 
-        // 取毫秒级时间戳
+        // Get millisecond timestamp
         int64_t ts = DT::currentTimestamps();
-        TUI::Terminal::printFormat("时间戳: {}\r\n", ts);
+        TUI::Terminal::printFormat("Timestamps: {}\r\n", ts);
 
-        // 时间戳相减（返回毫秒差值）
+        // Subtract timestamps (returns millisecond difference)
         auto later = DT::DateTime::now();
-        auto diff  = later - now;   // Duration = int64_t 毫秒
-        TUI::Terminal::printFormat("执行耗时: {} ms\r\n", diff);
+        auto diff  = later - now;   // Duration = int64_t milliseconds
+        TUI::Terminal::printFormat("Running times: {} ms\r\n", diff);
 
         return 0;
     }
@@ -213,31 +213,31 @@ TUI - 终端输出
         using namespace Tiny;
         using namespace TUI;
 
-        // 1. 基础输出
+        // 1. Basic output
         Terminal::printLine("Hello, Tiny.cpp!");
-        Terminal::print("你好, ");
-        Terminal::printLine("世界!");
+        Terminal::print("Hello, ");
+        Terminal::printLine("world!");
 
-        // 2. 格式化输出（类似 std::format 风格）
+        // 2. Formatted output (std::format-style)
         int   count  = 42;
         float ratio  = 3.14159f;
         Terminal::printFormat(
-            "数量 = {:>6d}, 比率 = {:.2f}\r\n",
+            "Count = {:>6d}, Ratio = {:.2f}\r\n",
             count, ratio
         );
 
-        // 3. 彩色文字
-        Terminal::setForegroundColor(Color::Green, true);  // 绿色高亮
-        Terminal::printLine("成功 ✓");
-        Terminal::reset();                                  // 恢复默认颜色
+        // 3. Colored text
+        Terminal::setForegroundColor(Color::Green, true);  // Green highlighted
+        Terminal::printLine("Success ✓");
+        Terminal::reset();                                  // Reset to default color
 
         Terminal::setForegroundColor(Color::Red);
-        Terminal::printError("发生错误 ✗\r\n");             // 输出到 stderr
+        Terminal::printError("Error ✗\r\n");             // Output to stderr
         Terminal::reset();
 
-        // 4. 链式输出
-        Terminal::print() << "你好" << ' ' << "Tiny.cpp" << '!' << "\r\n";
-        Terminal::perror() << "这是一条错误信息\r\n";
+        // 4. Chained output
+        Terminal::print() << "Hello" << ' ' << "Tiny.cpp" << '!' << "\r\n";
+        Terminal::perror() << "This is an error message\r\n";
 
         return 0;
     }
@@ -265,7 +265,7 @@ Events - 事件总线
     #include <Tiny/Events/Events.hpp>
     #include <Tiny/TUI/Terminal.hpp>
 
-    // 1. 定义一个事件类型（继承 AbstractEvent）
+    // 1. Define an event type (inherits AbstractEvent)
     struct LogEvent : Tiny::EV::AbstractEvent {
         std::string message;
         LogEvent(std::string msg)
@@ -275,18 +275,18 @@ Events - 事件总线
     int main() {
         using namespace Tiny::EV;
 
-        // 2. 订阅：当 LogEvent 被 publish 时执行回调
+        // 2. Subscribe: callback fires when LogEvent is published
         auto& bus = EventBus::self();
         bus.subscribe<LogEvent>([](const AbstractEvent& ev) {
             const auto& log = static_cast<const LogEvent&>(ev);
             Tiny::TUI::Terminal::printFormat("[LOG] {}\r\n", log.message);
         });
 
-        // 3. 发布事件
-        bus.publish<LogEvent>(new LogEvent("程序启动了!"));
-        bus.publish<LogEvent>(new LogEvent("执行完毕!"));
+        // 3. Publish events
+        bus.publish<LogEvent>(new LogEvent("Program started!"));
+        bus.publish<LogEvent>(new LogEvent("Program finished!"));
 
-        // 4. 轮询事件队列（在主线程中处理）
+        // 4. Poll the event queue (handled in main thread)
         bus.pollEvents();
 
         return 0;
@@ -309,25 +309,25 @@ Net - 网络通信
     int main() {
         using namespace Tiny;
 
-        // 1. 创建一个 TCP Socket
+        // 1. Create a TCP Socket
         Net::Socket sock(Net::SocketType::TCP);
 
-        // 2. 连接到 127.0.0.1:80
+        // 2. Connect to 127.0.0.1:80
         if (!sock.connect("127.0.0.1", 80)) {
             TUI::Terminal::printError(
-                "连接失败: {}\r\n", Net::getSocketErrorName(sock.lastError())
+                "Connection failed: {}\r\n", Net::getSocketErrorName(sock.lastError())
             );
             return 1;
         }
 
-        // 3. 发送 HTTP 请求
+        // 3. Send HTTP request
         std::string request =
             "GET / HTTP/1.1\r\n"
             "Host: 127.0.0.1\r\n"
             "Connection: close\r\n\r\n";
         sock.send(request);
 
-        // 4. 接收响应
+        // 4. Receive response
         Net::NetDatas data;
         int recv_len = 0;
         while (sock.recv(data, 4096, &recv_len)) {
@@ -336,7 +336,7 @@ Net - 网络通信
             );
         }
 
-        // 5. 关闭 Socket（析构时也会自动关闭）
+        // 5. Close Socket (destructor also closes it)
         sock.close();
         return 0;
     }
@@ -359,28 +359,28 @@ CommandParser - 命令行参数解析
     int main(int argc, char** argv) {
         Tiny::CommandParser parser(argc, argv);
 
-        // 定义命令行参数
-        parser.addCommand("host",   "i", "要测试连通性的目标主机",
-                          true, {},  true,  true);   // 必填，带值
-        parser.addCommand("count",  "c", "发送的数据包数量",
-                          true, "4");                // 可选，默认 4
-        parser.addCommand("verbose","v", "显示详细输出"); // 可选开关，无值
-        parser.addLastCommand("help","h?", "显示帮助信息"); // 特殊命令
+        // Define command-line arguments
+        parser.addCommand("host",   "i", "Target host to test connectivity",
+                          true, {},  true,  true);   // Required, takes a value
+        parser.addCommand("count",  "c", "Number of packets to send",
+                          true, "4");                // Optional, defaults to 4
+        parser.addCommand("verbose","v", "Verbose output"); // Optional switch, no value
+        parser.addLastCommand("help","h?", "Show help"); // Special command
 
-        // 解析命令行
+        // Parse command line
         int err_index = 0;
         std::vector<std::string> missing;
         auto err_code = parser.exec(nullptr, &err_index, &missing);
 
         if (err_code != Tiny::CommandParser::NoError) {
             Tiny::TUI::Terminal::printError(
-                "解析失败: {}\r\n",
+                "Parse error: {}\r\n",
                 Tiny::CommandParser::getParseErrorName(err_code)
             );
             return 1;
         }
 
-        // 遍历解析结果
+        // Iterate over parsed results
         std::string host;
         int count = 4;
         bool verbose = false;
@@ -400,10 +400,10 @@ CommandParser - 命令行参数解析
         }
 
         Tiny::TUI::Terminal::printFormat(
-            "正在 ping {}，发送 {} 个包{}...\r\n",
+            "Pinging {} with {} packets...\r\n",
             host, count, verbose ? " (verbose)" : ""
         );
-        // TODO: 在这里实现真正的 ping 逻辑
+        // TODO: implement actual ping logic here
         return 0;
     }
 
@@ -412,16 +412,16 @@ CommandParser - 命令行参数解析
 .. code-block:: text
 
     $ ./mytool --host example.com -c 10 -v
-    正在 ping example.com，发送 10 个包 (verbose)...
+    Pinging example.com with 10 packets (verbose)...
 
     $ ./mytool -h
     Usage: ./mytool [OPTIONS]
 
     OPTIONS:
-        --host,      -i <VAL>      要测试连通性的目标主机
-        --count,     -c <VAL>      发送的数据包数量
-        --verbose,   -v            显示详细输出
-        --help,      -h            显示帮助信息
+        --host,      -i <VAL>      Target host to test connectivity
+        --count,     -c <VAL>      Number of packets to send
+        --verbose,   -v            Verbose output
+        --help,      -h            Show help
 
 
 
@@ -436,10 +436,10 @@ CommandParser - 命令行参数解析
 
 .. code-block:: bash
 
-    # 在 build/ 目录下
+    # Inside the build/ directory
     cmake .. -DTINY_BUILD_DEMO=ON
-    cmake --build . --target Tree       # 构建 Tree 示例
-    cmake --build . --target ping       # 构建 ping 示例
+    cmake --build . --target Tree       # Build the Tree example
+    cmake --build . --target ping       # Build the ping example
 
 构建产物会放在 ``build/bin/demos/`` 目录下。
 
@@ -448,9 +448,9 @@ CommandParser - 命令行参数解析
 .. code-block:: bash
 
     xmake f --build_demo=y
-    xmake                               # 默认会构建所有 target，包括 Demos
-    xmake run Tree                      # 运行 Tree 示例
-    xmake run ping -i example.com -c 4  # 运行 ping 示例并传参
+    xmake                               # Builds all targets by default, including demos
+    xmake run Tree                      # Run the Tree example
+    xmake run ping -i example.com -c 4  # Run the ping example with arguments
 
 
 

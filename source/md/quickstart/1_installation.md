@@ -13,7 +13,7 @@
 | GCC | 7.0 | 完全支持 |
 | Clang | 5.0 | 完全支持 |
 | MSVC | 2017 | 完全支持 |
-| MinGW-w64 | 8.0 | 完全支持 |
+| MinGW-w64 | 12.0 | 完全支持 |
 
 ## 下载预编译库
 
@@ -22,6 +22,7 @@
 [![Github](https://img.shields.io/badge/Github-black.svg?logo=github)](https://github.com/CatIsNotFound/Tiny.cpp/releases/latest)
 [![Codeberg](https://img.shields.io/badge/Codeberg-blue.svg?logo=codeberg&logoColor=white)](https://codeberg.org/CatIsNotFound/Tiny.cpp/releases/latest)
 [![Gitee](https://img.shields.io/badge/Gitee-red.svg?logo=gitee)](https://Gitee.com/CatIsNotFound/Tiny.cpp/releases/latest)
+[![Gitea](https://img.shields.io/badge/Gitea-green.svg?logo=gitea&logoColor=white)](https://gitea.com/CatIsNotFound/Tiny.cpp/releases/latest)
 
 **关于下载压缩包**
 
@@ -33,7 +34,7 @@ p.s: 其中的 `0.x.x` 为版本号
 |-----|----------|---------|-------------|
 |`Tiny_cpp_v0.x.x_MSVC_windows_x86_64.zip`|Windows|x86_64, AMD64| MSVC 编译器（用于 Microsoft Visual Studio 项目中） |
 |`Tiny_cpp_v0.x.x_MSVC_windows_arm64.zip`|Windows|ARM64|MSVC 编译器（用于 Microsoft Visual Studio 项目中）|
-|`Tiny_cpp_v0.x.x_mingw64_windows_x86_64.zip`|Windows|x86_64, AMD64|MinGW-w64（GCC）编译器|
+|`Tiny_cpp_v0.x.x_ucrt64_windows_x86_64.zip`|Windows|x86_64, AMD64|MinGW-w64（GCC）编译器|
 |`Tiny_cpp_v0.x.x_clangarm64_windows_arm64.zip`|Windows|ARM64|MinGW-w64（Clang）编译器|
 |`Tiny_cpp_v.0.x.x_linux_x86_64.tar.gz`|Linux|x86_64, AMD64|GCC 编译器|
 |`Tiny_cpp_v.0.x.x_linux_arm64.tar.gz`|Linux|ARM64|GCC 编译器|
@@ -42,6 +43,15 @@ p.s: 其中的 `0.x.x` 为版本号
 |`Tiny_cpp_v.0.x.x_freebsd_x86_64.tar.gz`|FreeBSD|x86_64, AMD64|Clang 编译器|
 |`Tiny_cpp_v.0.x.x_freebsd_arm64.tar.gz`|FreeBSD|ARM64|Clang 编译器|
 
+:::{warning}
+从 0.3.2 版本开始，在 Windows mingw-w64 开发套件下，基于 MSVCRT 运行时库（过时的运行库）已更换为 UCRT64 运行时库以适应现代 C 语言通用标准。
+
+为了确保 Tiny.cpp 库在 Windows 下正常运行，请检查当前 MinGW-w64 的开发套件版本是否为 12.0.0 及以上。
+
+了解更多，请参阅如下文档：
+- [MinGW-w64 UCRT 与 MSVCRT 对比 - MinGW-w64 文档说明](https://github.com/mingw-w64/mingw-w64/blob/master/mingw-w64-doc/howto-build/ucrt-vs-msvcrt.txt)。
+- [将代码升级到通用 CRT - Microsoft Learn](https://learn.microsoft.com/en-us/cpp/porting/upgrade-your-code-to-the-universal-crt?view=msvc-180)。
+:::
 
 没找到想要的二进制包或使用 XMake 管理项目？请通过下载本项目源代码以编译安装。
 
@@ -53,19 +63,31 @@ p.s: 其中的 `0.x.x` 为版本号
 
 请确保优先安装了以下软件：
  
-- CMake (跨平台构建工具)
-- XMake (可选，与 CMake 类似)
-- Git   (版本控制系统)
-- 开发工具 （根据不同的操作系统安装对应的开发工具）
+- [CMake](https://cmake.org/) (跨平台构建工具)
+- [XMake](https://xmake.io/) (可选，与 CMake 类似)
+- [Git](https://git-scm.com/) (版本控制系统)
+- 开发工具（根据不同的操作系统安装对应的开发工具）
 
 :::
 
-你可通过如下渠道以克隆本项目，本文不过多赘述。
+你可通过如下渠道以克隆本项目。
 
 [![Github](https://img.shields.io/badge/Github-black.svg?logo=github)](https://github.com/CatIsNotFound/Tiny.cpp)
 [![Codeberg](https://img.shields.io/badge/Codeberg-blue.svg?logo=codeberg&logoColor=white)](https://codeberg.org/CatIsNotFound/Tiny.cpp)
 [![Gitee](https://img.shields.io/badge/Gitee-red.svg?logo=gitee)](https://gitee.com/CatIsNotFound/Tiny.cpp)
 [![Gitea](https://img.shields.io/badge/Gitea-green.svg?logo=gitea&logoColor=white)](https://gitea.com/CatIsNotFound/Tiny.cpp)
+
+
+:::{note}
+
+如果想使用最新（非稳定）版本，请克隆本库时指定 `beta` 分支。命令大致如下：
+
+```bash
+git clone https://example.com/CatIsNotFound/Tiny.cpp.git -b beta
+```
+
+:::
+
 
 ### 编译库
 
@@ -75,16 +97,44 @@ Tiny.cpp 库支持使用 CMake 和 XMake 构建项目。具体如下：
 
 Tiny.cpp 支持如下特定配置选项，具体如下：
 
+##### 构建选项
+
+| 选项                         | CMake             | XMake          | 默认值 | 备注 |
+|------------------------------|-------------------|----------------|--------|-----|
+| 构建本地文档                 | `TINY_DOCS`       | `include_docs` | ON     | |
+| 构建测试模块                 | `TINY_BUILD_TEST` | `build_test`   | ON     |  |
+| 构建示例模块                 | `TINY_BUILD_DEMO` | `build_demo`   | ON     |  |
+| 构建全部模块                 | `TINY_BUILD_ALL` | `build_all`    | ON     | 从 `v0.4.0` 版本开始支持 |
+| 构建 DateTime 模块             | `TINY_BUILD_DT` | `build_dt` | OFF     | 从 `v0.4.0` 版本开始支持 |
+| 构建 Events 模块             | `TINY_BUILD_EV` | `build_ev` | OFF     | 从 `v0.4.0` 版本开始支持 |
+| 构建 Net 模块             | `TINY_BUILD_NET` | `build_net` | OFF     | 从 `v0.4.0` 版本开始支持 |
+| 构建 OS 模块                 | `TINY_BUILD_OS`   | `build_os`     | OFF     | 从 `v0.4.0` 版本开始支持 |
+| 构建 ini 配置文件模块             | `TINY_BUILD_INI` | `build_ini` | OFF     | 从 `v0.4.0` 版本开始支持 |
+| 构建命令解析器模块             | `TINY_BUILD_CMD` | `build_cmd` | OFF     | 从 `v0.4.0` 版本开始支持 |
+| 构建 TUI 模块                 | `TINY_BUILD_TUI`   | `build_tui`    | OFF     | 从 `v0.4.0` 版本开始支持 |
+
+:::{note}
+当启用了 `TINY_BUILD_ALL` 或 `build_all` 选项时，将构建所有模块（除测试模块与示例模块以外）。
+:::
+
+##### 测试模块
+
 | 选项                         | CMake             | XMake          | 默认值 |
 |------------------------------|-------------------|----------------|--------|
-| 构建测试模块                 | `TINY_BUILD_TEST` | `build_test`   | ON     |
-| 构建示例模块                 | `TINY_BUILD_DEMO` | `build_demo`   | ON     |
-| 构建本地文档                 | `TINY_DOCS`       | `include_docs` | ON     |
 | GTest 导入（仅当构建测试模块时有效）         | `TINY_GTEST_SRC`  | /              | OFF    |
-| 导入 GPM 库（仅限 Linux 系统） | `TINY_USE_GPM`    | `use_gpm`      | OFF    |
 
 :::{note}
 使用 CMake 配置项目，若 `TINY_GTEST_SRC` 选项为 `ON`，将自动在本地系统中搜索 Google test 库；否则将自动通过 CMake 下载 GTest 库。
+:::
+
+##### 其它选项
+
+| 选项                         | CMake             | XMake          | 默认值 |
+|------------------------------|------------------------------|----------------|--------|
+| 导入 GPM 库（仅限 Linux 系统） | `TINY_USE_GPM`    | `use_gpm`      | OFF    |
+
+:::{note}
+`TINY_USE_GPM` 选项仅在启用构建 TUI 模块时有效。
 :::
 
 #### 编译与安装
